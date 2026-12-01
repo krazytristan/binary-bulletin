@@ -522,11 +522,17 @@ export default function ArticleView() {
           )}
 
           {/* ARTICLE BODY */}
-          <div className="space-y-5 font-sans text-base sm:text-[17px] leading-[1.8] text-[#20232A] max-w-[68ch]">
+          <div
+            className={`space-y-5 max-w-[68ch] ${
+              article.category?.toLowerCase() === "literary"
+                ? "font-serif italic text-lg sm:text-xl leading-[2] text-[#20232A] whitespace-pre-line"
+                : "font-sans text-base sm:text-[17px] leading-[1.85] text-[#20232A]"
+            }`}
+          >
             {blocks.map((block, idx) => {
               if (block.type === "heading") {
                 return (
-                  <h2 key={idx} className="font-serif font-black text-2xl text-[#7A1424] pt-4">
+                  <h2 key={idx} className="font-serif font-black text-2xl text-[#7A1424] pt-4 not-italic">
                     {block.text}
                   </h2>
                 );
@@ -558,11 +564,18 @@ export default function ArticleView() {
                       fit="contain"
                       containerClassName="w-full max-h-[420px] bg-[#F5F3EF]"
                     />
-                    {block.alt && <figcaption className="text-xs text-gray-500 mt-1">{block.alt}</figcaption>}
+                    {block.alt && <figcaption className="text-xs text-gray-500 mt-1 not-italic">{block.alt}</figcaption>}
                   </figure>
                 );
               }
-              return <p key={idx}>{renderInlineMarkdown(block.text)}</p>;
+              const isFirstPara =
+                article.category?.toLowerCase() !== "literary" &&
+                idx === blocks.findIndex((b) => b.type === "paragraph");
+              return (
+                <p key={idx} className={isFirstPara ? "editorial-dropcap" : ""}>
+                  {renderInlineMarkdown(block.text)}
+                </p>
+              );
             })}
           </div>
 

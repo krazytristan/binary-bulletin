@@ -24,6 +24,7 @@ export const EDITORIAL_SECTIONS = [
   { name: "Editorial", slug: "editorial", approach: "Official position of the publication", isOpinion: true },
   { name: "Opinion", slug: "opinion", approach: "Individual perspectives and commentary", isOpinion: true },
   { name: "Sports", slug: "sports", approach: "Campus sports coverage and achievements", isOpinion: false },
+  { name: "Literary", slug: "literary", approach: "Campus poetry, prose, and creative writing", isOpinion: false },
   { name: "The Binar", slug: "the-binar", approach: "Student life, culture, and creative content", isOpinion: false },
   { name: "Photojournalism", slug: "photojournalism", approach: "Visual storytelling and documentation", isOpinion: false },
   { name: "Special Reports", slug: "special-reports", approach: "Investigative and in-depth reporting", isOpinion: false },

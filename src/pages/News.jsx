@@ -3,7 +3,7 @@ import { supabase } from "../lib/supabase";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import SmartImage from "../components/SmartImage";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { Search, ChevronUp, Newspaper } from "lucide-react";
 import {
   PUBLICATION,
@@ -15,20 +15,32 @@ import {
 const CATEGORIES = [
   "All",
   "News",
-  "Feature",
+  "Campus News",
+  "Features",
   "Opinion",
   "Editorial",
   "Sports",
   "Literary",
+  "The Binar",
+  "Photojournalism",
+  "Special Reports",
   "Official Notice",
 ];
 
 export default function News() {
+  const [searchParams] = useSearchParams();
   const [articles, setArticles] = useState([]);
-  const [search, setSearch] = useState("");
-  const [category, setCategory] = useState("All");
+  const [search, setSearch] = useState(searchParams.get("q") || "");
+  const [category, setCategory] = useState(searchParams.get("category") || "All");
   const [loading, setLoading] = useState(true);
   const [showScrollTop, setShowScrollTop] = useState(false);
+
+  useEffect(() => {
+    const urlCat = searchParams.get("category");
+    const urlQ = searchParams.get("q");
+    if (urlCat) setCategory(urlCat);
+    if (urlQ !== null) setSearch(urlQ);
+  }, [searchParams]);
 
   useEffect(() => {
     document.title = `News & Archive | ${PUBLICATION.name}`;
@@ -83,13 +95,21 @@ export default function News() {
 
   const filtered = useMemo(() => {
     const term = search.trim().toLowerCase();
+    const catLower = category.toLowerCase();
     return articles.filter((a) => {
       const matchesSearch =
         !term ||
         a.title?.toLowerCase().includes(term) ||
         a.excerpt?.toLowerCase().includes(term) ||
-        a.content?.toLowerCase().includes(term);
-      const matchesCategory = category === "All" || a.category === category;
+        a.content?.toLowerCase().includes(term) ||
+        a.author_name?.toLowerCase().includes(term) ||
+        a.category?.toLowerCase().includes(term);
+      const itemCat = (a.category || "").toLowerCase();
+      const matchesCategory =
+        category === "All" ||
+        itemCat === catLower ||
+        (catLower === "features" && itemCat === "feature") ||
+        (catLower === "feature" && itemCat === "features");
       return matchesSearch && matchesCategory;
     });
   }, [articles, search, category]);

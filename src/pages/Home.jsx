@@ -183,6 +183,10 @@ export default function Home() {
     [byCategories]
   );
   const sportsStories = useMemo(() => byCategories(["Sports"], 3), [byCategories]);
+  const literaryWorks = useMemo(
+    () => byCategories(["Literary", "The Binar"], 4),
+    [byCategories]
+  );
 
   const mostRead = useMemo(() => {
     return [...articles]
@@ -556,6 +560,58 @@ export default function Home() {
                   )}
                 </div>
               </div>
+            </section>
+
+            {/* LITERARY & CREATIVE WRITING */}
+            <section className="bg-white border-2 border-[#20232A] p-6 sm:p-8">
+              <div className="flex items-center justify-between border-b-2 border-[#7A1424] pb-2 mb-5">
+                <div>
+                  <h2 className="font-serif font-black text-2xl uppercase text-[#20232A]">
+                    Literary &amp; Creative Writing
+                  </h2>
+                  <p className="text-xs font-serif italic text-gray-500 mt-0.5">
+                    Campus poetry, prose, essays, and student creative expression
+                  </p>
+                </div>
+                <Link
+                  to="/news?category=Literary"
+                  className="text-[11px] font-bold uppercase tracking-widest text-[#7A1424] hover:underline shrink-0"
+                >
+                  All Literary &rarr;
+                </Link>
+              </div>
+              {literaryWorks.length === 0 ? (
+                <p className="text-sm font-serif italic text-gray-500">
+                  Published poems, short stories, and literary works will appear here.
+                </p>
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+                  {literaryWorks.map((item) => (
+                    <article
+                      key={item.id}
+                      className="bg-[#F5F3EF] border border-gray-200 hover:border-[#7A1424] p-4 flex flex-col justify-between transition"
+                    >
+                      <div>
+                        <span className="text-[10px] font-bold uppercase tracking-widest text-[#7A1424]">
+                          {item.category || "Literary"}
+                        </span>
+                        <Link to={articleLink(item)}>
+                          <h3 className="font-serif font-bold text-lg text-[#20232A] hover:text-[#7A1424] leading-snug mt-1">
+                            {cleanEditorialText(item.title)}
+                          </h3>
+                        </Link>
+                        <p className="font-serif italic text-xs text-gray-700 leading-relaxed mt-2 line-clamp-4 whitespace-pre-line">
+                          {cleanDeck(item)}
+                        </p>
+                      </div>
+                      <p className="text-[11px] text-gray-500 mt-3 pt-2 border-t border-gray-200">
+                        By {item.author_name || "Campus Writer"} &bull;{" "}
+                        {formatDate(item.published_at || item.created_at)}
+                      </p>
+                    </article>
+                  ))}
+                </div>
+              )}
             </section>
 
             {/* 4. OFFICIAL ANNOUNCEMENTS & CAMPUS EVENTS */}
