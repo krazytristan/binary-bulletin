@@ -653,7 +653,7 @@ export default function Assignments() {
 
       {/* CREATE / EDIT ASSIGNMENT MODAL */}
       <ResponsiveModal
-        isOpen={modalOpen}
+        open={modalOpen}
         onClose={() => setModalOpen(false)}
         title={form.id ? "Edit Editorial Assignment" : "New Editorial Assignment"}
       >
@@ -823,7 +823,7 @@ export default function Assignments() {
 
       {/* WRITER SUBMISSION MODAL */}
       <ResponsiveModal
-        isOpen={Boolean(submitTarget)}
+        open={Boolean(submitTarget)}
         onClose={() => setSubmitTarget(null)}
         title="Submit Completed Assignment"
       >
@@ -879,7 +879,7 @@ export default function Assignments() {
 
       {/* EDITOR FEEDBACK MODAL */}
       <ResponsiveModal
-        isOpen={Boolean(feedbackTarget)}
+        open={Boolean(feedbackTarget)}
         onClose={() => setFeedbackTarget(null)}
         title="Editorial Feedback & Decision"
       >

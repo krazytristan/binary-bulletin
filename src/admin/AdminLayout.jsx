@@ -232,14 +232,14 @@ export default function AdminLayout() {
       {/* MOBILE OVERLAY */}
       {sidebarOpen && (
         <div
-          className="fixed inset-0 bg-[#20232A]/60 backdrop-blur-sm z-40 md:hidden"
+          className="fixed inset-0 bg-[#20232A]/60 backdrop-blur-sm z-30 md:hidden"
           onClick={() => setSidebarOpen(false)}
         />
       )}
 
       {/* SIDEBAR NAVIGATION */}
       <aside
-        className={`fixed top-0 left-0 z-50 h-full w-64 max-w-[85vw] bg-white transition-transform duration-300 ease-in-out ${
+        className={`fixed top-0 left-0 z-40 h-full w-64 max-w-[85vw] bg-white transition-transform duration-300 ease-in-out ${
           sidebarOpen ? "translate-x-0" : "-translate-x-full"
         } md:translate-x-0`}
       >

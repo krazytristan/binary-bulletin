@@ -335,7 +335,7 @@ export default function EditorialBoard() {
       )}
 
       <ResponsiveModal
-        isOpen={modalOpen}
+        open={modalOpen}
         onClose={() => setModalOpen(false)}
         title={form.id ? "Edit Editorial Board Member" : "Add Verified Editorial Board Member"}
       >

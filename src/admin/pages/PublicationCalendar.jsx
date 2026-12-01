@@ -487,7 +487,7 @@ export default function PublicationCalendar() {
 
       {/* MODAL */}
       <ResponsiveModal
-        isOpen={modalOpen}
+        open={modalOpen}
         onClose={() => setModalOpen(false)}
         title={form.id ? "Edit Calendar Entry" : "Plan Publication Entry"}
       >

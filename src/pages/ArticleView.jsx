@@ -955,7 +955,7 @@ export default function ArticleView() {
 
       {/* CORRECTION REQUEST MODAL */}
       <ResponsiveModal
-        isOpen={correctionModalOpen}
+        open={correctionModalOpen}
         onClose={() => setCorrectionModalOpen(false)}
         title="Submit Feedback or Correction Request"
       >

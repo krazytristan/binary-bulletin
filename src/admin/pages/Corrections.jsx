@@ -252,7 +252,7 @@ export default function Corrections() {
       )}
 
       <ResponsiveModal
-        isOpen={modalOpen}
+        open={modalOpen}
         onClose={() => setModalOpen(false)}
         title="Issue Transparent Correction"
       >

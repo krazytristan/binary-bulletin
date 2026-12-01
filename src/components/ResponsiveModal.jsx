@@ -6,7 +6,8 @@ import { X } from "lucide-react";
  * Renders as a nearly full-screen scrollable sheet on smartphones and a centered dialog on tablets/desktop.
  */
 export default function ResponsiveModal({
-  open = true,
+  open,
+  isOpen,
   onClose,
   title,
   subtitle,
@@ -14,20 +15,22 @@ export default function ResponsiveModal({
   headerActions,
   footer,
   maxWidthClass = "max-w-3xl",
-  zIndexClass = "z-50",
+  zIndexClass = "z-[60]",
   bodyClassName = "p-4 sm:p-6",
   children,
 }) {
+  const modalOpen = isOpen !== undefined ? Boolean(isOpen) : Boolean(open);
+
   useEffect(() => {
-    if (!open) return;
+    if (!modalOpen) return;
     const handleKey = (e) => {
       if (e.key === "Escape") onClose?.();
     };
     window.addEventListener("keydown", handleKey);
     return () => window.removeEventListener("keydown", handleKey);
-  }, [open, onClose]);
+  }, [modalOpen, onClose]);
 
-  if (!open) return null;
+  if (!modalOpen) return null;
 
   return (
     <div
