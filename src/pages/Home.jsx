@@ -7,6 +7,7 @@ import { Link } from "react-router-dom";
 import {
   Calendar,
   MapPin,
+  ChevronLeft,
   ChevronRight,
   Newspaper,
   Quote,
@@ -45,6 +46,8 @@ export default function Home() {
   const [email, setEmail] = useState("");
   const [subscribed, setSubscribed] = useState(false);
   const [subscribeError, setSubscribeError] = useState("");
+  const [carouselIdx, setCarouselIdx] = useState(0);
+  const [carouselPaused, setCarouselPaused] = useState(false);
 
   const fetchData = useCallback(async () => {
     try {
@@ -209,6 +212,41 @@ export default function Home() {
     return cleanEditorialText(a.content || "").slice(0, 145) + "...";
   };
 
+  const flashSlides = useMemo(() => {
+    if (articles.length > 0) {
+      return articles.slice(0, 6).map((a) => ({
+        id: a.id,
+        title: cleanEditorialText(a.title),
+        deck: cleanDeck(a),
+        category: a.category || "News",
+        date: formatDate(a.published_at || a.created_at),
+        author: a.author_name || "Editorial Staff",
+        image: a.image_url,
+        link: `/article/${a.slug || a.id}`,
+      }));
+    }
+    return announcements.slice(0, 4).map((ann) => ({
+      id: ann.id,
+      title: cleanEditorialText(ann.title),
+      deck: cleanEditorialText(ann.content || "").slice(0, 145) + "...",
+      category: "Official Advisory",
+      date: formatDate(ann.created_at),
+      author: "Campus Administration",
+      image: ann.image_url,
+      link: `/announcements?id=${ann.id}`,
+    }));
+  }, [articles, announcements]);
+
+  useEffect(() => {
+    if (carouselPaused || flashSlides.length <= 1) return;
+    const timer = setInterval(() => {
+      setCarouselIdx((prev) => (prev + 1) % flashSlides.length);
+    }, 5000);
+    return () => clearInterval(timer);
+  }, [carouselPaused, flashSlides.length]);
+
+  const activeSlide = flashSlides[carouselIdx % Math.max(1, flashSlides.length)] || null;
+
   return (
     <div className="min-h-screen bg-[#F5F3EF] text-[#20232A] font-sans antialiased selection:bg-[#7A1424] selection:text-white flex flex-col">
       <Navbar />
@@ -295,6 +333,104 @@ export default function Home() {
           </div>
         ) : (
           <>
+            {/* 0. FLASH HEADLINES CAROUSEL */}
+            {activeSlide && (
+              <section
+                aria-label="Flash Headlines Carousel"
+                onMouseEnter={() => setCarouselPaused(true)}
+                onMouseLeave={() => setCarouselPaused(false)}
+                className="bg-white border-2 border-[#20232A] overflow-hidden"
+              >
+                <div className="bg-[#7A1424] text-white px-4 py-2 flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest">
+                    <Zap size={13} className="shrink-0" />
+                    <span>Flash Headlines</span>
+                    <span className="text-white/70 font-normal hidden sm:inline">
+                      &bull; {carouselIdx + 1} of {flashSlides.length}
+                    </span>
+                  </div>
+                  {flashSlides.length > 1 && (
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        aria-label="Previous headline"
+                        onClick={() =>
+                          setCarouselIdx((prev) => (prev - 1 + flashSlides.length) % flashSlides.length)
+                        }
+                        className="p-1 bg-[#5B0E1A] hover:bg-[#20232A] text-white transition"
+                      >
+                        <ChevronLeft size={14} />
+                      </button>
+                      <button
+                        type="button"
+                        aria-label="Next headline"
+                        onClick={() => setCarouselIdx((prev) => (prev + 1) % flashSlides.length)}
+                        className="p-1 bg-[#5B0E1A] hover:bg-[#20232A] text-white transition"
+                      >
+                        <ChevronRight size={14} />
+                      </button>
+                    </div>
+                  )}
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-12 items-center">
+                  <div className="md:col-span-8 p-5 sm:p-7 space-y-3">
+                    <div className="flex flex-wrap items-center gap-2 text-[10px] font-bold uppercase tracking-widest">
+                      <span className="bg-[#A52A36] text-white px-2.5 py-0.5">{activeSlide.category}</span>
+                      <span className="text-gray-500">{activeSlide.date}</span>
+                    </div>
+                    <Link to={activeSlide.link} className="block group">
+                      <h2 className="font-serif font-black text-xl sm:text-3xl text-[#20232A] group-hover:text-[#7A1424] leading-tight transition">
+                        {activeSlide.title}
+                      </h2>
+                    </Link>
+                    <p className="text-xs sm:text-sm text-gray-600 line-clamp-2 leading-relaxed">
+                      {activeSlide.deck}
+                    </p>
+                    <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+                      <span className="text-[11px] font-semibold text-gray-500">
+                        By <strong className="text-[#20232A]">{activeSlide.author}</strong>
+                      </span>
+                      <Link
+                        to={activeSlide.link}
+                        className="inline-flex items-center gap-1 text-xs font-bold uppercase tracking-widest text-[#7A1424] hover:text-[#A52A36]"
+                      >
+                        Read Dispatch <ArrowRight size={13} />
+                      </Link>
+                    </div>
+                  </div>
+
+                  {activeSlide.image && (
+                    <Link to={activeSlide.link} className="md:col-span-4 bg-[#20232A] h-44 md:h-52 block border-t md:border-t-0 md:border-l border-gray-200">
+                      <SmartImage
+                        src={activeSlide.image}
+                        alt={activeSlide.title}
+                        mode="card"
+                        fit="contain"
+                        containerClassName="w-full h-full bg-[#20232A]"
+                      />
+                    </Link>
+                  )}
+                </div>
+
+                {flashSlides.length > 1 && (
+                  <div className="px-5 py-2.5 bg-[#F5F3EF] border-t border-gray-200 flex items-center justify-center gap-2">
+                    {flashSlides.map((s, idx) => (
+                      <button
+                        key={s.id}
+                        type="button"
+                        aria-label={`Show headline ${idx + 1}`}
+                        onClick={() => setCarouselIdx(idx)}
+                        className={`h-2 transition-all ${
+                          idx === carouselIdx ? "w-6 bg-[#7A1424]" : "w-2 bg-gray-400 hover:bg-[#A52A36]"
+                        }`}
+                      />
+                    ))}
+                  </div>
+                )}
+              </section>
+            )}
+
             {/* 1. HERO FEATURED STORY + TOP STORIES SIDEBAR */}
             <section aria-label="Lead Story and Top Stories" className="grid grid-cols-1 lg:grid-cols-12 gap-8">
               <div className="lg:col-span-8">
