@@ -146,8 +146,13 @@ export default function AdminLayout() {
     const map = {
       dashboard: "Newsroom Overview",
       articles: "Articles & Workflow",
+      assignments: "Editorial Assignments",
+      "review-center": "Editorial Review Center",
+      calendar: "Publication Calendar",
+      "editorial-board": "Editorial Board Management",
+      corrections: "Corrections Desk",
       admingallery: "Photo Gallery",
-      adminthebinar: "The Binary Online",
+      adminthebinar: "The Binar & Video",
       events: "Campus Events",
       announcements: "Official Announcements",
       categories: "Categories & Sections",
@@ -158,7 +163,7 @@ export default function AdminLayout() {
       analytics: "Analytics & Reports",
       activity: "Notifications & Activity Log",
       users: "Users & Roles",
-      settings: "Settings",
+      settings: "Settings & Backups",
     };
     return map[segment] || segment?.replace("-", " ") || "Dashboard";
   })();
@@ -223,11 +228,11 @@ export default function AdminLayout() {
   }
 
   return (
-    <div className="min-h-screen flex bg-[#FCFBF9] font-sans text-blue-900 selection:bg-red-900 selection:text-white">
+    <div className="min-h-screen flex bg-[#F5F3EF] font-sans text-[#20232A] selection:bg-[#7A1424] selection:text-white">
       {/* MOBILE OVERLAY */}
       {sidebarOpen && (
         <div
-          className="fixed inset-0 bg-blue-950/50 backdrop-blur-sm z-40 md:hidden"
+          className="fixed inset-0 bg-[#20232A]/60 backdrop-blur-sm z-40 md:hidden"
           onClick={() => setSidebarOpen(false)}
         />
       )}
@@ -244,18 +249,18 @@ export default function AdminLayout() {
       {/* MAIN CONTENT AREA */}
       <div className="flex-1 flex flex-col md:ml-64 min-w-0 min-h-screen">
         {/* HEADER / TOPBAR */}
-        <header className="bg-white sticky top-0 z-30 px-3 sm:px-6 h-14 sm:h-16 flex justify-between items-center gap-2 border-b-2 border-blue-900 shrink-0">
+        <header className="bg-white sticky top-0 z-30 px-3 sm:px-6 h-14 sm:h-16 flex justify-between items-center gap-2 border-b-2 border-[#20232A] shrink-0">
           <div className="flex items-center gap-2 sm:gap-4 min-w-0">
             <button
               type="button"
               aria-label="Open navigation drawer"
               onClick={() => setSidebarOpen(true)}
-              className="md:hidden min-w-[44px] min-h-[44px] flex items-center justify-center hover:bg-gray-100 transition shrink-0"
+              className="md:hidden min-w-[44px] min-h-[44px] flex items-center justify-center hover:bg-[#F5F3EF] transition shrink-0"
             >
-              <Menu size={22} className="text-blue-900" />
+              <Menu size={22} className="text-[#7A1424]" />
             </button>
             <div className="min-w-0">
-              <h1 className="text-sm sm:text-lg md:text-xl font-serif font-black uppercase tracking-tight text-blue-900 truncate">
+              <h1 className="text-sm sm:text-lg md:text-xl font-serif font-black uppercase tracking-tight text-[#20232A] truncate">
                 {pageTitle}
               </h1>
             </div>

@@ -9,6 +9,48 @@ export const PUBLICATION = {
   facebookUrl: "https://web.facebook.com/profile.php?id=61581010768762",
 };
 
+export const BRAND_COLORS = {
+  maroon: "#7A1424",
+  accentRed: "#A52A36",
+  charcoal: "#20232A",
+  offWhite: "#F5F3EF",
+  white: "#FFFFFF",
+};
+
+export const EDITORIAL_SECTIONS = [
+  { name: "News", slug: "news", approach: "Accurate, timely, objective reporting", isOpinion: false },
+  { name: "Campus News", slug: "campus-news", approach: "Institutional and student-related developments", isOpinion: false },
+  { name: "Features", slug: "features", approach: "Human-interest and in-depth storytelling", isOpinion: false },
+  { name: "Editorial", slug: "editorial", approach: "Official position of the publication", isOpinion: true },
+  { name: "Opinion", slug: "opinion", approach: "Individual perspectives and commentary", isOpinion: true },
+  { name: "Sports", slug: "sports", approach: "Campus sports coverage and achievements", isOpinion: false },
+  { name: "The Binar", slug: "the-binar", approach: "Student life, culture, and creative content", isOpinion: false },
+  { name: "Photojournalism", slug: "photojournalism", approach: "Visual storytelling and documentation", isOpinion: false },
+  { name: "Special Reports", slug: "special-reports", approach: "Investigative and in-depth reporting", isOpinion: false },
+  { name: "Events", slug: "events", approach: "Verified event coverage and documentation", isOpinion: false },
+];
+
+export const EDITORIAL_BOARD_POSITIONS = [
+  { title: "Editor-in-Chief", department: "Executive Board", order: 1 },
+  { title: "Associate Editor", department: "Executive Board", order: 2 },
+  { title: "Managing Editor", department: "Executive Board", order: 3 },
+  { title: "News Editor", department: "Section Editors", order: 4 },
+  { title: "Features Editor", department: "Section Editors", order: 5 },
+  { title: "Sports Editor", department: "Section Editors", order: 6 },
+  { title: "Opinion Editor", department: "Section Editors", order: 7 },
+  { title: "Literary Editor", department: "Section Editors", order: 8 },
+  { title: "Photojournalism Editor", department: "Section Editors", order: 9 },
+  { title: "Staff Writers", department: "Editorial Staff", order: 10 },
+  { title: "Photojournalists", department: "Visual & Multimedia", order: 11 },
+  { title: "Layout Artists", department: "Visual & Multimedia", order: 12 },
+  { title: "Publication Adviser", department: "Advisory", order: 13 },
+];
+
+export function isOpinionSection(category) {
+  const lower = String(category || "").trim().toLowerCase();
+  return lower === "editorial" || lower === "opinion";
+}
+
 /**
  * Safely format ISO timestamps or YYYY-MM-DD strings without local timezone day-shift.
  */

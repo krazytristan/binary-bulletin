@@ -1,23 +1,24 @@
-import { useEffect, useState, useCallback, useMemo, useRef } from "react";
+import { useEffect, useState, useCallback, useMemo } from "react";
 import { supabase } from "../lib/supabase";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import SmartImage from "../components/SmartImage";
 import { Link } from "react-router-dom";
 import {
-  Search,
   Calendar,
   MapPin,
-  BookOpen,
   ChevronRight,
   Newspaper,
   Quote,
-  PenTool,
-  ShieldCheck,
-  ChevronLeft,
-  ArrowRight,
-  PlayCircle,
+  Trophy,
+  Camera,
+  TrendingUp,
+  Bell,
+  Users,
   CheckCircle2,
+  Zap,
+  ArrowRight,
+  ShieldCheck,
 } from "lucide-react";
 import {
   PUBLICATION,
@@ -26,37 +27,36 @@ import {
   estimateReadingTime,
   cleanEditorialText,
   isMetadataTagExcerpt,
-  isYouTubeUrl,
-  getYouTubeThumbnailUrl,
 } from "../utils/editorial";
 import { checkTableExists } from "../utils/cmsService";
+import { applyPageSeo } from "../utils/seo";
 
 export default function Home() {
   const [articles, setArticles] = useState([]);
   const [announcements, setAnnouncements] = useState([]);
   const [events, setEvents] = useState([]);
-  const [videos, setVideos] = useState([]);
+  const [galleryAlbums, setGalleryAlbums] = useState([]);
+  const [boardMembers, setBoardMembers] = useState([]);
   const [siteSettings, setSiteSettings] = useState(null);
   const [loading, setLoading] = useState(true);
+
   const [email, setEmail] = useState("");
   const [subscribed, setSubscribed] = useState(false);
   const [subscribeError, setSubscribeError] = useState("");
-  const [searchQuery, setSearchQuery] = useState("");
-  const [showCookies, setShowCookies] = useState(false);
-  const scrollRef = useRef(null);
 
   const fetchData = useCallback(async () => {
     try {
       setLoading(true);
-      const [articlesRes, annRes, eventsRes, videosRes, hasSiteSettings] = await Promise.all([
+      const [artRes, annRes, evtRes, galRes, hasSettings, hasBoard] = await Promise.all([
         supabase.from("articles").select("*").order("created_at", { ascending: false }),
-        supabase.from("announcements").select("*").order("created_at", { ascending: false }),
-        supabase.from("events").select("*").order("event_date", { ascending: true }).limit(3),
-        supabase.from("videos").select("*").order("created_at", { ascending: false }).limit(2),
+        supabase.from("announcements").select("*").order("created_at", { ascending: false }).limit(4),
+        supabase.from("events").select("*").order("event_date", { ascending: true }).limit(4),
+        supabase.from("gallery").select("*").order("created_at", { ascending: false }).limit(4),
         checkTableExists("site_settings"),
+        checkTableExists("editorial_board_members"),
       ]);
 
-      if (hasSiteSettings) {
+      if (hasSettings) {
         const { data: settingsRow } = await supabase
           .from("site_settings")
           .select("*")
@@ -65,8 +65,19 @@ export default function Home() {
         if (settingsRow) setSiteSettings(settingsRow);
       }
 
+      if (hasBoard) {
+        const { data: boardRows } = await supabase
+          .from("editorial_board_members")
+          .select("*")
+          .eq("is_verified", true)
+          .eq("is_active", true)
+          .order("sort_order", { ascending: true })
+          .limit(6);
+        setBoardMembers(boardRows || []);
+      }
+
       const now = new Date();
-      const publicArticles = (articlesRes.data || []).filter((item) => {
+      const publicArticles = (artRes.data || []).filter((item) => {
         if (!item.status || item.status === "published") return true;
         if (item.status === "scheduled" && item.scheduled_at) {
           return new Date(item.scheduled_at) <= now;
@@ -74,27 +85,10 @@ export default function Home() {
         return false;
       });
 
-      const normalizedArticles = publicArticles.map((item) => ({
-        ...item,
-        sourceType: "article",
-        category: item.category || "News",
-      }));
-
-      const normalizedAnnouncements = (annRes.data || []).map((item) => ({
-        ...item,
-        sourceType: "announcement",
-        category: "Official Notice",
-        author_name: item.author_name || "Campus Administration",
-      }));
-
-      const combined = [...normalizedArticles, ...normalizedAnnouncements].sort(
-        (a, b) => new Date(b.created_at) - new Date(a.created_at)
-      );
-
-      setArticles(combined);
-      if (annRes.data) setAnnouncements(annRes.data.slice(0, 3));
-      if (eventsRes.data) setEvents(eventsRes.data);
-      if (videosRes.data) setVideos(videosRes.data);
+      setArticles(publicArticles);
+      setAnnouncements(annRes.data || []);
+      setEvents(evtRes.data || []);
+      setGalleryAlbums(galRes.data || []);
     } catch (err) {
       console.error("Failed to fetch publication data:", err);
     } finally {
@@ -104,37 +98,14 @@ export default function Home() {
 
   useEffect(() => {
     fetchData();
-    document.title = `${PUBLICATION.name} | ${PUBLICATION.tagline}`;
-
-    const consent = localStorage.getItem("bulletin_cookie_consent");
-    if (!consent) {
-      const timer = setTimeout(() => setShowCookies(true), 2000);
-      return () => clearTimeout(timer);
-    }
+    applyPageSeo({
+      title: "",
+      description: `${PUBLICATION.name} — ${PUBLICATION.tagline}. Campus news, features, editorials, sports, photojournalism, and official announcements.`,
+      type: "website",
+    });
   }, [fetchData]);
 
-  // Auto-scroll for the Archive Carousel
-  useEffect(() => {
-    if (loading || articles.length <= 1) return;
-    const interval = setInterval(() => {
-      if (scrollRef.current) {
-        const { scrollLeft, scrollWidth, clientWidth } = scrollRef.current;
-        if (scrollLeft + clientWidth >= scrollWidth - 10) {
-          scrollRef.current.scrollTo({ left: 0, behavior: "smooth" });
-        } else {
-          scrollRef.current.scrollTo({ left: scrollLeft + 340, behavior: "smooth" });
-        }
-      }
-    }, 5000);
-    return () => clearInterval(interval);
-  }, [loading, articles.length]);
-
-  const handleAcceptCookies = () => {
-    localStorage.setItem("bulletin_cookie_consent", "true");
-    setShowCookies(false);
-  };
-
-  const handleSubscribe = (e) => {
+  const handleSubscribe = async (e) => {
     e.preventDefault();
     const trimmed = email.trim();
     if (!trimmed || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
@@ -142,477 +113,553 @@ export default function Home() {
       return;
     }
     setSubscribeError("");
+    try {
+      const hasSubTable = await checkTableExists("newsletter_subscribers");
+      if (hasSubTable) {
+        await supabase
+          .from("newsletter_subscribers")
+          .upsert([{ email: trimmed, status: "active" }], { onConflict: "email" });
+      }
+    } catch {
+      // Fall back to local persistence if table not yet migrated
+    }
     localStorage.setItem("bulletin_subscriber_email", trimmed);
     setSubscribed(true);
     setEmail("");
   };
 
-  const filteredArticles = useMemo(() => {
-    const term = searchQuery.trim().toLowerCase();
-    if (!term) return articles;
-    return articles.filter(
-      (a) =>
-        a?.title?.toLowerCase().includes(term) ||
-        a?.category?.toLowerCase().includes(term) ||
-        a?.excerpt?.toLowerCase().includes(term)
-    );
-  }, [articles, searchQuery]);
-
-  // Select Front Page Lead: prefer admin-pinned hero, then featured flag, then newest editorial/news/feature article with an image
-  const featured = useMemo(() => {
-    const pinnedId = siteSettings?.featured_article_id;
-    const pinned = pinnedId
-      ? filteredArticles.find((a) => String(a.id) === String(pinnedId))
-      : null;
-    if (pinned) return pinned;
-
-    const editorialLead =
-      filteredArticles.find((a) => a.is_featured && a.sourceType === "article") ||
-      filteredArticles.find((a) => a.sourceType === "article" && a.image_url) ||
-      filteredArticles.find((a) => a.sourceType === "article") ||
-      filteredArticles[0];
-    return editorialLead || null;
-  }, [filteredArticles, siteSettings]);
-
-  const recentDispatches = useMemo(() => {
-    return filteredArticles.filter((a) => a.id !== featured?.id).slice(0, 4);
-  }, [filteredArticles, featured]);
-
-  const categorized = useMemo(() => {
-    const get = (cat) => filteredArticles.filter((a) => a.category === cat);
-    return {
-      news: get("News"),
-      sports: get("Sports"),
-      feature: get("Feature"),
-      opinion: get("Opinion"),
-      editorial: get("Editorial"),
-      literary: get("Literary"),
-    };
-  }, [filteredArticles]);
-
-  const voicesList = useMemo(() => {
-    return [...categorized.opinion, ...categorized.literary].slice(0, 3);
-  }, [categorized]);
-
-  const getLeadSummary = (item) => {
-    if (!item) return "";
-    if (item.excerpt && !isMetadataTagExcerpt(item.excerpt)) {
-      return cleanEditorialText(item.excerpt);
+  // Editorial hierarchy & section partitioning
+  const featuredStory = useMemo(() => {
+    if (siteSettings?.featured_article_id) {
+      const configured = articles.find((a) => a.id === siteSettings.featured_article_id);
+      if (configured) return configured;
     }
-    return cleanEditorialText(item.content || "");
+    return articles.find((a) => a.is_featured) || articles[0] || null;
+  }, [articles, siteSettings]);
+
+  const topStories = useMemo(() => {
+    return articles.filter((a) => a.id !== featuredStory?.id).slice(0, 4);
+  }, [articles, featuredStory]);
+
+  const breakingItems = useMemo(() => {
+    const items = [];
+    if (siteSettings?.breaking_news_enabled && siteSettings?.breaking_news_text) {
+      items.push({
+        id: "settings-breaking",
+        text: siteSettings.breaking_news_text,
+        link: siteSettings.breaking_news_link || "/news",
+      });
+    }
+    articles
+      .filter((a) => a.is_breaking)
+      .slice(0, 4)
+      .forEach((a) => {
+        items.push({
+          id: a.id,
+          text: cleanEditorialText(a.title),
+          link: `/article/${a.slug || a.id}`,
+        });
+      });
+    return items;
+  }, [articles, siteSettings]);
+
+  const byCategories = useCallback(
+    (names, limit = 4) => {
+      const set = new Set(names.map((n) => n.toLowerCase()));
+      return articles
+        .filter((a) => set.has((a.category || "").toLowerCase()))
+        .slice(0, limit);
+    },
+    [articles]
+  );
+
+  const campusNews = useMemo(() => byCategories(["News", "Campus News"], 4), [byCategories]);
+  const featuresAndSpecials = useMemo(
+    () => byCategories(["Feature", "Features", "Special Reports"], 4),
+    [byCategories]
+  );
+  const opinionAndEditorial = useMemo(
+    () => byCategories(["Editorial", "Opinion"], 4),
+    [byCategories]
+  );
+  const sportsStories = useMemo(() => byCategories(["Sports"], 3), [byCategories]);
+
+  const mostRead = useMemo(() => {
+    return [...articles]
+      .sort((a, b) => (Number(b.views) || 0) - (Number(a.views) || 0))
+      .slice(0, 5);
+  }, [articles]);
+
+  const todayFormatted = new Date().toLocaleDateString("en-US", {
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+    year: "numeric",
+  });
+
+  const articleLink = (a) => `/article/${a.slug || a.id}`;
+  const cleanDeck = (a) => {
+    if (a.subheadline) return cleanEditorialText(a.subheadline);
+    if (a.excerpt && !isMetadataTagExcerpt(a.excerpt)) return cleanEditorialText(a.excerpt);
+    return cleanEditorialText(a.content || "").slice(0, 145) + "...";
   };
 
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-[#FCFBF9] text-[#111827] font-sans antialiased">
-        <Navbar />
-        <main className="max-w-7xl mx-auto px-4 md:px-8 py-8 animate-pulse">
-          <div className="border-b-[3px] border-blue-900 pb-6 mb-10 text-center space-y-4">
-            <div className="h-3 w-64 bg-gray-200 mx-auto" />
-            <div className="h-16 md:h-24 w-3/4 bg-gray-200 mx-auto" />
-            <div className="h-3 w-80 bg-gray-200 mx-auto" />
-          </div>
-          <div className="grid lg:grid-cols-12 gap-8">
-            <div className="lg:col-span-3 space-y-6">
-              <div className="h-44 bg-gray-200" />
-              <div className="h-44 bg-gray-200" />
-            </div>
-            <div className="lg:col-span-6 space-y-6">
-              <div className="h-12 bg-gray-200" />
-              <div className="aspect-[16/10] bg-gray-200" />
-              <div className="h-24 bg-gray-200" />
-            </div>
-            <div className="lg:col-span-3 space-y-6">
-              <div className="h-36 bg-gray-200" />
-              <div className="h-36 bg-gray-200" />
-            </div>
-          </div>
-        </main>
-        <Footer />
-      </div>
-    );
-  }
-
-  const featuredSummary = getLeadSummary(featured);
-
   return (
-    <div className="min-h-screen bg-[#FCFBF9] text-[#111827] font-sans selection:bg-blue-900 selection:text-white antialiased">
+    <div className="min-h-screen bg-[#F5F3EF] text-[#20232A] font-sans antialiased selection:bg-[#7A1424] selection:text-white flex flex-col">
       <Navbar />
 
+      {/* MAINTENANCE BANNER IF ENABLED */}
       {siteSettings?.maintenance_mode && (
-        <div className="bg-amber-400 text-blue-950 text-xs font-bold py-2.5 px-4 text-center border-b border-amber-500">
-          {siteSettings.maintenance_message ||
-            "The Binary Bulletin is undergoing scheduled editorial maintenance."}
+        <div className="bg-[#20232A] text-white text-center py-2.5 px-4 text-xs font-semibold">
+          {siteSettings.maintenance_message}
         </div>
       )}
 
-      {siteSettings?.breaking_news_enabled && siteSettings?.breaking_news_text && (
-        <div className="bg-red-900 text-white py-2 px-3 sm:px-4 text-center text-xs font-bold tracking-wider uppercase">
-          <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1">
-            <span className="bg-amber-400 text-blue-950 px-2 py-0.5 font-black shrink-0">
-              Breaking
-            </span>
-            {siteSettings.breaking_news_link ? (
-              <Link to={siteSettings.breaking_news_link} className="hover:underline break-words">
-                {siteSettings.breaking_news_text}
-              </Link>
-            ) : (
-              <span className="break-words">{siteSettings.breaking_news_text}</span>
-            )}
-          </div>
-        </div>
-      )}
-
-      {siteSettings?.homepage_config?.announcementBanner && (
-        <div className="bg-blue-50 border-b border-blue-200 text-blue-900 py-2 px-3 sm:px-4 text-center text-xs font-semibold">
-          {siteSettings.homepage_config.announcementBanner}
-        </div>
-      )}
-
-      <main className="max-w-7xl mx-auto px-3.5 sm:px-6 md:px-8 py-5 sm:py-6 md:py-8">
-        {/* --- CLASSIC MASTHEAD --- */}
-        <header className="mb-6 md:mb-10 text-center border-b-[3px] border-blue-900 pb-4 md:pb-6">
-          <div className="flex justify-between items-center border-b border-gray-300 pb-2 sm:pb-2.5 mb-3 sm:mb-4 md:mb-6 text-[10px] sm:text-[11px] font-sans uppercase tracking-widest text-gray-600">
-            <div className="hidden md:flex items-center gap-2">
-              <MapPin size={13} className="text-blue-900" />
-              <span>{PUBLICATION.location}</span>
+      {/* BREAKING NEWS TICKER */}
+      {breakingItems.length > 0 && (
+        <div className="bg-[#20232A] text-white border-b border-white/10 overflow-hidden">
+          <div className="max-w-7xl mx-auto flex items-center">
+            <div className="bg-[#A52A36] px-3 sm:px-4 py-2 text-[10px] sm:text-[11px] font-bold uppercase tracking-widest flex items-center gap-1.5 shrink-0 z-10">
+              <Zap size={13} /> Breaking
             </div>
-            <div className="mx-auto md:mx-0 font-bold text-red-900 tracking-[0.14em] sm:tracking-[0.16em]">
-              Official Student Publication &bull; {PUBLICATION.institution}
-            </div>
-            <div className="hidden md:block font-semibold text-blue-900">
-              Digital Edition
-            </div>
-          </div>
-
-          <h1 className="text-[clamp(2.25rem,10.5vw,7.5rem)] font-serif font-black uppercase tracking-tighter leading-[0.9] text-blue-900">
-            The Binary<br className="md:hidden" /> Bulletin
-          </h1>
-
-          <p className="mt-3 font-serif italic text-sm md:text-base text-gray-600">
-            &ldquo;{PUBLICATION.motto}&rdquo;
-          </p>
-
-          <div className="flex flex-wrap justify-between items-center gap-2 border-t border-blue-900 mt-4 md:mt-5 pt-3 text-[11px] font-sans uppercase tracking-widest font-bold text-blue-900">
-            <span className="hidden sm:inline">{PUBLICATION.shortInstitution} Press</span>
-            <span className="mx-auto sm:mx-0">
-              {new Date().toLocaleDateString("en-US", {
-                weekday: "long",
-                month: "long",
-                day: "numeric",
-                year: "numeric",
-              })}
-            </span>
-            <span className="hidden sm:inline">Academic Year 2026–2027</span>
-          </div>
-        </header>
-
-        {/* --- FRONT PAGE FILTER BAR --- */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 mb-6 sm:mb-8 md:mb-10 border-b border-gray-200 pb-4 sm:pb-5">
-          <p className="text-xs font-serif italic text-gray-600">
-            Covering campus news, student voices, official advisories, and academic milestones.
-          </p>
-          <div className="relative w-full sm:w-72 group">
-            <Search
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-red-900 transition-colors"
-              size={15}
-            />
-            <input
-              type="text"
-              aria-label="Filter front page stories"
-              placeholder="Filter headlines..."
-              className="w-full min-h-[42px] bg-white border border-gray-300 rounded-none py-2.5 pl-10 pr-4 text-[#111827] outline-none focus:border-red-900 focus:ring-1 focus:ring-red-900 font-sans text-xs tracking-wide placeholder:text-gray-400 transition-colors"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-            />
-          </div>
-        </div>
-
-        {/* --- MAIN NEWSPAPER GRID --- */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-x-8 gap-y-8 md:gap-y-10 lg:gap-y-12 mb-12 md:mb-16">
-          {/* COLUMN 1: EDITORIAL, VOICES & BULLETINS (Left Sidebar) */}
-          <div className="md:col-span-1 lg:col-span-3 space-y-8 md:space-y-10 lg:border-r border-gray-300 lg:pr-8 order-2 lg:order-1">
-            {/* Editorial block */}
-            <section className="border-b border-gray-300 pb-8">
-              <div className="flex items-center gap-2 mb-4 text-blue-900 border-t-2 border-blue-900 pt-2.5">
-                <Quote size={15} fill="currentColor" />
-                <h2 className="font-sans font-bold uppercase text-xs tracking-widest">
-                  Editorial
-                </h2>
-              </div>
-              {categorized.editorial[0] ? (
-                <Link to={`/article/${categorized.editorial[0].id}`} className="group block">
-                  <h3 className="font-serif text-xl font-bold leading-snug mb-3 group-hover:text-red-900 transition-colors text-gray-900">
-                    {categorized.editorial[0].title}
-                  </h3>
-                  <p className="text-sm text-gray-700 leading-relaxed font-serif mb-4 line-clamp-4">
-                    {getLeadSummary(categorized.editorial[0])}
-                  </p>
-                  <div className="flex items-center gap-3">
-                    <SmartImage
-                      src={
-                        categorized.editorial[0].author_image ||
-                        `https://ui-avatars.com/api/?name=${encodeURIComponent(
-                          categorized.editorial[0].author_name || "Editorial Board"
-                        )}&background=1E3A8A&color=fff`
-                      }
-                      mode="avatar"
-                      fit="cover"
-                      containerClassName="w-8 h-8 rounded-full border border-gray-200 shrink-0"
-                      alt={categorized.editorial[0].author_name || "Editorial Board"}
-                      fallbackLabel=""
-                    />
-                    <span className="block text-[11px] font-sans font-bold uppercase tracking-wider text-red-900">
-                      {categorized.editorial[0].author_name || "Editorial Board"}
-                    </span>
-                  </div>
-                </Link>
-              ) : (
-                <div className="bg-white border border-gray-200 p-4">
-                  <h3 className="font-serif text-base font-bold text-blue-900 mb-2">
-                    From the Editorial Desk
-                  </h3>
-                  <p className="text-sm font-serif text-gray-600 leading-relaxed mb-3">
-                    Have a campus issue, commentary, or student perspective to share with the AMA Lipa community?
-                  </p>
+            <div className="overflow-hidden flex-1 py-2">
+              <div className="animate-bb-ticker">
+                {[...breakingItems, ...breakingItems].map((item, idx) => (
                   <Link
-                    to="/contact"
-                    className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-red-900 hover:text-blue-900 transition-colors"
+                    key={`${item.id}-${idx}`}
+                    to={item.link}
+                    className="inline-flex items-center gap-3 px-6 text-xs font-medium text-white/90 hover:text-white whitespace-nowrap"
                   >
-                    Submit a Letter <ArrowRight size={13} />
-                  </Link>
-                </div>
-              )}
-            </section>
-
-            {/* Voices & Literary block */}
-            <section className="space-y-5 border-b border-gray-300 pb-8">
-              <h2 className="font-sans font-bold uppercase text-xs tracking-widest border-t-2 border-blue-900 pt-2.5 flex items-center gap-2 text-blue-900">
-                <PenTool size={14} /> Opinion &amp; Literary
-              </h2>
-              {voicesList.length > 0 ? (
-                <div className="flex flex-col gap-5">
-                  {voicesList.map((a) => (
-                    <Link
-                      key={a.id}
-                      to={`/article/${a.id}`}
-                      className="block group border-b border-gray-100 pb-4 last:border-0 last:pb-0"
-                    >
-                      <span className="inline-block text-[10px] font-sans font-bold uppercase tracking-widest text-red-900 mb-1">
-                        {a.category}
-                      </span>
-                      <h3 className="font-serif font-bold text-lg leading-snug group-hover:text-red-900 transition-colors mb-1.5 text-gray-900">
-                        {a.title}
-                      </h3>
-                      <p className="text-xs font-sans font-semibold text-amber-800 uppercase tracking-wider">
-                        By {a.author_name || "Student Contributor"}
-                      </p>
-                    </Link>
-                  ))}
-                </div>
-              ) : (
-                <p className="text-sm font-serif italic text-gray-500">
-                  No opinion or literary pieces published yet.
-                </p>
-              )}
-            </section>
-
-            {/* Campus Announcements block */}
-            <section className="space-y-5">
-              <div className="flex items-center justify-between border-t-2 border-blue-900 pt-2.5">
-                <h2 className="font-sans font-bold uppercase text-xs tracking-widest flex items-center gap-2 text-blue-900">
-                  <Newspaper size={14} /> Campus Bulletins
-                </h2>
-                <Link
-                  to="/announcements"
-                  className="text-[11px] font-bold uppercase tracking-wider text-red-900 hover:text-blue-900"
-                >
-                  All
-                </Link>
-              </div>
-              <div className="space-y-4">
-                {announcements.map((ann) => (
-                  <Link
-                    key={ann.id}
-                    to={`/announcements?id=${ann.id}`}
-                    className="block bg-white p-4 border border-gray-200 shadow-sm group hover:border-blue-900 hover:shadow-md transition-all"
-                  >
-                    <div className="flex justify-between items-center gap-2 mb-2">
-                      <span className="text-[10px] font-sans font-bold uppercase text-red-900 tracking-wider">
-                        Official Notice
-                      </span>
-                      <span className="text-[10px] font-sans font-semibold text-gray-500">
-                        {formatDate(ann.created_at, { month: "short", day: "numeric", year: "numeric" })}
-                      </span>
-                    </div>
-                    <h3 className="text-sm font-serif font-bold leading-snug mb-2 group-hover:text-blue-900 transition-colors text-gray-900">
-                      {cleanEditorialText(ann.title)}
-                    </h3>
-                    <p className="text-xs text-gray-600 font-serif leading-relaxed line-clamp-3">
-                      {cleanEditorialText(ann.content)}
-                    </p>
+                    <span>{item.text}</span>
+                    <span className="text-[#A52A36]">&bull;</span>
                   </Link>
                 ))}
               </div>
-            </section>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* NEWSPAPER MASTHEAD */}
+      <header className="bg-white border-b-4 border-[#20232A]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-2 pb-4 mb-5 border-b border-gray-200 text-[11px] font-bold uppercase tracking-widest text-gray-500">
+            <span>{todayFormatted}</span>
+            <span className="text-[#7A1424]">{PUBLICATION.institution}</span>
+            <span>Digital Campus Edition &bull; {PUBLICATION.location}</span>
           </div>
 
-          {/* COLUMN 2: FRONT PAGE LEAD (Center) */}
-          <div className="md:col-span-2 lg:col-span-6 lg:border-r border-gray-300 lg:pr-8 order-1 lg:order-2">
-            <div className="border-t-[3px] border-blue-900 pt-2.5 mb-4 md:mb-6">
-              <h2 className="uppercase tracking-widest font-sans font-bold text-xs text-blue-900 text-center">
-                Front Page Lead
-              </h2>
-            </div>
-
-            {featured ? (
-              <article className="block">
-                <Link to={`/article/${featured.id}`} className="group block">
-                  <div className="text-center mb-2.5 md:mb-3">
-                    <span className="inline-block bg-red-900 text-white px-2.5 py-0.5 text-[10px] font-sans font-bold uppercase tracking-widest">
-                      {featured.category}
-                    </span>
-                  </div>
-
-                  <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-serif font-black leading-[1.14] mb-3 md:mb-5 group-hover:text-red-900 transition-colors text-center text-gray-900 break-words">
-                    {cleanEditorialText(featured.title)}
-                  </h2>
-
-                  <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 mb-6 text-xs font-sans uppercase tracking-wider">
-                    <span className="font-bold text-blue-900">
-                      By {featured.author_name || "Editorial Staff"}
-                    </span>
-                    <span className="text-gray-300">&bull;</span>
-                    <span className="text-gray-600 font-semibold">
-                      {formatDate(featured.created_at)}
-                    </span>
-                    <span className="text-gray-300">&bull;</span>
-                    <span className="text-amber-800 font-semibold">
-                      {estimateReadingTime(featured.content)}
-                    </span>
-                  </div>
-
-                  {featured.image_url && (
-                    <figure className="mb-6 md:mb-8">
-                      <div className="relative overflow-hidden bg-[#F5F3EE] border border-gray-300">
-                        <SmartImage
-                          src={featured.image_url}
-                          mode="article"
-                          fit="contain"
-                          loading="eager"
-                          className="max-h-[540px] transition-transform duration-700 group-hover:scale-[1.02]"
-                          alt={featured.image_caption || featured.title}
-                        />
-                        <div className="absolute bottom-0 right-0 bg-amber-400 px-3 py-1 text-[10px] font-sans uppercase tracking-widest text-blue-950 font-bold border-t border-l border-amber-500">
-                          Lead Story
-                        </div>
-                      </div>
-                      <figcaption className="mt-2 text-xs font-serif italic text-gray-500 text-right">
-                        {featured.image_caption || `Visual coverage — ${PUBLICATION.name}`}
-                      </figcaption>
-                    </figure>
-                  )}
-
-                  {featuredSummary && (
-                    <p className="text-gray-800 text-base md:text-lg leading-relaxed font-serif">
-                      <span className="float-left text-5xl md:text-6xl font-black font-serif leading-[0.85] pr-3 pt-1 text-blue-900">
-                        {featuredSummary.charAt(0)}
-                      </span>
-                      {featuredSummary.slice(1, 260)}
-                      {featuredSummary.length > 260 ? "..." : ""}
-                    </p>
-                  )}
-
-                  <div className="flex items-center justify-center gap-2 mt-8 text-red-900 font-sans font-bold text-xs uppercase tracking-widest group-hover:text-blue-900 transition-colors">
-                    Continue Reading <ArrowRight size={14} />
-                  </div>
-                </Link>
-              </article>
-            ) : (
-              <div className="bg-white border border-gray-200 p-10 text-center">
-                <p className="font-serif italic text-gray-500">
-                  No matching stories found in the current edition.
+          <div className="flex flex-col md:flex-row items-center justify-between gap-4 text-center md:text-left">
+            <div className="flex flex-col sm:flex-row items-center gap-4">
+              <img
+                src="/binary-logo.png"
+                alt="The Binary Bulletin"
+                className="h-14 w-14 sm:h-16 sm:w-16 object-contain"
+              />
+              <div>
+                <h1 className="font-serif font-black text-3xl sm:text-5xl lg:text-6xl uppercase tracking-tight text-[#20232A] leading-none">
+                  {PUBLICATION.name}
+                </h1>
+                <p className="text-xs sm:text-sm font-serif italic text-[#7A1424] mt-1.5">
+                  {PUBLICATION.tagline} &mdash; &ldquo;{PUBLICATION.motto}&rdquo;
                 </p>
               </div>
-            )}
+            </div>
+            <div className="flex flex-wrap justify-center gap-2">
+              <Link
+                to="/news"
+                className="px-4 py-2 border-2 border-[#20232A] text-[11px] font-bold uppercase tracking-widest hover:bg-[#20232A] hover:text-white transition"
+              >
+                Digital Archives
+              </Link>
+              <Link
+                to="/editorial-board"
+                className="px-4 py-2 bg-[#7A1424] text-white text-[11px] font-bold uppercase tracking-widest hover:bg-[#A52A36] transition"
+              >
+                Editorial Board
+              </Link>
+            </div>
           </div>
+        </div>
+      </header>
 
-          {/* COLUMN 3: RECENT DISPATCHES & EVENTS (Right Sidebar) */}
-          <div className="md:col-span-1 lg:col-span-3 space-y-8 order-3">
-            <section>
-              <h2 className="font-sans font-bold uppercase text-xs tracking-widest border-t-2 border-blue-900 pt-2.5 mb-6 text-blue-900">
-                Recent Dispatches
-              </h2>
-              <div className="flex flex-col gap-6">
-                {recentDispatches.map((a) => {
-                  const previewText = getLeadSummary(a);
-                  return (
-                    <Link
-                      key={a.id}
-                      to={`/article/${a.id}`}
-                      className="block group border-b border-gray-200 pb-5 last:border-0"
-                    >
-                      <span className="inline-block bg-red-900 text-white font-sans font-bold text-[10px] uppercase tracking-widest mb-2.5 px-2 py-0.5">
-                        {a.category || "Official Notice"}
-                      </span>
-                      <h3 className="font-serif font-bold text-lg leading-snug group-hover:text-red-900 transition-colors mb-2 text-gray-900">
-                        {cleanEditorialText(a.title)}
-                      </h3>
-                      {previewText && (
-                        <p className="text-sm font-serif text-gray-600 line-clamp-3 mb-2.5 leading-relaxed">
-                          {previewText}
-                        </p>
-                      )}
-                      <p className="text-[11px] font-sans font-semibold text-amber-800">
-                        {formatDate(a.created_at)}
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-12 flex-1 w-full">
+        {loading ? (
+          <div className="bg-white border-2 border-[#20232A] p-16 text-center font-serif italic text-gray-500">
+            Typesetting latest campus edition...
+          </div>
+        ) : (
+          <>
+            {/* 1. HERO FEATURED STORY + TOP STORIES SIDEBAR */}
+            <section aria-label="Lead Story and Top Stories" className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+              <div className="lg:col-span-8">
+                {featuredStory ? (
+                  <article className="bg-white border-2 border-[#20232A] overflow-hidden group">
+                    {featuredStory.image_url && (
+                      <Link to={articleLink(featuredStory)} className="block bg-[#20232A]">
+                        <SmartImage
+                          src={featuredStory.image_url}
+                          alt={cleanEditorialText(featuredStory.title)}
+                          mode="hero"
+                          fit="contain"
+                          containerClassName="w-full max-h-[440px] bg-[#20232A]"
+                        />
+                      </Link>
+                    )}
+                    <div className="p-6 sm:p-8">
+                      <div className="flex flex-wrap items-center gap-2 mb-3">
+                        <span className="bg-[#7A1424] text-white px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest">
+                          {featuredStory.category || "Lead Story"}
+                        </span>
+                        {featuredStory.is_special_coverage && (
+                          <span className="bg-[#20232A] text-white px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest">
+                            {featuredStory.special_coverage_label || "Special Coverage"}
+                          </span>
+                        )}
+                        {featuredStory.fact_check_status === "verified" && (
+                          <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-0.5">
+                            <ShieldCheck size={12} /> Fact-Checked
+                          </span>
+                        )}
+                      </div>
+
+                      <Link to={articleLink(featuredStory)}>
+                        <h2 className="font-serif font-black text-2xl sm:text-4xl text-[#20232A] group-hover:text-[#7A1424] transition leading-tight mb-3">
+                          {cleanEditorialText(featuredStory.title)}
+                        </h2>
+                      </Link>
+
+                      <p className="font-serif text-base text-gray-600 leading-relaxed mb-5">
+                        {cleanDeck(featuredStory)}
                       </p>
+
+                      <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-gray-200 text-xs text-gray-500">
+                        <span>
+                          By <strong className="text-[#20232A]">{featuredStory.author_name || "Editorial Staff"}</strong> &bull;{" "}
+                          {formatDate(featuredStory.published_at || featuredStory.created_at)} &bull;{" "}
+                          {estimateReadingTime(featuredStory.content)}
+                        </span>
+                        <Link
+                          to={articleLink(featuredStory)}
+                          className="inline-flex items-center gap-1 font-bold uppercase tracking-widest text-[#7A1424] hover:text-[#A52A36]"
+                        >
+                          Read Full Report <ArrowRight size={14} />
+                        </Link>
+                      </div>
+                    </div>
+                  </article>
+                ) : (
+                  <div className="bg-white border-2 border-[#20232A] p-12 text-center">
+                    <Newspaper size={36} className="mx-auto text-gray-300 mb-3" />
+                    <p className="font-serif text-gray-600">No published stories yet. Visit the Newsroom CMS to publish the lead story.</p>
+                  </div>
+                )}
+              </div>
+
+              {/* TOP STORIES & LATEST NEWS */}
+              <div className="lg:col-span-4 space-y-4">
+                <div className="bg-white border-2 border-[#20232A] p-5">
+                  <h2 className="font-serif font-black text-lg uppercase tracking-tight text-[#20232A] border-b-2 border-[#7A1424] pb-2 mb-4 flex items-center justify-between">
+                    <span>Top &amp; Latest Stories</span>
+                    <Link to="/news" className="text-[10px] font-sans font-bold uppercase tracking-widest text-[#7A1424] hover:underline">
+                      View All
                     </Link>
-                  );
-                })}
+                  </h2>
+                  <div className="divide-y divide-gray-200">
+                    {topStories.length === 0 ? (
+                      <p className="text-xs font-serif italic text-gray-500 py-4">More campus dispatches coming soon.</p>
+                    ) : (
+                      topStories.map((story) => (
+                        <article key={story.id} className="py-3.5 first:pt-0 last:pb-0 group">
+                          <span className="text-[10px] font-bold uppercase tracking-widest text-[#7A1424]">
+                            {story.category || "News"}
+                          </span>
+                          <Link to={articleLink(story)}>
+                            <h3 className="font-serif font-bold text-base text-[#20232A] group-hover:text-[#7A1424] leading-snug mt-0.5">
+                              {cleanEditorialText(story.title)}
+                            </h3>
+                          </Link>
+                          <p className="text-[11px] text-gray-500 mt-1">
+                            {story.author_name || "Staff"} &bull; {formatDate(story.published_at || story.created_at)}
+                          </p>
+                        </article>
+                      ))
+                    )}
+                  </div>
+                </div>
+
+                {/* MOST READ */}
+                <div className="bg-[#20232A] text-white p-5 border-2 border-[#20232A]">
+                  <h2 className="font-serif font-black text-base uppercase tracking-wider border-b border-white/15 pb-2 mb-4 flex items-center gap-2">
+                    <TrendingUp size={16} className="text-[#A52A36]" /> Most-Read Articles
+                  </h2>
+                  <ol className="space-y-3">
+                    {mostRead.map((item, idx) => (
+                      <li key={item.id} className="flex items-start gap-3">
+                        <span className="font-serif font-black text-xl text-[#A52A36] leading-none">
+                          {idx + 1}
+                        </span>
+                        <div className="min-w-0">
+                          <Link
+                            to={articleLink(item)}
+                            className="font-serif font-bold text-sm text-white hover:text-gray-300 leading-snug line-clamp-2"
+                          >
+                            {cleanEditorialText(item.title)}
+                          </Link>
+                          <p className="text-[10px] text-gray-400 mt-0.5">
+                            {item.category} &bull; {Number(item.views || 0).toLocaleString()} reads
+                          </p>
+                        </div>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
               </div>
             </section>
 
-            {/* UPCOMING EVENTS */}
-            {events.length > 0 && (
-              <section className="pt-2">
-                <div className="flex items-center justify-between border-t-2 border-blue-900 pt-2.5 mb-5">
-                  <h2 className="font-sans font-bold uppercase text-xs tracking-widest flex items-center gap-2 text-blue-900">
-                    <Calendar size={14} /> Campus Events
-                  </h2>
-                  <Link
-                    to="/events"
-                    className="text-[11px] font-bold uppercase tracking-wider text-red-900 hover:text-blue-900"
-                  >
-                    Calendar
+            {/* 2. CAMPUS NEWS & FEATURES / SPECIAL REPORTS */}
+            <section className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+              <div className="lg:col-span-7 space-y-4">
+                <div className="flex items-center justify-between border-b-2 border-[#20232A] pb-2">
+                  <h2 className="font-serif font-black text-2xl uppercase text-[#20232A]">Campus News</h2>
+                  <Link to="/news?category=Campus+News" className="text-xs font-bold uppercase tracking-widest text-[#7A1424] hover:underline flex items-center gap-1">
+                    All Campus News <ChevronRight size={14} />
                   </Link>
                 </div>
-                <div className="flex flex-col gap-4">
-                  {events.map((evt) => {
-                    const parts = formatEventDateParts(evt.event_date);
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                  {campusNews.length === 0 ? (
+                    <p className="text-sm font-serif italic text-gray-500">No campus news articles published yet.</p>
+                  ) : (
+                    campusNews.map((item) => (
+                      <article key={item.id} className="bg-white border border-gray-200 hover:border-[#7A1424] transition flex flex-col">
+                        {item.image_url && (
+                          <Link to={articleLink(item)} className="bg-[#F5F3EF] block">
+                            <SmartImage
+                              src={item.image_url}
+                              alt={cleanEditorialText(item.title)}
+                              mode="card"
+                              fit="contain"
+                              containerClassName="w-full h-44 bg-[#F5F3EF]"
+                            />
+                          </Link>
+                        )}
+                        <div className="p-4 flex-1 flex flex-col justify-between">
+                          <div>
+                            <span className="text-[10px] font-bold uppercase tracking-widest text-[#7A1424]">
+                              {item.category}
+                            </span>
+                            <Link to={articleLink(item)}>
+                              <h3 className="font-serif font-bold text-lg text-[#20232A] hover:text-[#7A1424] leading-snug mt-1 mb-2">
+                                {cleanEditorialText(item.title)}
+                              </h3>
+                            </Link>
+                            <p className="text-xs text-gray-600 line-clamp-2">{cleanDeck(item)}</p>
+                          </div>
+                          <p className="text-[11px] text-gray-400 mt-3 pt-2 border-t border-gray-100">
+                            {formatDate(item.published_at || item.created_at)}
+                          </p>
+                        </div>
+                      </article>
+                    ))
+                  )}
+                </div>
+              </div>
+
+              {/* FEATURES & SPECIAL REPORTS */}
+              <div className="lg:col-span-5 space-y-4">
+                <div className="flex items-center justify-between border-b-2 border-[#7A1424] pb-2">
+                  <h2 className="font-serif font-black text-2xl uppercase text-[#20232A]">Features &amp; Special Reports</h2>
+                  <Link to="/news?category=Features" className="text-xs font-bold uppercase tracking-widest text-[#7A1424] hover:underline flex items-center gap-1">
+                    Explore <ChevronRight size={14} />
+                  </Link>
+                </div>
+                <div className="bg-white border-2 border-[#20232A] divide-y divide-gray-200">
+                  {featuresAndSpecials.length === 0 ? (
+                    <p className="p-6 text-sm font-serif italic text-gray-500">No features or special reports published yet.</p>
+                  ) : (
+                    featuresAndSpecials.map((item) => (
+                      <article key={item.id} className="p-4 hover:bg-[#F5F3EF] transition">
+                        <span className="text-[10px] font-bold uppercase tracking-widest text-[#A52A36]">
+                          {item.category}
+                        </span>
+                        <Link to={articleLink(item)}>
+                          <h3 className="font-serif font-bold text-base text-[#20232A] hover:text-[#7A1424] leading-snug mt-0.5">
+                            {cleanEditorialText(item.title)}
+                          </h3>
+                        </Link>
+                        <p className="text-xs text-gray-600 line-clamp-2 mt-1">{cleanDeck(item)}</p>
+                      </article>
+                    ))
+                  )}
+                </div>
+              </div>
+            </section>
+
+            {/* 3. EDITORIAL & OPINION + SPORTS COVERAGE */}
+            <section className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+              <div className="lg:col-span-6 bg-white border-2 border-[#20232A] p-6">
+                <div className="flex items-center justify-between border-b-2 border-[#7A1424] pb-2 mb-4">
+                  <h2 className="font-serif font-black text-xl uppercase text-[#20232A] flex items-center gap-2">
+                    <Quote size={18} className="text-[#7A1424]" /> Editorial &amp; Opinion
+                  </h2>
+                  <Link to="/news?category=Opinion" className="text-[11px] font-bold uppercase tracking-widest text-[#7A1424] hover:underline">
+                    Columns
+                  </Link>
+                </div>
+                <p className="text-[11px] text-gray-500 italic mb-4">
+                  Editorials reflect the official position of the Editorial Board; Opinion pieces represent the individual views of their writers.
+                </p>
+                <div className="divide-y divide-gray-200">
+                  {opinionAndEditorial.length === 0 ? (
+                    <p className="text-sm font-serif italic text-gray-500 py-4">No opinion or editorial columns published yet.</p>
+                  ) : (
+                    opinionAndEditorial.map((item) => (
+                      <article key={item.id} className="py-3.5 first:pt-0 last:pb-0">
+                        <span className="text-[10px] font-bold uppercase tracking-widest text-[#7A1424]">
+                          {item.category}
+                        </span>
+                        <Link to={articleLink(item)}>
+                          <h3 className="font-serif font-bold text-lg text-[#20232A] hover:text-[#7A1424] leading-snug">
+                            {cleanEditorialText(item.title)}
+                          </h3>
+                        </Link>
+                        <p className="text-xs text-gray-500 mt-1">By {item.author_name || "Editorial Board"}</p>
+                      </article>
+                    ))
+                  )}
+                </div>
+              </div>
+
+              <div className="lg:col-span-6 bg-white border-2 border-[#20232A] p-6">
+                <div className="flex items-center justify-between border-b-2 border-[#20232A] pb-2 mb-4">
+                  <h2 className="font-serif font-black text-xl uppercase text-[#20232A] flex items-center gap-2">
+                    <Trophy size={18} className="text-[#7A1424]" /> Sports Coverage
+                  </h2>
+                  <Link to="/news?category=Sports" className="text-[11px] font-bold uppercase tracking-widest text-[#7A1424] hover:underline">
+                    All Sports
+                  </Link>
+                </div>
+                <div className="divide-y divide-gray-200">
+                  {sportsStories.length === 0 ? (
+                    <p className="text-sm font-serif italic text-gray-500 py-4">Campus sports dispatches will appear here.</p>
+                  ) : (
+                    sportsStories.map((item) => (
+                      <article key={item.id} className="py-3.5 first:pt-0 last:pb-0">
+                        <Link to={articleLink(item)}>
+                          <h3 className="font-serif font-bold text-lg text-[#20232A] hover:text-[#7A1424] leading-snug">
+                            {cleanEditorialText(item.title)}
+                          </h3>
+                        </Link>
+                        <p className="text-xs text-gray-600 line-clamp-2 mt-1">{cleanDeck(item)}</p>
+                      </article>
+                    ))
+                  )}
+                </div>
+              </div>
+            </section>
+
+            {/* 4. OFFICIAL ANNOUNCEMENTS & CAMPUS EVENTS */}
+            <section className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+              <div className="lg:col-span-6 space-y-4">
+                <div className="flex items-center justify-between border-b-2 border-[#7A1424] pb-2">
+                  <h2 className="font-serif font-black text-xl uppercase text-[#20232A] flex items-center gap-2">
+                    <Bell size={18} className="text-[#7A1424]" /> Official Announcements
+                  </h2>
+                  <Link to="/announcements" className="text-[11px] font-bold uppercase tracking-widest text-[#7A1424] hover:underline">
+                    View All
+                  </Link>
+                </div>
+                <div className="bg-white border-2 border-[#20232A] divide-y divide-gray-200">
+                  {announcements.map((ann) => (
+                    <Link
+                      key={ann.id}
+                      to={`/announcements?id=${ann.id}`}
+                      className="block p-4 hover:bg-[#F5F3EF] transition"
+                    >
+                      <p className="text-[10px] font-bold uppercase tracking-widest text-[#7A1424]">
+                        Campus Advisory &bull; {formatDate(ann.created_at)}
+                      </p>
+                      <h3 className="font-serif font-bold text-base text-[#20232A] mt-0.5">
+                        {cleanEditorialText(ann.title)}
+                      </h3>
+                    </Link>
+                  ))}
+                </div>
+              </div>
+
+              <div className="lg:col-span-6 space-y-4">
+                <div className="flex items-center justify-between border-b-2 border-[#20232A] pb-2">
+                  <h2 className="font-serif font-black text-xl uppercase text-[#20232A] flex items-center gap-2">
+                    <Calendar size={18} className="text-[#7A1424]" /> Campus Events
+                  </h2>
+                  <Link to="/events" className="text-[11px] font-bold uppercase tracking-widest text-[#7A1424] hover:underline">
+                    Full Calendar
+                  </Link>
+                </div>
+                <div className="bg-white border-2 border-[#20232A] divide-y divide-gray-200">
+                  {events.map((ev) => {
+                    const parts = formatEventDateParts(ev.event_date);
                     return (
                       <Link
-                        key={evt.id}
-                        to={`/events?id=${evt.id}`}
-                        className="block bg-white border border-gray-200 p-4 shadow-sm group hover:border-amber-400 hover:shadow-md transition-all"
+                        key={ev.id}
+                        to={`/events?id=${ev.id}`}
+                        className="flex items-center gap-4 p-4 hover:bg-[#F5F3EF] transition"
                       >
-                        <div className="flex items-start gap-3.5">
-                          <div className="bg-amber-400 text-blue-950 flex flex-col items-center justify-center min-w-[3.25rem] px-2 py-1.5 shrink-0">
-                            <span className="font-sans text-[10px] uppercase font-bold tracking-widest">
-                              {parts.monthShort}
-                            </span>
-                            <span className="font-serif font-black text-xl leading-none">
-                              {parts.day}
-                            </span>
-                          </div>
-                          <div className="min-w-0">
-                            <h3 className="font-serif font-bold text-sm leading-snug group-hover:text-red-900 transition-colors mb-1.5 text-gray-900 line-clamp-2">
-                              {evt.title}
-                            </h3>
-                            <span className="text-[11px] font-sans font-semibold text-gray-600 flex items-center gap-1">
-                              <MapPin size={11} className="shrink-0 text-red-900" />
-                              <span className="truncate">{evt.location || "Campus TBA"}</span>
-                            </span>
-                          </div>
+                        <div className="w-14 h-14 bg-[#7A1424] text-white flex flex-col items-center justify-center shrink-0">
+                          <span className="text-[10px] font-bold uppercase">{parts.monthShort}</span>
+                          <span className="text-xl font-serif font-black leading-none">{parts.day}</span>
+                        </div>
+                        <div className="min-w-0">
+                          <h3 className="font-serif font-bold text-base text-[#20232A] truncate">
+                            {ev.title}
+                          </h3>
+                          <p className="text-xs text-gray-500 flex items-center gap-1 mt-0.5 truncate">
+                            <MapPin size={12} /> {ev.location || "AMA Lipa Campus"}
+                          </p>
+                        </div>
+                      </Link>
+                    );
+                  })}
+                </div>
+              </div>
+            </section>
+
+            {/* 5. PHOTOJOURNALISM & CAMPUS GALLERY */}
+            {galleryAlbums.length > 0 && (
+              <section className="space-y-4">
+                <div className="flex items-center justify-between border-b-2 border-[#20232A] pb-2">
+                  <h2 className="font-serif font-black text-2xl uppercase text-[#20232A] flex items-center gap-2">
+                    <Camera size={20} className="text-[#7A1424]" /> Photojournalism &amp; Campus Gallery
+                  </h2>
+                  <Link to="/gallery" className="text-xs font-bold uppercase tracking-widest text-[#7A1424] hover:underline flex items-center gap-1">
+                    Open Gallery <ChevronRight size={14} />
+                  </Link>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                  {galleryAlbums.map((album) => {
+                    const cover = Array.isArray(album.images) && album.images[0];
+                    return (
+                      <Link
+                        key={album.id}
+                        to="/gallery"
+                        className="bg-white border-2 border-[#20232A] overflow-hidden group"
+                      >
+                        {cover && (
+                          <SmartImage
+                            src={cover}
+                            alt={album.title}
+                            mode="card"
+                            fit="contain"
+                            containerClassName="w-full h-44 bg-[#20232A]"
+                          />
+                        )}
+                        <div className="p-3.5">
+                          <h3 className="font-serif font-bold text-sm text-[#20232A] group-hover:text-[#7A1424] truncate">
+                            {album.title}
+                          </h3>
+                          <p className="text-[11px] text-gray-500 mt-0.5">
+                            {Array.isArray(album.images) ? album.images.length : 0} photographs
+                          </p>
                         </div>
                       </Link>
                     );
@@ -620,233 +667,82 @@ export default function Home() {
                 </div>
               </section>
             )}
-          </div>
-        </div>
 
-        {/* --- MULTIMEDIA DESK (Videos) --- */}
-        {videos.length > 0 && (
-          <section className="mb-16">
-            <div className="flex items-center justify-between border-b-2 border-gray-300 pb-4 mb-8">
-              <h2 className="font-sans font-bold text-xs uppercase tracking-widest text-blue-900 flex items-center gap-2">
-                <PlayCircle size={16} /> The Binary Online
-              </h2>
-              <Link
-                to="/thebinar"
-                className="text-xs font-bold uppercase tracking-wider text-red-900 hover:text-blue-900 transition-colors"
-              >
-                View All Broadcasts &rarr;
-              </Link>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-              {videos.map((vid) => {
-                const ytThumb = isYouTubeUrl(vid.video_url)
-                  ? getYouTubeThumbnailUrl(vid.video_url)
-                  : "";
-                return (
-                  <Link
-                    to="/thebinar"
-                    key={vid.id}
-                    className="group cursor-pointer border border-gray-200 bg-white p-4 shadow-sm hover:shadow-md hover:border-blue-900 transition-all"
-                  >
-                    <div className="aspect-video bg-gray-900 w-full mb-4 relative overflow-hidden flex items-center justify-center">
-                      {ytThumb ? (
-                        <SmartImage
-                          src={ytThumb}
-                          alt={vid.title}
-                          mode="thumbnail"
-                          fit="cover"
-                          containerClassName="w-full h-full"
-                          className="opacity-90 group-hover:opacity-100 transition-opacity"
-                        />
-                      ) : (
-                        <video
-                          src={vid.video_url}
-                          className="w-full h-full object-cover opacity-90 group-hover:opacity-100 transition-opacity"
-                          muted
-                        />
-                      )}
-                      <div className="absolute inset-0 bg-blue-900/20 group-hover:bg-transparent transition-colors"></div>
-                      <div className="absolute">
-                        <PlayCircle
-                          size={48}
-                          className="text-white/90 group-hover:text-amber-400 transition-all drop-shadow-lg group-hover:scale-110 duration-300"
-                          strokeWidth={1.5}
-                        />
+            {/* 6. PUBLICATION INFO, VERIFIED EDITORIAL BOARD & NEWSLETTER */}
+            <section className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+              <div className="lg:col-span-7 bg-white border-2 border-[#20232A] p-6">
+                <div className="flex items-center justify-between border-b-2 border-[#7A1424] pb-2 mb-4">
+                  <h2 className="font-serif font-black text-xl uppercase text-[#20232A] flex items-center gap-2">
+                    <Users size={18} className="text-[#7A1424]" /> Editorial Board &amp; Masthead
+                  </h2>
+                  <Link to="/editorial-board" className="text-[11px] font-bold uppercase tracking-widest text-[#7A1424] hover:underline">
+                    Full Board
+                  </Link>
+                </div>
+                {boardMembers.length > 0 ? (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {boardMembers.map((m) => (
+                      <div key={m.id} className="p-3 border border-gray-200 bg-[#F5F3EF]">
+                        <p className="font-serif font-bold text-sm text-[#20232A]">{m.full_name}</p>
+                        <p className="text-[10px] font-bold uppercase tracking-wider text-[#7A1424]">{m.position}</p>
                       </div>
-                    </div>
-                    <h3 className="font-serif font-black text-xl leading-snug mb-2 text-gray-900 group-hover:text-red-900 transition-colors line-clamp-1">
-                      {vid.title}
-                    </h3>
-                    {vid.excerpt && (
-                      <p className="font-serif text-sm text-gray-600 line-clamp-2">
-                        {vid.excerpt}
-                      </p>
-                    )}
-                  </Link>
-                );
-              })}
-            </div>
-          </section>
-        )}
-
-        {/* --- ARCHIVE CAROUSEL (Bottom Strip) --- */}
-        {filteredArticles.length > 0 && (
-          <section className="mt-16 pt-10 border-t-[4px] border-blue-900">
-            <div className="flex items-center justify-between mb-8 border-b border-gray-300 pb-4">
-              <h2 className="font-sans font-bold text-xs uppercase tracking-widest text-blue-900 flex items-center gap-2">
-                <BookOpen size={16} /> From the Archives
-              </h2>
-              <div className="flex gap-2">
-                <button
-                  type="button"
-                  aria-label="Scroll archives left"
-                  onClick={() => scrollRef.current?.scrollBy({ left: -340, behavior: "smooth" })}
-                  className="p-2 border border-blue-900 hover:bg-blue-900 hover:text-white transition-colors text-blue-900"
-                >
-                  <ChevronLeft size={16} />
-                </button>
-                <button
-                  type="button"
-                  aria-label="Scroll archives right"
-                  onClick={() => scrollRef.current?.scrollBy({ left: 340, behavior: "smooth" })}
-                  className="p-2 border border-blue-900 hover:bg-blue-900 hover:text-white transition-colors text-blue-900"
-                >
-                  <ChevronRight size={16} />
-                </button>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-sm font-serif text-gray-600 leading-relaxed">
+                    {PUBLICATION.name} is managed by student journalists and advised by faculty at {PUBLICATION.institution}. Verified Editorial Board appointments are published on our{" "}
+                    <Link to="/editorial-board" className="text-[#7A1424] font-bold underline">
+                      Editorial Board
+                    </Link>{" "}
+                    directory.
+                  </p>
+                )}
               </div>
-            </div>
 
-            <div
-              ref={scrollRef}
-              className="flex flex-row gap-6 md:gap-8 overflow-x-auto no-scrollbar pb-6 snap-x snap-mandatory"
-            >
-              {filteredArticles.map((a) => (
-                <div key={a.id} className="w-[82vw] sm:w-[290px] snap-start shrink-0">
-                  <Link to={`/article/${a.id}`} className="block group">
-                    <div className="aspect-[16/10] overflow-hidden bg-gray-100 mb-3.5 border border-gray-300 group-hover:border-blue-900 transition-colors">
-                      {a.image_url ? (
-                        <SmartImage
-                          src={a.image_url}
-                          mode="card"
-                          fit="auto"
-                          containerClassName="w-full h-full"
-                          className="group-hover:scale-105 transition-transform duration-700"
-                          alt={a.title}
-                          fallbackLabel={a.category || "Official Notice"}
-                        />
-                      ) : (
-                        <div className="w-full h-full flex flex-col items-center justify-center bg-blue-50/70 p-4 text-center">
-                          <Newspaper size={24} className="text-blue-900/40 mb-1.5" />
-                          <span className="text-[10px] font-bold uppercase tracking-widest text-blue-900/60">
-                            {a.category || "Official Notice"}
-                          </span>
-                        </div>
-                      )}
-                    </div>
-                    <span className="block text-[10px] font-sans uppercase tracking-widest text-red-900 font-bold mb-1.5">
-                      {a.category || "Official Notice"}
-                    </span>
-                    <h3 className="font-serif font-bold text-lg leading-snug group-hover:text-red-900 transition-colors mb-1.5 line-clamp-2 text-gray-900">
-                      {cleanEditorialText(a.title)}
-                    </h3>
-                    <span className="text-[11px] font-sans font-semibold text-gray-500">
-                      {formatDate(a.created_at)}
-                    </span>
-                  </Link>
-                </div>
-              ))}
-            </div>
-          </section>
-        )}
-
-        {/* --- CAMPUS DIGEST SUBSCRIPTION --- */}
-        <section className="bg-amber-400 border-2 border-blue-900 p-6 md:p-14 text-center my-16 max-w-4xl mx-auto shadow-[6px_6px_0px_0px_rgba(30,58,138,1)] md:shadow-[8px_8px_0px_0px_rgba(30,58,138,1)]">
-          <div className="max-w-lg mx-auto space-y-5">
-            <Newspaper size={36} className="mx-auto text-blue-900" strokeWidth={1.5} />
-            <h2 className="text-3xl md:text-4xl font-serif font-black text-blue-950 leading-tight">
-              Campus Digest Updates
-            </h2>
-            <p className="font-serif text-blue-950/90 text-base md:text-lg leading-relaxed">
-              Stay informed on campus journalism, official advisories, and student features from {PUBLICATION.institution}.
-            </p>
-
-            {subscribed ? (
-              <div className="bg-white border-2 border-blue-900 p-5 text-left flex items-start gap-3">
-                <CheckCircle2 size={20} className="text-blue-900 shrink-0 mt-0.5" />
+              <div className="lg:col-span-5 bg-[#7A1424] text-white p-6 border-2 border-[#20232A] flex flex-col justify-between">
                 <div>
-                  <p className="font-sans text-xs font-bold uppercase tracking-wider text-blue-900 mb-1">
-                    Interest Recorded
+                  <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/80 mb-1">
+                    Campus Dispatch
                   </p>
-                  <p className="font-serif text-sm text-gray-700 leading-relaxed">
-                    Thank you for following {PUBLICATION.name}. Weekly email digests are being coordinated by the editorial board; meanwhile, check our Official Announcements page or Facebook page for real-time campus advisories.
+                  <h2 className="font-serif font-black text-2xl uppercase mb-2">
+                    Subscribe to The Binary Bulletin
+                  </h2>
+                  <p className="text-xs text-white/85 leading-relaxed mb-4">
+                    Receive verified campus news, special reports, and official academic notices directly in your inbox.
                   </p>
                 </div>
+                {subscribed ? (
+                  <div className="bg-[#20232A] p-4 flex items-center gap-2 text-xs font-bold">
+                    <CheckCircle2 size={16} className="text-emerald-400 shrink-0" />
+                    Thank you for subscribing to The Binary Bulletin.
+                  </div>
+                ) : (
+                  <form onSubmit={handleSubscribe} className="space-y-2">
+                    <div className="flex flex-col sm:flex-row gap-2">
+                      <input
+                        type="email"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        placeholder="Enter your email address"
+                        className="flex-1 px-3 py-2.5 bg-white text-[#20232A] text-sm outline-none"
+                      />
+                      <button
+                        type="submit"
+                        className="px-5 py-2.5 bg-[#20232A] text-white text-xs font-bold uppercase tracking-widest hover:bg-black transition"
+                      >
+                        Subscribe
+                      </button>
+                    </div>
+                    {subscribeError && <p className="text-xs text-amber-200">{subscribeError}</p>}
+                  </form>
+                )}
               </div>
-            ) : (
-              <form onSubmit={handleSubscribe} className="flex flex-col sm:flex-row gap-2 sm:gap-0 pt-2">
-                <input
-                  type="email"
-                  aria-label="Campus email address"
-                  placeholder="Enter your campus or personal email"
-                  className="grow min-h-[44px] border-2 border-blue-900 px-4 sm:px-5 py-3 font-sans font-medium text-blue-950 text-sm sm:text-xs tracking-wide outline-none focus:bg-amber-50 placeholder:text-blue-900/50 bg-white"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                />
-                <button
-                  type="submit"
-                  className="min-h-[44px] bg-blue-900 text-white border-2 border-blue-900 sm:border-l-0 px-7 py-3 font-sans font-bold uppercase text-xs tracking-widest hover:bg-red-900 hover:border-red-900 transition-colors whitespace-nowrap"
-                >
-                  Subscribe
-                </button>
-              </form>
-            )}
-            {subscribeError && (
-              <p className="text-xs font-bold text-red-900">{subscribeError}</p>
-            )}
-          </div>
-        </section>
+            </section>
+          </>
+        )}
       </main>
 
-      {/* --- COOKIE CONSENT --- */}
-      {showCookies && (
-        <div className="fixed bottom-0 left-0 right-0 z-50 animate-slide-up border-t-4 border-amber-400 bg-blue-900 shadow-2xl">
-          <div className="max-w-7xl mx-auto px-6 py-4 flex flex-col md:flex-row items-center justify-between gap-4">
-            <div className="flex items-start md:items-center gap-3.5 text-white">
-              <ShieldCheck size={22} className="shrink-0 text-amber-400" />
-              <p className="text-xs font-sans font-medium leading-relaxed">
-                By continuing to read {PUBLICATION.name}, you acknowledge our use of essential browser storage for site preferences and readership analytics.
-              </p>
-            </div>
-            <div className="flex items-center gap-4 w-full md:w-auto justify-end">
-              <button
-                type="button"
-                onClick={() => setShowCookies(false)}
-                className="text-xs font-sans uppercase font-bold text-blue-200 hover:text-white tracking-wider px-3 py-2"
-              >
-                Dismiss
-              </button>
-              <button
-                type="button"
-                onClick={handleAcceptCookies}
-                className="bg-amber-400 text-blue-950 px-6 py-2.5 text-xs font-sans font-bold uppercase tracking-widest hover:bg-amber-300 transition-colors whitespace-nowrap border-2 border-amber-400"
-              >
-                Accept
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
       <Footer />
-      <style
-        dangerouslySetInnerHTML={{
-          __html: `
-        @keyframes slideInUp { from { transform: translateY(100%); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
-        .animate-slide-up { animation: slideInUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-      `,
-        }}
-      />
     </div>
   );
 }

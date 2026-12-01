@@ -18,12 +18,20 @@ const Contact = lazy(() => import("./pages/Contact"));
 const ArticleView = lazy(() => import("./pages/ArticleView"));
 const TheBinar = lazy(() => import("./pages/TheBinar"));
 const Gallery = lazy(() => import("./pages/Gallery"));
+const EditorialBoardPage = lazy(() => import("./pages/EditorialBoard"));
+const AuthorPortfolio = lazy(() => import("./pages/AuthorPortfolio"));
+const CorrectionsPage = lazy(() => import("./pages/Corrections"));
 
 /* LAZY-LOADED ADMIN CORE & MODULES */
 const Login = lazy(() => import("./admin/Login"));
 const AdminLayout = lazy(() => import("./admin/AdminLayout"));
 const Dashboard = lazy(() => import("./admin/Dashboard"));
 const Articles = lazy(() => import("./admin/pages/Articles"));
+const Assignments = lazy(() => import("./admin/pages/Assignments"));
+const ReviewCenter = lazy(() => import("./admin/pages/ReviewCenter"));
+const PublicationCalendar = lazy(() => import("./admin/pages/PublicationCalendar"));
+const AdminEditorialBoard = lazy(() => import("./admin/pages/EditorialBoard"));
+const AdminCorrections = lazy(() => import("./admin/pages/Corrections"));
 const MediaLibrary = lazy(() => import("./admin/pages/MediaLibrary"));
 const Categories = lazy(() => import("./admin/pages/Categories"));
 const HomepageCMS = lazy(() => import("./admin/pages/HomepageCMS"));
@@ -40,9 +48,9 @@ const Settings = lazy(() => import("./admin/pages/Settings"));
 
 function RouteLoadingFallback() {
   return (
-    <div className="min-h-screen bg-[#FCFBF9] flex flex-col items-center justify-center p-6 text-center">
-      <div className="w-8 h-8 border-2 border-blue-900 border-t-transparent rounded-full animate-spin mb-3" />
-      <p className="text-xs font-bold uppercase tracking-widest text-blue-900">
+    <div className="min-h-screen bg-[#F5F3EF] flex flex-col items-center justify-center p-6 text-center">
+      <div className="w-8 h-8 border-2 border-[#7A1424] border-t-transparent rounded-full animate-spin mb-3" />
+      <p className="text-xs font-bold uppercase tracking-widest text-[#7A1424]">
         Loading Edition...
       </p>
     </div>
@@ -51,14 +59,14 @@ function RouteLoadingFallback() {
 
 function NotFound() {
   return (
-    <div className="min-h-screen bg-[#FCFBF9] text-[#111827] font-sans flex flex-col">
+    <div className="min-h-screen bg-[#F5F3EF] text-[#20232A] font-sans flex flex-col">
       <Navbar />
       <main className="flex-1 flex items-center justify-center px-6 py-20">
-        <div className="max-w-lg w-full bg-white border-2 border-blue-900 p-8 md:p-12 text-center shadow-[8px_8px_0px_0px_rgba(30,58,138,1)]">
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-red-900 mb-3">
+        <div className="max-w-lg w-full bg-white border-2 border-[#20232A] p-8 md:p-12 text-center shadow-[8px_8px_0px_0px_rgba(122,20,36,1)]">
+          <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#7A1424] mb-3">
             Edition Notice &bull; Error 404
           </p>
-          <h1 className="text-4xl md:text-5xl font-serif font-black uppercase tracking-tight text-blue-900 mb-4">
+          <h1 className="text-4xl md:text-5xl font-serif font-black uppercase tracking-tight text-[#20232A] mb-4">
             Page Not Found
           </h1>
           <p className="font-serif text-gray-600 leading-relaxed mb-8">
@@ -66,7 +74,7 @@ function NotFound() {
           </p>
           <Link
             to="/"
-            className="inline-block bg-blue-900 text-white px-6 py-3 text-xs font-bold uppercase tracking-widest hover:bg-red-900 transition-colors"
+            className="inline-block bg-[#7A1424] text-white px-6 py-3 text-xs font-bold uppercase tracking-widest hover:bg-[#A52A36] transition-colors"
           >
             Return to Front Page
           </Link>
@@ -90,6 +98,9 @@ function App() {
         <Route path="/events" element={<Events />} />
         <Route path="/announcements" element={<Announcements />} />
         <Route path="/about" element={<About />} />
+        <Route path="/editorial-board" element={<EditorialBoardPage />} />
+        <Route path="/author/:name" element={<AuthorPortfolio />} />
+        <Route path="/corrections" element={<CorrectionsPage />} />
         <Route path="/contact" element={<Contact />} />
         <Route path="/article/:id" element={<ArticleView />} />
 
@@ -102,6 +113,11 @@ function App() {
             <Route index element={<Navigate to="/admin-panel/dashboard" replace />} />
             <Route path="dashboard" element={<Dashboard />} />
             <Route path="articles" element={<Articles />} />
+            <Route path="assignments" element={<Assignments />} />
+            <Route path="review-center" element={<ReviewCenter />} />
+            <Route path="calendar" element={<PublicationCalendar />} />
+            <Route path="editorial-board" element={<AdminEditorialBoard />} />
+            <Route path="corrections" element={<AdminCorrections />} />
             <Route path="media" element={<MediaLibrary />} />
             <Route path="categories" element={<Categories />} />
             <Route path="homepage" element={<HomepageCMS />} />

@@ -110,6 +110,27 @@ export const PERMISSIONS = {
     "Managing Editor",
     "Adviser",
   ],
+  manageAssignments: [
+    "Super Admin",
+    "Editor-in-Chief",
+    "Managing Editor",
+    "News Editor",
+    "Section Editor",
+  ],
+  manageCalendar: [
+    "Super Admin",
+    "Editor-in-Chief",
+    "Managing Editor",
+    "News Editor",
+    "Section Editor",
+  ],
+  manageBoard: ["Super Admin", "Editor-in-Chief", "Managing Editor"],
+  manageCorrections: [
+    "Super Admin",
+    "Editor-in-Chief",
+    "Managing Editor",
+    "News Editor",
+  ],
 };
 
 export function hasPermission(role, permissionKey) {

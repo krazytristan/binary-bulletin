@@ -4,15 +4,33 @@ import { supabase } from "../lib/supabase";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import SmartImage from "../components/SmartImage";
-import { ChevronLeft, Share2, Check, Clock, Newspaper, MessageSquare, X } from "lucide-react";
+import ResponsiveModal from "../components/ResponsiveModal";
 import {
-  PUBLICATION,
+  ChevronLeft,
+  Share2,
+  Check,
+  Clock,
+  Newspaper,
+  MessageSquare,
+  X,
+  ShieldCheck,
+  Quote,
+  AlertOctagon,
+  ThumbsUp,
+  Lightbulb,
+  Sparkles,
+  User,
+} from "lucide-react";
+import {
   formatDate,
   estimateReadingTime,
   cleanEditorialText,
   isMetadataTagExcerpt,
   parseArticleBlocks,
+  isOpinionSection,
 } from "../utils/editorial";
+import { checkTableExists } from "../utils/cmsService";
+import { applyPageSeo } from "../utils/seo";
 
 function renderInlineMarkdown(text) {
   if (!text) return text;
@@ -32,7 +50,7 @@ function renderInlineMarkdown(text) {
           href={linkMatch[2]}
           target="_blank"
           rel="noopener noreferrer"
-          className="text-blue-900 underline hover:text-red-900"
+          className="text-[#7A1424] underline hover:text-[#A52A36]"
         >
           {linkMatch[1]}
         </a>
@@ -42,11 +60,25 @@ function renderInlineMarkdown(text) {
   });
 }
 
+function getOrCreateSessionId() {
+  let sid = localStorage.getItem("bb_reader_session_id");
+  if (!sid) {
+    sid = `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
+    localStorage.setItem("bb_reader_session_id", sid);
+  }
+  return sid;
+}
+
 export default function ArticleView() {
   const { id } = useParams();
   const [article, setArticle] = useState(null);
   const [related, setRelated] = useState([]);
+  const [suggested, setSuggested] = useState([]);
   const [comments, setComments] = useState([]);
+  const [corrections, setCorrections] = useState([]);
+  const [reactions, setReactions] = useState({ insightful: 0, informative: 0, inspiring: 0 });
+  const [userReacted, setUserReacted] = useState({});
+
   const [commentForm, setCommentForm] = useState({
     author_name: "",
     author_email: "",
@@ -57,25 +89,54 @@ export default function ArticleView() {
   const [loading, setLoading] = useState(true);
   const [copied, setCopied] = useState(false);
   const [lightboxImage, setLightboxImage] = useState(null);
+  const [readProgress, setReadProgress] = useState(0);
+
+  // Correction / feedback modal
+  const [correctionModalOpen, setCorrectionModalOpen] = useState(false);
+  const [correctionForm, setCorrectionForm] = useState({
+    correction_type: "clarification",
+    summary: "",
+    details: "",
+    reported_by: "",
+  });
+  const [correctionNotice, setCorrectionNotice] = useState("");
+
+  useEffect(() => {
+    const onScroll = () => {
+      const scrollTop = window.scrollY;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      if (docHeight <= 0) {
+        setReadProgress(0);
+      } else {
+        setReadProgress(Math.min(100, Math.max(0, Math.round((scrollTop / docHeight) * 100))));
+      }
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   const loadData = useCallback(async () => {
     setLoading(true);
     window.scrollTo(0, 0);
     try {
-      let { data: artData, error } = await supabase
-        .from("articles")
-        .select("*")
-        .eq("id", id)
-        .single();
+      const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id || "");
+      let artData = null;
+
+      if (isUuid) {
+        const res = await supabase.from("articles").select("*").eq("id", id).maybeSingle();
+        artData = res.data;
+      } else {
+        const res = await supabase.from("articles").select("*").eq("slug", id).maybeSingle();
+        artData = res.data;
+      }
 
       let sourceType = "article";
-
-      if (error || !artData) {
+      if (!artData && isUuid) {
         const { data: annData } = await supabase
           .from("announcements")
           .select("*")
           .eq("id", id)
-          .single();
+          .maybeSingle();
         if (annData) {
           artData = {
             ...annData,
@@ -88,44 +149,85 @@ export default function ArticleView() {
 
       if (artData) {
         setArticle({ ...artData, sourceType });
-        document.title = `${cleanEditorialText(artData.seo_title || artData.title)} | ${PUBLICATION.name}`;
+        const cleanTitle = cleanEditorialText(artData.seo_title || artData.title);
+        const cleanDesc =
+          artData.seo_description ||
+          cleanEditorialText(artData.subheadline || artData.excerpt || artData.content || "").slice(0, 155);
+
+        applyPageSeo({
+          title: cleanTitle,
+          description: cleanDesc,
+          image: artData.image_url,
+          type: "article",
+          publishedTime: artData.published_at || artData.created_at,
+          modifiedTime: artData.updated_at || artData.published_at || artData.created_at,
+          authorName: artData.author_name,
+          section: artData.category,
+          tags: Array.isArray(artData.tags) ? artData.tags : [],
+        });
 
         if (sourceType === "article") {
-          // Track view count & page view gracefully
-          supabase.rpc("increment_article_views", { target_article_id: id }).then(() => {}, () => {});
-          supabase.from("page_views").insert({ path: `/article/${id}`, article_id: id }).then(() => {}, () => {});
+          supabase.rpc("increment_article_views", { target_article_id: artData.id }).then(() => {}, () => {});
+          supabase.from("page_views").insert({ path: `/article/${artData.slug || artData.id}`, article_id: artData.id }).then(() => {}, () => {});
 
-          const { data: commData } = await supabase
-            .from("comments")
-            .select("*")
-            .eq("article_id", id)
-            .order("created_at", { ascending: false });
-          setComments(
-            (commData || []).filter(
-              (c) => !c.status || c.status === "approved"
-            )
-          );
+          const [commRes, hasCorr, hasReact] = await Promise.all([
+            supabase
+              .from("comments")
+              .select("*")
+              .eq("article_id", artData.id)
+              .order("created_at", { ascending: false }),
+            checkTableExists("corrections"),
+            checkTableExists("article_reactions"),
+          ]);
+
+          setComments((commRes.data || []).filter((c) => !c.status || c.status === "approved"));
+
+          if (hasCorr) {
+            const { data: corrRows } = await supabase
+              .from("corrections")
+              .select("*")
+              .eq("article_id", artData.id)
+              .eq("status", "published")
+              .order("published_at", { ascending: false });
+            setCorrections(corrRows || []);
+          }
+
+          if (hasReact) {
+            const { data: reactRows } = await supabase
+              .from("article_reactions")
+              .select("reaction_type, session_id")
+              .eq("article_id", artData.id);
+            const counts = { insightful: 0, informative: 0, inspiring: 0 };
+            const sid = getOrCreateSessionId();
+            const mine = {};
+            (reactRows || []).forEach((r) => {
+              if (counts[r.reaction_type] !== undefined) counts[r.reaction_type] += 1;
+              if (r.session_id === sid) mine[r.reaction_type] = true;
+            });
+            setReactions(counts);
+            setUserReacted(mine);
+          }
         }
 
-        if (sourceType === "article" && artData.category) {
-          const { data: relData } = await supabase
-            .from("articles")
-            .select("*")
-            .eq("category", artData.category)
-            .neq("id", id)
-            .limit(3);
-          setRelated(relData || []);
-        } else {
-          const { data: relData } = await supabase
-            .from("articles")
-            .select("*")
-            .order("created_at", { ascending: false })
-            .limit(3);
-          setRelated(relData || []);
-        }
+        const { data: relData } = await supabase
+          .from("articles")
+          .select("*")
+          .eq("category", artData.category || "News")
+          .neq("id", artData.id)
+          .order("created_at", { ascending: false })
+          .limit(3);
+        setRelated((relData || []).filter((a) => !a.status || a.status === "published"));
+
+        const { data: sugData } = await supabase
+          .from("articles")
+          .select("*")
+          .neq("id", artData.id)
+          .order("views", { ascending: false })
+          .limit(3);
+        setSuggested((sugData || []).filter((a) => !a.status || a.status === "published"));
       } else {
         setArticle(null);
-        document.title = `Article Not Found | ${PUBLICATION.name}`;
+        applyPageSeo({ title: "Article Not Found" });
       }
     } catch (error) {
       console.error("Error loading publication data:", error);
@@ -139,68 +241,98 @@ export default function ArticleView() {
     loadData();
   }, [loadData]);
 
-  const blocks = useMemo(() => {
-    return parseArticleBlocks(article?.content || "", { category: article?.category });
-  }, [article]);
-
-  const firstParagraphIndex = useMemo(() => {
-    return blocks.findIndex((b) => b.type === "paragraph");
-  }, [blocks]);
+  const blocks = useMemo(
+    () => parseArticleBlocks(article?.content || "", { category: article?.category }),
+    [article]
+  );
 
   const validDeck = useMemo(() => {
-    if (!article?.excerpt || isMetadataTagExcerpt(article.excerpt)) return "";
-    return cleanEditorialText(article.excerpt);
+    if (article?.subheadline) return cleanEditorialText(article.subheadline);
+    if (article?.excerpt && !isMetadataTagExcerpt(article.excerpt)) {
+      return cleanEditorialText(article.excerpt);
+    }
+    return "";
   }, [article]);
 
   const handleCopyLink = () => {
-    if (navigator.clipboard) {
-      navigator.clipboard.writeText(window.location.href);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2500);
+    navigator.clipboard.writeText(window.location.href);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2500);
+  };
+
+  const handleReaction = async (reactionType) => {
+    if (!article?.id || userReacted[reactionType]) return;
+    const sid = getOrCreateSessionId();
+    setUserReacted((prev) => ({ ...prev, [reactionType]: true }));
+    setReactions((prev) => ({ ...prev, [reactionType]: (prev[reactionType] || 0) + 1 }));
+    try {
+      const hasTable = await checkTableExists("article_reactions");
+      if (hasTable) {
+        await supabase.from("article_reactions").insert([
+          { article_id: article.id, reaction_type: reactionType, session_id: sid },
+        ]);
+      }
+    } catch {
+      // Ignore duplicate constraint errors
     }
   };
 
   const handleCommentSubmit = async (e) => {
     e.preventDefault();
-    if (!commentForm.content.trim() || article?.sourceType !== "article") return;
+    if (!commentForm.author_name.trim() || !commentForm.content.trim()) return;
     setCommentSubmitting(true);
     setCommentNotice("");
     try {
-      const basePayload = {
-        article_id: article.id,
-        content: commentForm.content.trim(),
-      };
-      const extPayload = {
-        ...basePayload,
-        author_name: commentForm.author_name.trim() || "Campus Reader",
-        author_email: commentForm.author_email.trim() || null,
-        status: "pending",
-      };
-      let { error } = await supabase.from("comments").insert(extPayload);
-      if (error && /column .* does not exist/i.test(error.message || "")) {
-        const retry = await supabase.from("comments").insert(basePayload);
-        error = retry.error;
-      }
+      const { error } = await supabase.from("comments").insert([
+        {
+          article_id: article.id,
+          author_name: commentForm.author_name.trim(),
+          author_email: commentForm.author_email.trim() || null,
+          content: commentForm.content.trim(),
+          status: "pending",
+        },
+      ]);
       if (error) throw error;
       setCommentForm({ author_name: "", author_email: "", content: "" });
-      setCommentNotice(
-        "Thank you. Your comment has been submitted for editorial review."
-      );
+      setCommentNotice("Thank you. Your comment has been submitted for editorial moderation.");
     } catch (err) {
-      setCommentNotice(
-        err.message || "Unable to submit comment right now."
-      );
+      setCommentNotice("Unable to submit comment right now. Please try again later.");
     } finally {
       setCommentSubmitting(false);
     }
   };
 
+  const handleCorrectionSubmit = async (e) => {
+    e.preventDefault();
+    if (!correctionForm.summary.trim() || !correctionForm.details.trim()) return;
+    try {
+      const hasCorr = await checkTableExists("corrections");
+      if (hasCorr) {
+        await supabase.from("corrections").insert([
+          {
+            article_id: article.id,
+            article_title: cleanEditorialText(article.title),
+            correction_type: correctionForm.correction_type,
+            summary: correctionForm.summary.trim(),
+            details: correctionForm.details.trim(),
+            reported_by: correctionForm.reported_by.trim() || "Campus Reader",
+            status: "pending",
+          },
+        ]);
+      }
+      setCorrectionNotice("Thank you. Your feedback has been sent to the Corrections Desk for verification.");
+      setCorrectionForm({ correction_type: "clarification", summary: "", details: "", reported_by: "" });
+    } catch {
+      setCorrectionNotice("Unable to submit correction request right now.");
+    }
+  };
+
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#FCFBF9] flex flex-col">
+      <div className="min-h-screen bg-[#F5F3EF] flex flex-col">
         <Navbar />
-        <div className="flex-1 flex items-center justify-center">
-          <p className="font-serif italic text-gray-500">Retrieving dispatch from archive...</p>
+        <div className="flex-1 flex items-center justify-center font-serif italic text-gray-500">
+          Loading dispatch...
         </div>
         <Footer />
       </div>
@@ -209,24 +341,22 @@ export default function ArticleView() {
 
   if (!article) {
     return (
-      <div className="min-h-screen bg-[#FCFBF9] text-[#111827] flex flex-col">
+      <div className="min-h-screen bg-[#F5F3EF] flex flex-col">
         <Navbar />
         <main className="flex-1 flex items-center justify-center px-6 py-20">
-          <div className="max-w-lg w-full bg-white border-2 border-blue-900 p-8 md:p-12 text-center shadow-[8px_8px_0px_0px_rgba(30,58,138,1)]">
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-red-900 mb-3">
-              Archive Notice
-            </p>
-            <h1 className="text-3xl md:text-4xl font-serif font-black uppercase text-blue-900 mb-4">
-              Story Not Found
+          <div className="bg-white border-2 border-[#20232A] p-8 text-center max-w-md">
+            <Newspaper size={36} className="mx-auto text-[#7A1424] mb-3" />
+            <h1 className="font-serif font-black text-2xl uppercase text-[#20232A] mb-2">
+              Article Not Found
             </h1>
-            <p className="font-serif text-gray-600 mb-8 leading-relaxed">
-              The requested article or notice may have been removed or moved within the publication archive.
+            <p className="text-sm text-gray-600 mb-6">
+              This story may have been moved or archived.
             </p>
             <Link
               to="/news"
-              className="inline-block bg-blue-900 text-white px-6 py-3 text-xs font-bold uppercase tracking-widest hover:bg-red-900 transition-colors"
+              className="inline-block bg-[#7A1424] text-white px-5 py-2.5 text-xs font-bold uppercase tracking-widest"
             >
-              Browse News Archive
+              Browse Digital Archives
             </Link>
           </div>
         </main>
@@ -235,361 +365,346 @@ export default function ArticleView() {
     );
   }
 
-  const isLiterary = article.category?.toLowerCase() === "literary";
+  const isOpinion = isOpinionSection(article.category);
+  const shareUrl = encodeURIComponent(window.location.href);
+  const shareTitle = encodeURIComponent(cleanEditorialText(article.title));
 
   return (
-    <div className="min-h-screen bg-[#FCFBF9] text-[#111827] font-sans antialiased selection:bg-blue-900 selection:text-white flex flex-col">
+    <div className="min-h-screen bg-[#F5F3EF] text-[#20232A] font-sans flex flex-col">
+      {/* READING PROGRESS INDICATOR */}
+      <div className="fixed top-0 left-0 right-0 h-1 bg-transparent z-[60] pointer-events-none">
+        <div
+          className="h-full bg-[#A52A36] transition-[width] duration-100"
+          style={{ width: `${readProgress}%` }}
+        />
+      </div>
+
       <Navbar />
 
-      <main className="max-w-4xl mx-auto px-3.5 sm:px-6 py-6 sm:py-10 md:py-16 flex-1 w-full">
-        <div className="flex flex-wrap items-center justify-between gap-2 mb-6 md:mb-10">
-          <Link
-            to="/news"
-            className="inline-flex items-center gap-1.5 min-h-[40px] text-xs font-bold uppercase tracking-widest text-red-900 hover:text-blue-900 transition-colors"
-          >
-            <ChevronLeft size={15} /> Back to News &amp; Archive
-          </Link>
+      <main className="max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-12 flex-1 w-full">
+        <Link
+          to="/news"
+          className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-[#7A1424] hover:text-[#20232A] mb-6"
+        >
+          <ChevronLeft size={14} /> Back to News &amp; Archives
+        </Link>
 
-          <div className="flex items-center gap-2">
-            {typeof navigator !== "undefined" && typeof navigator.share === "function" && (
-              <button
-                type="button"
-                onClick={() =>
-                  navigator
-                    .share({
-                      title: cleanEditorialText(article.title),
-                      url: window.location.href,
-                    })
-                    .catch(() => {})
-                }
-                className="sm:hidden inline-flex items-center gap-1.5 min-h-[40px] text-xs font-bold uppercase tracking-wider bg-blue-900 text-white px-3.5 py-2 hover:bg-red-900 transition-colors"
-              >
-                <Share2 size={14} /> Share
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={handleCopyLink}
-              className="inline-flex items-center gap-2 min-h-[40px] text-xs font-bold uppercase tracking-wider text-blue-900 border border-blue-900 px-3.5 py-2 hover:bg-blue-900 hover:text-white transition-colors"
+        <article className="bg-white border-2 border-[#20232A] p-6 sm:p-10 space-y-6">
+          {/* CATEGORY, OPINION/NEWS DISTINCTION & FACT-CHECK */}
+          <div className="flex flex-wrap items-center gap-2">
+            <Link
+              to={`/news?category=${encodeURIComponent(article.category || "News")}`}
+              className="bg-[#7A1424] text-white px-3 py-1 text-[10px] font-bold uppercase tracking-widest"
             >
-              {copied ? <Check size={14} /> : <Share2 size={14} />}
-              {copied ? "Link Copied" : "Copy Link"}
-            </button>
-          </div>
-        </div>
-
-        <article>
-          <header className="text-center mb-6 md:mb-12">
-            <span className="text-[11px] font-bold uppercase tracking-widest bg-amber-400 border border-amber-500 text-blue-950 px-3 py-1 inline-block mb-3 md:mb-6 shadow-sm">
-              {article.category || "Official Notice"}
+              {article.category || "News"}
+            </Link>
+            <span
+              className={`px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider border ${
+                isOpinion
+                  ? "bg-amber-50 text-amber-900 border-amber-300"
+                  : "bg-[#F5F3EF] text-[#20232A] border-gray-300"
+              }`}
+            >
+              {isOpinion ? "Opinion & Commentary" : "Verified News Reporting"}
             </span>
-            <h1 className="text-2xl sm:text-4xl md:text-5xl lg:text-6xl font-serif font-black leading-[1.15] mb-4 md:mb-6 text-gray-900 break-words">
+            {article.fact_check_status === "verified" && (
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-800 border border-emerald-200">
+                <ShieldCheck size={12} /> Fact-Checked
+              </span>
+            )}
+          </div>
+
+          {/* HEADLINE & SUBHEADLINE */}
+          <header className="space-y-3 border-b border-gray-200 pb-6">
+            <h1 className="font-serif font-black text-3xl sm:text-5xl text-[#20232A] leading-tight">
               {cleanEditorialText(article.title)}
             </h1>
-
-            {(article.subheadline || validDeck) && (
-              <p className="text-base sm:text-lg md:text-xl font-serif italic text-gray-700 max-w-2xl mx-auto mb-5 md:mb-6 leading-relaxed">
-                {article.subheadline || validDeck}
+            {validDeck && (
+              <p className="font-serif text-lg sm:text-xl text-gray-600 leading-relaxed">
+                {validDeck}
               </p>
             )}
 
-            <div className="flex flex-wrap items-center justify-center gap-x-3 sm:gap-x-4 gap-y-1.5 text-[11px] sm:text-xs font-bold uppercase tracking-wider text-gray-500 border-y border-gray-200 py-3">
-              <span className="text-blue-900">
-                By {article.author_name || "Editorial Staff"}
-              </span>
-              <span className="text-gray-300">&bull;</span>
-              <span className="text-amber-800">{formatDate(article.published_at || article.created_at)}</span>
-              <span className="text-gray-300">&bull;</span>
-              <span className="inline-flex items-center gap-1 text-gray-600">
-                <Clock size={12} /> {estimateReadingTime(article.content)}
-              </span>
+            <div className="flex flex-wrap items-center justify-between gap-4 pt-2 text-xs text-gray-600">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                <Link
+                  to={`/author/${encodeURIComponent(article.author_name || "Editorial Staff")}`}
+                  className="inline-flex items-center gap-1.5 font-bold text-[#20232A] hover:text-[#7A1424]"
+                >
+                  <User size={13} className="text-[#7A1424]" />
+                  {article.author_name || "Editorial Staff"}
+                </Link>
+                <span>Published: {formatDate(article.published_at || article.created_at)}</span>
+                {article.updated_at && article.updated_at !== article.created_at && (
+                  <span>Updated: {formatDate(article.updated_at)}</span>
+                )}
+                <span className="inline-flex items-center gap-1">
+                  <Clock size={12} /> {estimateReadingTime(article.content)}
+                </span>
+              </div>
+
+              {/* SOCIAL SHARING */}
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleCopyLink}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 border border-gray-300 text-[10px] font-bold uppercase tracking-wider hover:border-[#7A1424]"
+                >
+                  {copied ? <Check size={12} className="text-emerald-700" /> : <Share2 size={12} />}
+                  {copied ? "Copied" : "Copy Link"}
+                </button>
+                <a
+                  href={`https://www.facebook.com/sharer/sharer.php?u=${shareUrl}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-2.5 py-1 border border-gray-300 text-[10px] font-bold uppercase tracking-wider hover:border-[#7A1424]"
+                >
+                  Facebook
+                </a>
+                <a
+                  href={`https://twitter.com/intent/tweet?url=${shareUrl}&text=${shareTitle}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-2.5 py-1 border border-gray-300 text-[10px] font-bold uppercase tracking-wider hover:border-[#7A1424]"
+                >
+                  X
+                </a>
+              </div>
             </div>
           </header>
 
+          {/* TRANSPARENT CORRECTION NOTICE IF PRESENT */}
+          {corrections.length > 0 && (
+            <div className="bg-amber-50 border-l-4 border-[#7A1424] p-4 space-y-1">
+              <p className="text-[11px] font-bold uppercase tracking-widest text-[#7A1424] flex items-center gap-1.5">
+                <AlertOctagon size={14} /> Editorial Correction Notice
+              </p>
+              {corrections.map((c) => (
+                <p key={c.id} className="text-xs text-gray-800 leading-relaxed">
+                  <strong>{formatDate(c.published_at || c.created_at)}:</strong> {c.summary} — {c.details}
+                </p>
+              ))}
+            </div>
+          )}
+
+          {/* FEATURED IMAGE WITH CAPTION & PHOTOGRAPHER CREDIT */}
           {article.image_url && (
-            <figure className="mb-8 md:mb-12">
-              <div className="w-full bg-[#F5F3EE] border-2 border-blue-900 overflow-hidden shadow-[4px_4px_0px_0px_rgba(30,58,138,1)] md:shadow-[8px_8px_0px_0px_rgba(30,58,138,1)]">
+            <figure className="space-y-2">
+              <div
+                onClick={() => setLightboxImage(article.image_url)}
+                className="cursor-zoom-in bg-[#F5F3EF] border border-gray-200"
+              >
                 <SmartImage
                   src={article.image_url}
+                  alt={article.image_caption || cleanEditorialText(article.title)}
                   mode="article"
                   fit="contain"
-                  loading="eager"
-                  onClick={() => setLightboxImage(article.image_url)}
-                  className="max-h-[75vh] cursor-zoom-in"
-                  alt={article.image_caption || article.title}
+                  containerClassName="w-full max-h-[520px] bg-[#F5F3EF]"
                 />
               </div>
-              <figcaption className="mt-3 text-xs font-serif italic text-gray-600 text-right">
-                {article.image_caption ||
-                  `${cleanEditorialText(article.title)} — Courtesy of ${PUBLICATION.name}`}
-                {article.image_credit && (
-                  <span className="not-italic font-semibold text-gray-700">
-                    {" "}({article.image_credit})
-                  </span>
-                )}
-              </figcaption>
+              {(article.image_caption || article.image_credit) && (
+                <figcaption className="text-xs text-gray-600 flex flex-wrap justify-between gap-2 border-b border-gray-100 pb-2">
+                  <span>{article.image_caption}</span>
+                  {article.image_credit && (
+                    <span className="font-semibold text-[#20232A]">Photo: {article.image_credit}</span>
+                  )}
+                </figcaption>
+              )}
             </figure>
           )}
 
-          <div className="max-w-3xl mx-auto">
-            <div
-              className={`max-w-none font-serif text-gray-800 ${
-                isLiterary ? "text-center text-lg md:text-xl leading-loose py-4" : "text-base md:text-lg leading-relaxed"
-              }`}
-            >
-              {blocks.map((block, i) => {
-                if (block.type === "heading") {
-                  return (
-                    <h2
-                      key={i}
-                      className="text-xl md:text-2xl font-serif font-black text-blue-900 mt-10 mb-4 border-l-4 border-amber-400 pl-4"
-                    >
-                      {renderInlineMarkdown(block.text)}
-                    </h2>
-                  );
-                }
+          {/* PULL QUOTE */}
+          {article.pull_quote && (
+            <blockquote className="my-6 bg-[#F5F3EF] border-l-4 border-[#7A1424] p-5 font-serif italic text-xl text-[#20232A] flex gap-3">
+              <Quote size={24} className="text-[#7A1424] shrink-0 mt-1" />
+              <span>&ldquo;{article.pull_quote}&rdquo;</span>
+            </blockquote>
+          )}
 
-                if (block.type === "quote") {
-                  return (
-                    <blockquote
-                      key={i}
-                      className="my-6 border-l-4 border-red-900 pl-5 italic text-gray-700 text-lg bg-white py-3 pr-4"
-                    >
-                      {renderInlineMarkdown(block.text)}
-                    </blockquote>
-                  );
-                }
-
-                if (block.type === "image") {
-                  return (
-                    <figure key={i} className="my-8">
-                      <SmartImage
-                        src={block.url}
-                        alt={block.alt || article.title}
-                        mode="inline"
-                        fit="contain"
-                        onClick={() => setLightboxImage(block.url)}
-                        containerClassName="border border-gray-300"
-                        className="max-h-[650px] cursor-zoom-in"
-                      />
-                      {block.alt && (
-                        <figcaption className="mt-2 text-xs font-serif italic text-gray-500 text-right">
-                          {block.alt}
-                        </figcaption>
-                      )}
-                    </figure>
-                  );
-                }
-
-                if (block.type === "bullet") {
-                  return (
-                    <div key={i} className="flex items-start gap-3 mb-3 pl-2">
-                      <span className="mt-2.5 w-1.5 h-1.5 bg-red-900 shrink-0 rounded-full" />
-                      <p className="leading-relaxed">
-                        {renderInlineMarkdown(block.text)}
-                      </p>
-                    </div>
-                  );
-                }
-
-                if (!isLiterary && i === firstParagraphIndex && block.text.length > 40) {
-                  return (
-                    <p key={i} className="mb-6 leading-loose">
-                      <span className="float-left text-6xl md:text-7xl font-serif font-black leading-[0.8] pr-3 pt-2 text-blue-900">
-                        {block.text.charAt(0)}
-                      </span>
-                      {renderInlineMarkdown(block.text.slice(1))}
-                    </p>
-                  );
-                }
-
+          {/* ARTICLE BODY */}
+          <div className="space-y-5 font-sans text-base sm:text-[17px] leading-[1.8] text-[#20232A] max-w-[68ch]">
+            {blocks.map((block, idx) => {
+              if (block.type === "heading") {
                 return (
-                  <p key={i} className={isLiterary ? "mb-3" : "mb-6 leading-loose"}>
-                    {renderInlineMarkdown(block.text)}
-                  </p>
+                  <h2 key={idx} className="font-serif font-black text-2xl text-[#7A1424] pt-4">
+                    {block.text}
+                  </h2>
                 );
-              })}
-            </div>
-
-            {/* Editorial Colophon */}
-            <div className="mt-12 pt-6 border-t border-gray-300 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-6 border">
-              <div className="flex items-center gap-3">
-                <Newspaper size={22} className="text-blue-900 shrink-0" />
-                <div>
-                  <p className="font-serif font-bold text-sm text-blue-900">
-                    {PUBLICATION.name} &bull; {PUBLICATION.institution}
-                  </p>
-                  <p className="font-serif italic text-xs text-gray-600">
-                    {PUBLICATION.motto}
-                  </p>
-                </div>
-              </div>
-              <Link
-                to="/contact"
-                className="text-xs font-bold uppercase tracking-widest text-red-900 hover:text-blue-900 transition-colors shrink-0"
-              >
-                Send a Letter to the Editor &rarr;
-              </Link>
-            </div>
-
-            {/* Gallery Section */}
-            {article.gallery && article.gallery.length > 0 && (
-              <div className="mt-14 border-t-[3px] border-blue-900 pt-10">
-                <h3 className="font-sans font-bold text-xs uppercase tracking-widest text-center mb-8 text-red-900">
-                  Visual Coverage
-                </h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  {article.gallery.map((url, index) => (
-                    <figure key={index} className="group">
-                      <div className="aspect-[4/3] border-2 border-gray-300 overflow-hidden bg-gray-100 group-hover:border-blue-900 transition-colors">
-                        <SmartImage
-                          src={url}
-                          mode="card"
-                          fit="auto"
-                          onClick={() => setLightboxImage(url)}
-                          containerClassName="w-full h-full"
-                          className="cursor-zoom-in transition-transform duration-700 group-hover:scale-105"
-                          alt={`${article.title} — Photograph ${index + 1}`}
-                        />
-                      </div>
-                      <figcaption className="mt-2 text-xs font-serif italic text-gray-500">
-                        Photo {index + 1} of {article.gallery.length} &mdash; {PUBLICATION.name}
-                      </figcaption>
-                    </figure>
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
-        </article>
-
-        {/* Reader Comments Section */}
-        {article.sourceType === "article" && (
-          <section className="max-w-3xl mx-auto mt-14 pt-10 border-t border-gray-300">
-            <h3 className="font-sans font-bold text-xs uppercase tracking-widest mb-6 text-blue-900 flex items-center gap-2">
-              <MessageSquare size={15} /> Reader Discussion ({comments.length})
-            </h3>
-
-            {comments.length > 0 && (
-              <div className="space-y-4 mb-8">
-                {comments.map((c) => (
-                  <div
-                    key={c.id}
-                    className="bg-white border border-gray-200 p-4"
+              }
+              if (block.type === "quote") {
+                return (
+                  <blockquote
+                    key={idx}
+                    className="border-l-4 border-[#7A1424] pl-5 py-2 my-4 font-serif italic text-lg text-gray-700 bg-[#F5F3EF]"
                   >
-                    <div className="flex items-center justify-between text-xs mb-1.5">
-                      <span className="font-bold text-blue-900">
-                        {c.author_name || "Campus Reader"}
-                      </span>
-                      <span className="text-gray-400">
-                        {formatDate(c.created_at, { short: true })}
-                      </span>
-                    </div>
-                    <p className="font-serif text-sm text-gray-800 leading-relaxed">
-                      {c.content}
-                    </p>
-                  </div>
+                    {renderInlineMarkdown(block.text)}
+                  </blockquote>
+                );
+              }
+              if (block.type === "bullet") {
+                return (
+                  <li key={idx} className="ml-5 list-disc">
+                    {renderInlineMarkdown(block.text)}
+                  </li>
+                );
+              }
+              if (block.type === "image") {
+                return (
+                  <figure key={idx} className="my-4">
+                    <SmartImage
+                      src={block.url}
+                      alt={block.alt}
+                      mode="article"
+                      fit="contain"
+                      containerClassName="w-full max-h-[420px] bg-[#F5F3EF]"
+                    />
+                    {block.alt && <figcaption className="text-xs text-gray-500 mt-1">{block.alt}</figcaption>}
+                  </figure>
+                );
+              }
+              return <p key={idx}>{renderInlineMarkdown(block.text)}</p>;
+            })}
+          </div>
+
+          {/* TAGS & REACTIONS & CORRECTION BUTTON */}
+          <div className="pt-6 border-t border-gray-200 space-y-5">
+            {Array.isArray(article.tags) && article.tags.length > 0 && (
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-[10px] font-bold uppercase tracking-widest text-gray-400">Tags:</span>
+                {article.tags.map((tag) => (
+                  <Link
+                    key={tag}
+                    to={`/news?q=${encodeURIComponent(tag)}`}
+                    className="px-2.5 py-1 bg-[#F5F3EF] border border-gray-300 text-[11px] font-semibold text-[#20232A] hover:border-[#7A1424]"
+                  >
+                    #{tag}
+                  </Link>
                 ))}
               </div>
             )}
 
-            <form
-              onSubmit={handleCommentSubmit}
-              className="bg-white border border-gray-300 p-4 sm:p-5 space-y-3"
-            >
-              <p className="text-xs font-bold uppercase tracking-wider text-gray-800">
-                Leave a Comment
-              </p>
-              {commentNotice && (
-                <p className="text-xs bg-blue-50 border border-blue-200 text-blue-900 px-3 py-2">
-                  {commentNotice}
-                </p>
-              )}
+            <div className="flex flex-wrap items-center justify-between gap-4 bg-[#F5F3EF] p-4 border border-gray-200">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-gray-600 mr-1">
+                  Reader Reaction:
+                </span>
+                {[
+                  { key: "informative", label: "Informative", icon: <Lightbulb size={13} /> },
+                  { key: "insightful", label: "Insightful", icon: <ThumbsUp size={13} /> },
+                  { key: "inspiring", label: "Inspiring", icon: <Sparkles size={13} /> },
+                ].map((r) => (
+                  <button
+                    key={r.key}
+                    type="button"
+                    onClick={() => handleReaction(r.key)}
+                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold border transition ${
+                      userReacted[r.key]
+                        ? "bg-[#7A1424] text-white border-[#7A1424]"
+                        : "bg-white text-[#20232A] border-gray-300 hover:border-[#7A1424]"
+                    }`}
+                  >
+                    {r.icon} {r.label} ({reactions[r.key] || 0})
+                  </button>
+                ))}
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setCorrectionModalOpen(true)}
+                className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#7A1424] hover:underline"
+              >
+                <AlertOctagon size={13} /> Report Error / Request Correction
+              </button>
+            </div>
+          </div>
+        </article>
+
+        {/* COMMENTS SECTION */}
+        {article.sourceType === "article" && (
+          <section className="mt-8 bg-white border-2 border-[#20232A] p-6 sm:p-8 space-y-6">
+            <h2 className="font-serif font-black text-xl uppercase text-[#20232A] flex items-center gap-2">
+              <MessageSquare size={18} className="text-[#7A1424]" /> Reader Discussion ({comments.length})
+            </h2>
+
+            <form onSubmit={handleCommentSubmit} className="space-y-3 bg-[#F5F3EF] p-4 border border-gray-200">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <input
                   type="text"
+                  required
                   value={commentForm.author_name}
-                  onChange={(e) =>
-                    setCommentForm((p) => ({
-                      ...p,
-                      author_name: e.target.value,
-                    }))
-                  }
-                  placeholder="Your Name (optional)"
-                  className="min-h-[42px] px-3 py-2 text-sm sm:text-xs border border-gray-300 focus:outline-none focus:border-blue-900"
+                  onChange={(e) => setCommentForm({ ...commentForm, author_name: e.target.value })}
+                  placeholder="Your Name *"
+                  className="px-3 py-2 bg-white border border-gray-300 text-sm outline-none focus:border-[#7A1424]"
                 />
                 <input
                   type="email"
                   value={commentForm.author_email}
-                  onChange={(e) =>
-                    setCommentForm((p) => ({
-                      ...p,
-                      author_email: e.target.value,
-                    }))
-                  }
-                  placeholder="Campus Email (optional, kept private)"
-                  className="min-h-[42px] px-3 py-2 text-sm sm:text-xs border border-gray-300 focus:outline-none focus:border-blue-900"
+                  onChange={(e) => setCommentForm({ ...commentForm, author_email: e.target.value })}
+                  placeholder="Email (optional, kept private)"
+                  className="px-3 py-2 bg-white border border-gray-300 text-sm outline-none focus:border-[#7A1424]"
                 />
               </div>
               <textarea
                 rows={3}
                 required
                 value={commentForm.content}
-                onChange={(e) =>
-                  setCommentForm((p) => ({ ...p, content: e.target.value }))
-                }
-                placeholder="Share a respectful, constructive perspective on this report..."
-                className="w-full px-3 py-2.5 text-sm sm:text-xs border border-gray-300 focus:outline-none focus:border-blue-900"
+                onChange={(e) => setCommentForm({ ...commentForm, content: e.target.value })}
+                placeholder="Share a respectful, constructive comment..."
+                className="w-full px-3 py-2 bg-white border border-gray-300 text-sm outline-none focus:border-[#7A1424]"
               />
-              <button
-                type="submit"
-                disabled={commentSubmitting}
-                className="w-full sm:w-auto min-h-[44px] bg-blue-900 text-white px-5 py-2.5 text-xs font-bold uppercase tracking-widest hover:bg-red-900 transition-colors disabled:opacity-50"
-              >
-                {commentSubmitting ? "Submitting..." : "Submit Comment"}
-              </button>
+              <div className="flex items-center justify-between gap-3">
+                <span className="text-[11px] text-gray-500">
+                  Comments are moderated to uphold respectful campus discourse.
+                </span>
+                <button
+                  type="submit"
+                  disabled={commentSubmitting}
+                  className="px-5 py-2 bg-[#7A1424] text-white text-xs font-bold uppercase tracking-widest hover:bg-[#A52A36]"
+                >
+                  {commentSubmitting ? "Submitting..." : "Post Comment"}
+                </button>
+              </div>
+              {commentNotice && <p className="text-xs font-bold text-[#7A1424]">{commentNotice}</p>}
             </form>
+
+            <div className="divide-y divide-gray-200">
+              {comments.map((c) => (
+                <div key={c.id} className="py-4">
+                  <div className="flex items-center justify-between text-xs">
+                    <strong className="text-[#20232A]">{c.author_name}</strong>
+                    <span className="text-gray-400">{formatDate(c.created_at)}</span>
+                  </div>
+                  <p className="text-sm text-gray-700 mt-1 leading-relaxed">{c.content}</p>
+                </div>
+              ))}
+            </div>
           </section>
         )}
 
-        {/* Related */}
-        {related.length > 0 && (
-          <section className="mt-14 md:mt-20 pt-10 md:pt-12 border-t border-gray-300">
-            <h3 className="font-sans font-bold text-xs uppercase tracking-widest text-center mb-6 md:mb-8 text-red-900">
-              More from {PUBLICATION.name}
-            </h3>
-            <div className="flex flex-col md:grid md:grid-cols-3 gap-4 md:gap-8">
-              {related.map((item) => (
+        {/* RELATED & SUGGESTED ARTICLES */}
+        {(related.length > 0 || suggested.length > 0) && (
+          <section className="mt-10 space-y-6">
+            <h2 className="font-serif font-black text-2xl uppercase text-[#20232A] border-b-2 border-[#7A1424] pb-2">
+              Related &amp; Suggested Reading
+            </h2>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
+              {(related.length > 0 ? related : suggested).map((rel) => (
                 <Link
-                  key={item.id}
-                  to={`/article/${item.id}`}
-                  className="group flex flex-row md:flex-col items-start gap-3.5 md:gap-0 bg-white md:bg-transparent p-3 md:p-0 border border-gray-200 md:border-0"
+                  key={rel.id}
+                  to={`/article/${rel.slug || rel.id}`}
+                  className="bg-white border-2 border-[#20232A] p-4 hover:border-[#7A1424] transition flex flex-col justify-between"
                 >
-                  <div className="w-24 h-20 md:w-full md:h-auto md:aspect-[16/10] shrink-0 border border-gray-300 md:mb-3 overflow-hidden bg-gray-100 group-hover:border-blue-900 transition-colors">
-                    {item.image_url ? (
-                      <SmartImage
-                        src={item.image_url}
-                        mode="card"
-                        fit="auto"
-                        containerClassName="w-full h-full"
-                        className="transition-transform duration-700 group-hover:scale-105"
-                        alt={item.title}
-                        fallbackLabel={item.category || "Article"}
-                      />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center bg-blue-50/70">
-                        <Newspaper size={20} className="text-blue-900/40" />
-                      </div>
-                    )}
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <span className="block text-[10px] font-bold uppercase tracking-widest text-red-900 mb-1">
-                      {item.category}
+                  <div>
+                    <span className="text-[10px] font-bold uppercase tracking-widest text-[#7A1424]">
+                      {rel.category || "News"}
                     </span>
-                    <h4 className="font-serif font-bold text-base md:text-lg leading-snug group-hover:text-red-900 text-gray-900 transition-colors line-clamp-2 md:line-clamp-none">
-                      {cleanEditorialText(item.title)}
-                    </h4>
+                    <h3 className="font-serif font-bold text-base text-[#20232A] mt-1 leading-snug">
+                      {cleanEditorialText(rel.title)}
+                    </h3>
                   </div>
+                  <p className="text-[11px] text-gray-500 mt-3">
+                    {formatDate(rel.published_at || rel.created_at)}
+                  </p>
                 </Link>
               ))}
             </div>
@@ -597,32 +712,94 @@ export default function ArticleView() {
         )}
       </main>
 
+      {/* LIGHTBOX */}
       {lightboxImage && (
         <div
-          className="fixed inset-0 z-[70] flex items-center justify-center bg-blue-950/95 backdrop-blur-md p-4"
+          className="fixed inset-0 bg-black/90 z-50 flex items-center justify-center p-4"
           onClick={() => setLightboxImage(null)}
         >
           <button
             type="button"
-            aria-label="Close full image viewer"
             onClick={() => setLightboxImage(null)}
-            className="absolute top-6 right-6 p-2 bg-white text-blue-900 border-2 border-blue-900 hover:bg-red-900 hover:text-white transition-colors"
+            className="absolute top-4 right-4 text-white p-2 hover:bg-white/10"
+            aria-label="Close full resolution preview"
           >
-            <X size={22} />
+            <X size={24} />
           </button>
-          <div onClick={(e) => e.stopPropagation()} className="max-w-5xl w-full flex justify-center">
-            <SmartImage
-              src={lightboxImage}
-              alt={article.title}
-              mode="lightbox"
-              fit="contain"
-              loading="eager"
-              containerClassName="bg-transparent"
-              showDimensionsBadge
-            />
-          </div>
+          <img src={lightboxImage} alt="Full resolution preview" className="max-h-[90vh] max-w-full object-contain" />
         </div>
       )}
+
+      {/* CORRECTION REQUEST MODAL */}
+      <ResponsiveModal
+        isOpen={correctionModalOpen}
+        onClose={() => setCorrectionModalOpen(false)}
+        title="Submit Feedback or Correction Request"
+      >
+        <form onSubmit={handleCorrectionSubmit} className="space-y-4">
+          <p className="text-xs text-gray-600">
+            Article: <strong>{cleanEditorialText(article.title)}</strong>
+          </p>
+          <div>
+            <label className="block text-[11px] font-bold uppercase tracking-wider mb-1">Issue Type</label>
+            <select
+              value={correctionForm.correction_type}
+              onChange={(e) => setCorrectionForm({ ...correctionForm, correction_type: e.target.value })}
+              className="w-full border-2 border-gray-300 px-3 py-2 text-sm bg-white"
+            >
+              <option value="factual_error">Factual Inaccuracy</option>
+              <option value="attribution">Name / Source Attribution</option>
+              <option value="clarification">Clarification Needed</option>
+              <option value="typo">Typographical Error</option>
+            </select>
+          </div>
+          <div>
+            <label className="block text-[11px] font-bold uppercase tracking-wider mb-1">Your Name (Optional)</label>
+            <input
+              type="text"
+              value={correctionForm.reported_by}
+              onChange={(e) => setCorrectionForm({ ...correctionForm, reported_by: e.target.value })}
+              className="w-full border-2 border-gray-300 px-3 py-2 text-sm"
+            />
+          </div>
+          <div>
+            <label className="block text-[11px] font-bold uppercase tracking-wider mb-1">Summary *</label>
+            <input
+              type="text"
+              required
+              value={correctionForm.summary}
+              onChange={(e) => setCorrectionForm({ ...correctionForm, summary: e.target.value })}
+              className="w-full border-2 border-gray-300 px-3 py-2 text-sm"
+            />
+          </div>
+          <div>
+            <label className="block text-[11px] font-bold uppercase tracking-wider mb-1">Details &amp; Source *</label>
+            <textarea
+              rows={3}
+              required
+              value={correctionForm.details}
+              onChange={(e) => setCorrectionForm({ ...correctionForm, details: e.target.value })}
+              className="w-full border-2 border-gray-300 px-3 py-2 text-sm"
+            />
+          </div>
+          {correctionNotice && <p className="text-xs font-bold text-[#7A1424]">{correctionNotice}</p>}
+          <div className="flex justify-end gap-3">
+            <button
+              type="button"
+              onClick={() => setCorrectionModalOpen(false)}
+              className="px-4 py-2 border border-gray-300 text-xs font-bold uppercase"
+            >
+              Close
+            </button>
+            <button
+              type="submit"
+              className="px-5 py-2 bg-[#7A1424] text-white text-xs font-bold uppercase tracking-widest"
+            >
+              Submit to Corrections Desk
+            </button>
+          </div>
+        </form>
+      </ResponsiveModal>
 
       <Footer />
     </div>

@@ -5,7 +5,6 @@ import { formatDate } from "../utils/editorial";
 import {
   getStatusMeta,
   hasPermission,
-  normalizeRole,
 } from "../utils/rbac";
 import { checkTableExists } from "../utils/cmsService";
 import ResponsiveModal from "../components/ResponsiveModal";
@@ -15,9 +14,7 @@ import {
   CheckCircle2,
   CalendarClock,
   XCircle,
-  Archive,
   Users,
-  ShieldCheck,
   Eye,
   MessageSquare,
   BookOpen,
@@ -47,12 +44,15 @@ export default function Dashboard() {
   const [eventsCount, setEventsCount] = useState(0);
   const [announcementsCount, setAnnouncementsCount] = useState(0);
   const [messagesCount, setMessagesCount] = useState(0);
+  const [monthlyReadership, setMonthlyReadership] = useState(0);
+  const [overdueAssignmentsCount, setOverdueAssignmentsCount] = useState(0);
 
   const loadDashboard = useCallback(async (isRefresh = false) => {
     if (isRefresh) setRefreshing(true);
     else setLoading(true);
 
     try {
+      const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
       const [
         artRes,
         profRes,
@@ -63,6 +63,8 @@ export default function Dashboard() {
         msgRes,
         hasSiteSettings,
         hasRevisions,
+        hasPageViews,
+        hasAssignments,
       ] = await Promise.all([
         supabase
           .from("articles")
@@ -86,7 +88,31 @@ export default function Dashboard() {
         supabase.from("messages").select("*", { count: "exact", head: true }),
         checkTableExists("site_settings"),
         checkTableExists("article_revisions"),
+        checkTableExists("page_views"),
+        checkTableExists("editorial_assignments"),
       ]);
+
+      if (hasPageViews) {
+        const { count: pvCount } = await supabase
+          .from("page_views")
+          .select("*", { count: "exact", head: true })
+          .gte("created_at", thirtyDaysAgo);
+        setMonthlyReadership(pvCount || 0);
+      }
+
+      if (hasAssignments) {
+        const { data: assignRows } = await supabase
+          .from("editorial_assignments")
+          .select("deadline, status");
+        const now = new Date();
+        const overdue = (assignRows || []).filter(
+          (a) =>
+            !["completed", "cancelled", "submitted"].includes(a.status) &&
+            a.deadline &&
+            new Date(a.deadline) < now
+        ).length;
+        setOverdueAssignmentsCount(overdue);
+      }
 
       setArticles(artRes.data || []);
       setProfiles(profRes.data || []);
@@ -109,12 +135,16 @@ export default function Dashboard() {
   }, [loadDashboard]);
 
   // Compute all real KPI counts from DB records
+  const totalArticles = articles.length;
   const totalPublished = articles.filter(
     (a) => (a.status || "published") === "published"
   ).length;
   const totalDrafts = articles.filter((a) => a.status === "draft").length;
   const totalPendingReview = articles.filter((a) =>
-    ["pending_review", "in_review", "revision_required"].includes(a.status)
+    ["pending_review", "in_review"].includes(a.status)
+  ).length;
+  const totalRevisionRequired = articles.filter(
+    (a) => a.status === "revision_required"
   ).length;
   const totalScheduled = articles.filter(
     (a) => a.status === "scheduled"
@@ -122,17 +152,6 @@ export default function Dashboard() {
   const totalRejected = articles.filter((a) => a.status === "rejected").length;
   const totalArchived = articles.filter((a) => a.status === "archived").length;
 
-  const editorRoles = new Set([
-    "Super Admin",
-    "Editor-in-Chief",
-    "Managing Editor",
-    "News Editor",
-    "Section Editor",
-    "Adviser",
-  ]);
-  const totalEditors = profiles.filter((p) =>
-    editorRoles.has(normalizeRole(p.role))
-  ).length;
   const totalContributors = profiles.length;
 
   const totalViews = articles.reduce(
@@ -187,11 +206,25 @@ export default function Dashboard() {
 
   const kpiCards = [
     {
+      label: "Total Articles",
+      value: totalArticles,
+      icon: FileText,
+      tone: "text-[#7A1424] bg-red-50 border-red-200",
+      to: "/admin-panel/articles",
+    },
+    {
       label: "Published Articles",
       value: totalPublished,
       icon: CheckCircle2,
       tone: "text-emerald-700 bg-emerald-50 border-emerald-200",
       to: "/admin-panel/articles?status=published",
+    },
+    {
+      label: "Pending Submissions",
+      value: totalPendingReview,
+      icon: Clock,
+      tone: "text-amber-700 bg-amber-50 border-amber-200",
+      to: "/admin-panel/review-center",
     },
     {
       label: "Draft Articles",
@@ -201,53 +234,39 @@ export default function Dashboard() {
       to: "/admin-panel/articles?status=draft",
     },
     {
-      label: "Pending Review",
-      value: totalPendingReview,
-      icon: Clock,
-      tone: "text-amber-700 bg-amber-50 border-amber-200",
-      to: "/admin-panel/articles?status=pending_review",
-    },
-    {
-      label: "Scheduled",
+      label: "Scheduled Publications",
       value: totalScheduled,
       icon: CalendarClock,
       tone: "text-blue-700 bg-blue-50 border-blue-200",
-      to: "/admin-panel/articles?status=scheduled",
+      to: "/admin-panel/calendar",
     },
     {
-      label: "Rejected Articles",
-      value: totalRejected,
-      icon: XCircle,
-      tone: "text-red-700 bg-red-50 border-red-200",
-      to: "/admin-panel/articles?status=rejected",
+      label: "Requiring Revisions",
+      value: totalRevisionRequired,
+      icon: AlertTriangle,
+      tone: "text-orange-700 bg-orange-50 border-orange-200",
+      to: "/admin-panel/review-center",
     },
     {
-      label: "Archived Articles",
-      value: totalArchived,
-      icon: Archive,
-      tone: "text-slate-600 bg-slate-50 border-slate-200",
-      to: "/admin-panel/articles?status=archived",
-    },
-    {
-      label: "Contributors / Writers",
+      label: "Total Contributors",
       value: totalContributors,
       icon: Users,
       tone: "text-indigo-700 bg-indigo-50 border-indigo-200",
       to: "/admin-panel/users",
     },
     {
-      label: "Editorial Staff",
-      value: totalEditors,
-      icon: ShieldCheck,
-      tone: "text-purple-700 bg-purple-50 border-purple-200",
-      to: "/admin-panel/users",
-    },
-    {
-      label: "Total Article Views",
-      value: totalViews.toLocaleString(),
-      icon: Eye,
+      label: "Monthly Readership",
+      value: (monthlyReadership || totalViews).toLocaleString(),
+      icon: TrendingUp,
       tone: "text-sky-700 bg-sky-50 border-sky-200",
       to: "/admin-panel/analytics",
+    },
+    {
+      label: "Overdue Assignments",
+      value: overdueAssignmentsCount,
+      icon: XCircle,
+      tone: overdueAssignmentsCount > 0 ? "text-red-700 bg-red-50 border-red-300" : "text-slate-600 bg-slate-50 border-slate-200",
+      to: "/admin-panel/assignments",
     },
     {
       label: "Reader Engagement",

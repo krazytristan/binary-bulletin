@@ -3,6 +3,20 @@
 @theme {
   --font-serif: "Playfair Display", Georgia, serif;
   --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --color-maroon: #7A1424;
+  --color-maroon-dark: #5B0E1A;
+  --color-accent-red: #A52A36;
+  --color-charcoal: #20232A;
+  --color-offwhite: #F5F3EF;
+}
+
+:root {
+  --bb-maroon: #7A1424;
+  --bb-maroon-dark: #5B0E1A;
+  --bb-accent-red: #A52A36;
+  --bb-charcoal: #20232A;
+  --bb-offwhite: #F5F3EF;
+  --bb-white: #FFFFFF;
 }
 
 html {
@@ -12,8 +26,9 @@ html {
 }
 
 body {
-  background-color: #FCFBF9;
-  color: #111827;
+  background-color: #F5F3EF;
+  color: #20232A;
+  font-family: "Inter", system-ui, -apple-system, sans-serif;
   overflow-x: clip;
   -webkit-overflow-scrolling: touch;
 }
@@ -56,15 +71,35 @@ svg {
 }
 
 .custom-scrollbar::-webkit-scrollbar-track {
-  background: #f1f5f9;
+  background: #F5F3EF;
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background: #1e3a8a;
+  background: #7A1424;
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: #7f1d1d;
+  background: #A52A36;
+}
+
+/* Breaking news ticker animation */
+@keyframes bb-ticker {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-bb-ticker {
+  display: inline-flex;
+  white-space: nowrap;
+  animation: bb-ticker 36s linear infinite;
+}
+
+.animate-bb-ticker:hover {
+  animation-play-state: paused;
 }
 
 /* Prevent distortion, clipping, and overflow on printed article & report layouts */

@@ -147,6 +147,19 @@ export default function MediaLibrary() {
     return true;
   });
 
+  const computeFileHash = async (file) => {
+    try {
+      if (!window.crypto?.subtle) return null;
+      const buf = await file.arrayBuffer();
+      const digest = await window.crypto.subtle.digest("SHA-256", buf);
+      return Array.from(new Uint8Array(digest))
+        .map((b) => b.toString(16).padStart(2, "0"))
+        .join("");
+    } catch {
+      return null;
+    }
+  };
+
   const handleMultiUpload = async (e) => {
     const files = Array.from(e.target.files || []);
     if (files.length === 0 || !canManage) return;
@@ -159,6 +172,18 @@ export default function MediaLibrary() {
         const validation = await validateImageFile(file);
         if (!validation.valid) {
           rejectedMessages.push(`${file.name}: ${validation.error}`);
+          continue;
+        }
+
+        // Duplicate image detection via SHA-256 hash or matching filename & size
+        const contentHash = await computeFileHash(file);
+        const duplicate = mediaRecords.find(
+          (m) =>
+            (contentHash && m.content_hash === contentHash) ||
+            (m.file_name === file.name && Number(m.file_size) === Number(file.size))
+        );
+        if (duplicate) {
+          rejectedMessages.push(`${file.name}: Duplicate image already exists in Media Library.`);
           continue;
         }
 
@@ -211,6 +236,7 @@ export default function MediaLibrary() {
           width: validation.width,
           height: validation.height,
           orientation: validation.orientation,
+          content_hash: contentHash || null,
         };
 
         let { error: dbErr } = await supabase.from("media").insert(richPayload);
