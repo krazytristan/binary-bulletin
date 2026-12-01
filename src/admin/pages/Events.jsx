@@ -223,36 +223,43 @@ export default function Events() {
   );
 
   return (
-    <div className="p-4 md:p-8 max-w-7xl mx-auto space-y-6">
-      
+    <div className="space-y-6">
       {/* HEADER SECTION */}
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+      <div className="bg-white border-2 border-[#20232A] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-black text-gray-900 tracking-tight">Events</h1>
-          <p className="text-gray-500">Manage and publish your campus engagements.</p>
+          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#7A1424]">
+            Newsroom Desk &bull; Campus Schedule
+          </p>
+          <h2 className="font-serif font-black text-2xl text-[#20232A] uppercase">
+            Campus Events
+          </h2>
+          <p className="text-xs text-gray-600 mt-1">
+            Manage and publish verified campus engagements, schedules, and venues.
+          </p>
         </div>
         <button 
+          type="button"
           onClick={() => { resetForm(); setModalOpen(true); }}
-          className="flex items-center gap-2 bg-[#7A1424] text-white px-5 py-2.5 rounded-none font-bold hover:bg-gray-800 transition  shadow-red-100"
+          className="inline-flex items-center justify-center gap-2 bg-[#7A1424] text-white px-5 py-3 text-xs font-bold uppercase tracking-widest hover:bg-[#A52A36] transition shrink-0"
         >
-          <Plus size={20} /> New Event
+          <Plus size={16} /> New Event
         </button>
       </div>
 
       {/* SEARCH BAR */}
       <div className="relative group max-w-md">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-blue-500 transition-colors" size={18} />
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-[#7A1424] transition-colors" size={16} />
         <input 
           type="text"
           placeholder="Search events or venues..."
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
-          className="w-full pl-10 pr-4 py-2.5 bg-white border border-gray-200 rounded-none outline-none focus:ring-2 focus:ring-black/20 focus:border-[#20232A] transition"
+          className="w-full pl-10 pr-4 py-2.5 bg-white border-2 border-gray-300 text-sm outline-none focus:border-[#7A1424] transition"
         />
       </div>
 
       {/* TABLE/LIST (Mobile Cards + Desktop Table) */}
-      <div className="bg-white border border-gray-100 rounded-none overflow-hidden">
+      <div className="bg-white border-2 border-[#20232A] overflow-hidden">
         {loading ? (
           <div className="p-20 flex justify-center"><Loader2 className="animate-spin text-[#7A1424]" size={32} /></div>
         ) : filteredEvents.length === 0 ? (

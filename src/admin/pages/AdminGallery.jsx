@@ -159,35 +159,44 @@ export default function AdminGallery() {
   };
 
   return (
-    <div className="p-6 max-w-7xl mx-auto space-y-8">
-      
+    <div className="space-y-6">
       {/* HEADER SECTION */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4">
+      <div className="bg-white border-2 border-[#20232A] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-extrabold text-gray-900 tracking-tight">Photo Gallery</h1>
-          <p className="text-gray-500">Manage campus photojournalism albums and exhibits.</p>
+          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#7A1424]">
+            Content &amp; Media &bull; Visual Exhibits
+          </p>
+          <h2 className="font-serif font-black text-2xl text-[#20232A] uppercase">
+            Photo Gallery
+          </h2>
+          <p className="text-xs text-gray-600 mt-1">
+            Manage campus photojournalism albums and event-based photo exhibits.
+          </p>
         </div>
-        <div className="flex gap-3">
-          <button 
-            onClick={() => setModalOpen(true)}
-            className="flex items-center gap-2 bg-[#7A1424] text-white px-4 py-2.5 rounded-none text-sm font-bold hover:bg-[#A52A36] transition"
-          >
-            <PlusCircle size={16} /> New Album
-          </button>
-        </div>
+        <button 
+          type="button"
+          onClick={() => setModalOpen(true)}
+          className="inline-flex items-center justify-center gap-2 bg-[#7A1424] text-white px-5 py-3 text-xs font-bold uppercase tracking-widest hover:bg-[#A52A36] transition shrink-0"
+        >
+          <PlusCircle size={16} /> New Album
+        </button>
       </div>
 
       {/* ALBUM GRID */}
       {loading ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {[1, 2, 3].map(i => <div key={i} className="h-64 bg-white rounded-none animate-pulse border border-gray-100 " />)}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          {[1, 2, 3].map(i => <div key={i} className="h-64 bg-white animate-pulse border-2 border-[#20232A]" />)}
+        </div>
+      ) : events.length === 0 ? (
+        <div className="bg-white border-2 border-[#20232A] p-12 text-center font-serif italic text-gray-500">
+          No photo albums created yet.
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
           {events.map((album) => (
-            <div key={album.id} className="bg-white rounded-none  border border-gray-100 overflow-hidden group">
+            <div key={album.id} className="bg-white border-2 border-[#20232A] overflow-hidden group hover:border-[#7A1424] transition">
               {/* Thumbnail */}
-              <div className="relative h-48 overflow-hidden bg-gray-50">
+              <div className="relative h-48 overflow-hidden bg-[#F5F3EF] border-b border-gray-200">
                 <SmartImage
                   src={album.images?.[0]}
                   alt={album.title || "Album thumbnail"}
@@ -197,25 +206,25 @@ export default function AdminGallery() {
                   className="cursor-pointer"
                   onClick={() => { setCurrentAlbum(album.images); setViewerIndex(0); }}
                 />
-                <div className="absolute top-3 right-3 bg-white/90 backdrop-blur px-2 py-1 rounded-none text-[10px] font-bold text-gray-600 ">
-                  {album.images?.length} PHOTOS
+                <div className="absolute top-3 right-3 bg-[#7A1424] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white">
+                  {album.images?.length || 0} PHOTOS
                 </div>
               </div>
 
               {/* Album Info */}
               <div className="p-5">
-                <div className="flex justify-between items-start">
-                  <div>
-                    <h3 className="font-bold text-gray-900 text-sm truncate">{album.title}</h3>
-                    <p className="text-xs text-gray-400 mt-1 flex items-center gap-1">
+                <div className="flex justify-between items-start gap-2">
+                  <div className="min-w-0">
+                    <h3 className="font-serif font-bold text-[#20232A] text-base truncate">{album.title}</h3>
+                    <p className="text-xs text-gray-500 mt-1 flex items-center gap-1">
                       <Clock size={12} /> {new Date(album.created_at).toLocaleDateString(undefined, { dateStyle: 'medium' })}
                     </p>
                   </div>
                   <div className="flex gap-1 shrink-0">
-                    <button onClick={() => openEdit(album)} className="p-2 text-gray-400 hover:text-[#7A1424] transition-colors min-w-[36px] min-h-[36px] flex items-center justify-center" aria-label="Edit album">
+                    <button onClick={() => openEdit(album)} className="p-2 text-gray-500 hover:text-[#7A1424] transition-colors min-w-[36px] min-h-[36px] flex items-center justify-center" aria-label="Edit album">
                       <Edit3 size={16} />
                     </button>
-                    <button onClick={() => setDeleteId(album.id)} className="p-2 text-gray-400 hover:text-red-500 transition-colors min-w-[36px] min-h-[36px] flex items-center justify-center" aria-label="Delete album">
+                    <button onClick={() => setDeleteId(album.id)} className="p-2 text-gray-500 hover:text-red-700 transition-colors min-w-[36px] min-h-[36px] flex items-center justify-center" aria-label="Delete album">
                       <Trash2 size={16} />
                     </button>
                   </div>

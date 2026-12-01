@@ -156,32 +156,45 @@ export default function AdminAnnouncements() {
   };
 
   return (
-    <div className="p-3 sm:p-6 max-w-6xl mx-auto min-h-screen bg-gray-50/50">
-      
+    <div className="space-y-6">
       {/* HEADER */}
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6 sm:mb-8">
+      <div className="bg-white border-2 border-[#20232A] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900 tracking-tight">Announcements</h1>
-          <p className="text-gray-500 text-xs sm:text-sm">Create and manage public updates for the bulletin.</p>
+          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#7A1424]">
+            Newsroom Desk &bull; Campus Advisories
+          </p>
+          <h2 className="font-serif font-black text-2xl text-[#20232A] uppercase">
+            Official Announcements
+          </h2>
+          <p className="text-xs text-gray-600 mt-1">
+            Create and manage verified campus notices, memoranda, and public updates.
+          </p>
         </div>
 
         <button
+          type="button"
           onClick={() => setModalOpen(true)}
-          className="w-full sm:w-auto flex items-center justify-center gap-2 bg-[#7A1424] hover:bg-gray-800 text-white px-5 py-2.5 rounded-none font-semibold transition-all shadow-red-200 min-h-[44px]"
+          className="inline-flex items-center justify-center gap-2 bg-[#7A1424] hover:bg-[#A52A36] text-white px-5 py-3 text-xs font-bold uppercase tracking-widest transition shrink-0"
         >
-          <Plus size={20} />
+          <Plus size={16} />
           New Announcement
         </button>
       </div>
 
       {/* LISTING */}
       {fetching ? (
-        <div className="flex justify-center py-20"><Loader2 className="animate-spin text-[#7A1424]" size={40} /></div>
+        <div className="bg-white border-2 border-[#20232A] p-12 flex justify-center">
+          <Loader2 className="animate-spin text-[#7A1424]" size={32} />
+        </div>
+      ) : announcements.length === 0 ? (
+        <div className="bg-white border-2 border-[#20232A] p-12 text-center font-serif italic text-gray-500">
+          No announcements published yet.
+        </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           {announcements.map((a) => (
-            <div key={a.id} className="bg-white rounded-none border border-gray-100  overflow-hidden flex flex-col group">
-              <div className="relative h-48 bg-gray-100">
+            <div key={a.id} className="bg-white border-2 border-[#20232A] overflow-hidden flex flex-col group hover:border-[#7A1424] transition">
+              <div className="relative h-48 bg-[#F5F3EF] border-b border-gray-200">
                 <SmartImage
                   src={a.image_url}
                   alt={a.title}
@@ -191,21 +204,21 @@ export default function AdminAnnouncements() {
                   fallbackLabel="No Featured Image"
                 />
                 <div className="absolute top-3 right-3 flex gap-2 z-10">
-                  <button onClick={() => handleEdit(a)} className="p-2.5 bg-white/90 backdrop-blur rounded-full text-[#7A1424] hover:bg-[#7A1424] hover:text-white transition-colors min-w-[40px] min-h-[40px] flex items-center justify-center" aria-label="Edit announcement">
-                    <Edit2 size={16} />
+                  <button onClick={() => handleEdit(a)} className="p-2.5 bg-white/95 border border-[#20232A] text-[#7A1424] hover:bg-[#7A1424] hover:text-white transition-colors min-w-[38px] min-h-[38px] flex items-center justify-center" aria-label="Edit announcement">
+                    <Edit2 size={15} />
                   </button>
-                  <button onClick={() => handleDelete(a.id)} className="p-2.5 bg-white/90 backdrop-blur rounded-full text-red-600 hover:bg-red-600 hover:text-white transition-colors min-w-[40px] min-h-[40px] flex items-center justify-center" aria-label="Delete announcement">
-                    <Trash2 size={16} />
+                  <button onClick={() => handleDelete(a.id)} className="p-2.5 bg-white/95 border border-[#20232A] text-red-700 hover:bg-red-700 hover:text-white transition-colors min-w-[38px] min-h-[38px] flex items-center justify-center" aria-label="Delete announcement">
+                    <Trash2 size={15} />
                   </button>
                 </div>
               </div>
 
-              <div className="p-4 sm:p-5 flex-1 flex flex-col">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-[#7A1424] mb-2">
+              <div className="p-5 flex-1 flex flex-col">
+                <span className="text-[10px] font-bold uppercase tracking-widest text-[#7A1424] mb-2">
                   {new Date(a.created_at).toLocaleDateString(undefined, { dateStyle: 'long' })}
                 </span>
-                <h3 className="font-bold text-gray-900 text-lg mb-2 line-clamp-1">{a.title}</h3>
-                <p className="text-gray-600 text-sm line-clamp-3 mb-4 flex-1 leading-relaxed">{a.content}</p>
+                <h3 className="font-serif font-bold text-[#20232A] text-lg mb-2 line-clamp-2">{a.title}</h3>
+                <p className="text-gray-600 text-xs line-clamp-3 flex-1 leading-relaxed">{a.content}</p>
               </div>
             </div>
           ))}

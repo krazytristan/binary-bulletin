@@ -10,7 +10,6 @@ import {
   User, 
   Clock, 
   Loader2, 
-  Inbox,
   Printer,
   AtSign
 } from "lucide-react";
@@ -114,56 +113,59 @@ export default function Messages() {
   };
 
   return (
-    <div className="bg-gray-50 min-h-full">
-      <div className="max-w-7xl mx-auto flex flex-col lg:h-[calc(100vh-128px)]">
-        
-        {/* Header Area */}
-        <div className="flex flex-wrap justify-between items-end gap-3 mb-4 sm:mb-6">
-          <div>
-            <h1 className="text-xl sm:text-2xl font-bold text-gray-900 tracking-tight flex items-center gap-2.5">
-              <Inbox className="text-[#7A1424] shrink-0" /> Communications
-            </h1>
-            <p className="text-gray-500 text-xs sm:text-sm mt-1">Manage and respond to inbound contact requests.</p>
-          </div>
-          <div className="bg-white border border-gray-200 px-3.5 py-2 rounded-none text-xs sm:text-sm font-semibold text-gray-700 shrink-0">
-            <span className="text-[#7A1424]">{messages.filter(m => !m.is_read).length}</span> Unread
-          </div>
+    <div className="space-y-6 flex flex-col lg:h-[calc(100vh-128px)]">
+      {/* Header Area */}
+      <div className="bg-white border-2 border-[#20232A] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shrink-0">
+        <div>
+          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#7A1424]">
+            Engagement &amp; Standards &bull; Inbox
+          </p>
+          <h2 className="font-serif font-black text-2xl text-[#20232A] uppercase">
+            Reader Letters &amp; Inquiries
+          </h2>
+          <p className="text-xs text-gray-600 mt-1">
+            Review and manage inbound letters to the editor, tips, and campus feedback.
+          </p>
         </div>
+        <div className="bg-[#F5F3EF] border-2 border-[#20232A] px-4 py-2 text-xs font-bold uppercase tracking-wider text-[#20232A] shrink-0">
+          <span className="text-[#7A1424]">{messages.filter(m => !m.is_read).length}</span> Unread
+        </div>
+      </div>
 
-        {/* Main Interface Grid (Mobile Master-Detail Switch + Desktop Split) */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-0 bg-white border border-gray-200 rounded-none overflow-hidden flex-1">
+      {/* Main Interface Grid (Mobile Master-Detail Switch + Desktop Split) */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-0 bg-white border-2 border-[#20232A] overflow-hidden flex-1 min-h-[420px]">
           
           {/* Message List Panel */}
-          <div className={`lg:col-span-4 lg:border-r border-gray-100 flex-col bg-white ${selectedMessage ? "hidden lg:flex" : "flex"}`}>
-            <div className="p-4 border-b border-gray-50 bg-gray-50/50 text-[11px] font-bold text-gray-400 uppercase tracking-widest">
+          <div className={`lg:col-span-4 lg:border-r-2 border-[#20232A] flex-col bg-white ${selectedMessage ? "hidden lg:flex" : "flex"}`}>
+            <div className="p-4 border-b border-gray-200 bg-[#F5F3EF] text-[11px] font-bold text-[#20232A] uppercase tracking-widest">
               Recent Transmissions
             </div>
             
-            <div className="overflow-y-auto flex-1 divide-y divide-gray-50">
+            <div className="overflow-y-auto custom-scrollbar flex-1 divide-y divide-gray-200">
               {loading ? (
                 <div className="p-10 flex justify-center"><Loader2 className="animate-spin text-[#7A1424]" /></div>
               ) : messages.length === 0 ? (
-                <div className="p-10 text-center text-gray-400 text-sm italic">No records found.</div>
+                <div className="p-10 text-center text-gray-400 text-sm font-serif italic">No reader letters found.</div>
               ) : (
                 messages.map((msg) => (
                   <button 
                     key={msg.id}
                     onClick={() => handleSelectMessage(msg)}
                     className={`w-full text-left p-5 transition-all flex gap-4 relative group ${
-                      selectedMessage?.id === msg.id ? "bg-blue-50/40" : "hover:bg-gray-50"
+                      selectedMessage?.id === msg.id ? "bg-[#F5F3EF]" : "hover:bg-gray-50"
                     }`}
                   >
                     {!msg.is_read && (
                       <div className="absolute left-0 top-0 bottom-0 w-1 bg-[#7A1424]" />
                     )}
                     <div className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 border ${
-                      msg.is_read ? "bg-gray-50 text-gray-400 border-gray-100" : "bg-blue-50 text-[#7A1424] border-red-100"
+                      msg.is_read ? "bg-gray-50 text-gray-400 border-gray-200" : "bg-[#7A1424] text-white border-[#7A1424]"
                     }`}>
                       <User size={16} />
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex justify-between items-start">
-                        <p className={`text-sm truncate ${msg.is_read ? "text-gray-600" : "font-bold text-gray-900"}`}>
+                        <p className={`text-sm truncate ${msg.is_read ? "text-gray-600" : "font-bold text-[#20232A]"}`}>
                           {msg.name}
                         </p>
                         <span className="text-[10px] text-gray-400 font-medium">
@@ -186,12 +188,12 @@ export default function Messages() {
             {selectedMessage ? (
               <div className="flex flex-col h-full animate-in fade-in slide-in-from-bottom-2 duration-300">
                 {/* Toolbar */}
-                <div className="p-3 sm:p-4 border-b border-gray-100 flex justify-between items-center bg-gray-50/30 gap-2">
+                <div className="p-3 sm:p-4 border-b border-gray-200 flex justify-between items-center bg-[#F5F3EF] gap-2">
                   <div className="flex items-center gap-1.5 sm:gap-2">
                     <button
                       type="button"
                       onClick={() => setSelectedMessage(null)}
-                      className="lg:hidden min-h-[38px] px-2.5 inline-flex items-center gap-1 text-xs font-bold text-[#7A1424] border border-blue-200 bg-blue-50"
+                      className="lg:hidden min-h-[38px] px-2.5 inline-flex items-center gap-1 text-xs font-bold text-[#7A1424] border border-[#7A1424] bg-white"
                     >
                       &larr; Inbox
                     </button>
@@ -267,15 +269,6 @@ export default function Messages() {
             )}
           </div>
         </div>
-      </div>
-      
-      {/* Scrollbar Styling */}
-      <style jsx>{`
-        ::-webkit-scrollbar { width: 6px; }
-        ::-webkit-scrollbar-track { background: transparent; }
-        ::-webkit-scrollbar-thumb { background: #e5e7eb; border-radius: 10px; }
-        ::-webkit-scrollbar-thumb:hover { background: #d1d5db; }
-      `}</style>
     </div>
   );
 }

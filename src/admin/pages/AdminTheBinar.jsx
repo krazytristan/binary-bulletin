@@ -152,35 +152,44 @@ export default function AdminTheBinar() {
   };
 
   return (
-    <div className="p-2 sm:p-4 md:p-8 max-w-7xl mx-auto space-y-6 sm:space-y-8">
-      
+    <div className="space-y-6">
       {/* HEADER */}
-      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4">
+      <div className="bg-white border-2 border-[#20232A] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900 tracking-tight">The Binary Online</h1>
-          <p className="text-xs sm:text-sm text-gray-500">Manage video content and reports.</p>
+          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#7A1424]">
+            Content &amp; Media &bull; Multimedia Broadcasts
+          </p>
+          <h2 className="font-serif font-black text-2xl text-[#20232A] uppercase">
+            The Binar &amp; Video
+          </h2>
+          <p className="text-xs text-gray-600 mt-1">
+            Manage video broadcasts, campus features, and embedded multimedia reports.
+          </p>
         </div>
         <button
+          type="button"
           onClick={() => setModalOpen(true)}
-          className="self-start sm:self-auto min-h-[42px] flex items-center gap-2 bg-[#7A1424] text-white px-5 py-2.5 rounded-none font-bold hover:bg-gray-800 transition text-sm"
+          className="inline-flex items-center justify-center gap-2 bg-[#7A1424] text-white px-5 py-3 text-xs font-bold uppercase tracking-widest hover:bg-[#A52A36] transition shrink-0"
         >
-          <Plus size={18} /> Add Video
+          <Plus size={16} /> Add Video
         </button>
       </div>
 
       {/* LIST GRID */}
       {fetching ? (
-        <div className="flex justify-center py-20"><Loader2 className="animate-spin text-[#7A1424]" size={40} /></div>
+        <div className="bg-white border-2 border-[#20232A] p-12 flex justify-center">
+          <Loader2 className="animate-spin text-[#7A1424]" size={32} />
+        </div>
       ) : videos.length === 0 ? (
-        <div className="bg-gray-50 border-2 border-dashed border-gray-200 rounded-none p-20 text-center">
-          <Video className="mx-auto text-gray-300 mb-4" size={48} />
-          <p className="text-gray-500">No videos uploaded yet.</p>
+        <div className="bg-white border-2 border-[#20232A] p-12 text-center">
+          <Video className="mx-auto text-gray-300 mb-3" size={40} />
+          <p className="font-serif italic text-gray-500">No videos uploaded yet.</p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           {videos.map((v) => (
-            <div key={v.id} className="bg-white rounded-none  border border-gray-100 overflow-hidden group hover: transition">
-              <div className="aspect-video bg-gray-900 relative">
+            <div key={v.id} className="bg-white border-2 border-[#20232A] overflow-hidden group hover:border-[#7A1424] transition">
+              <div className="aspect-video bg-[#20232A] relative border-b border-gray-200">
                 {isYouTube(v.video_url) ? (
                   <iframe
                     src={getYouTubeEmbed(v.video_url)}
@@ -194,17 +203,17 @@ export default function AdminTheBinar() {
                 <button 
                   aria-label={`Delete ${v.title}`}
                   onClick={() => setDeleteId(v.id)}
-                  className="absolute top-2 right-2 min-w-[38px] min-h-[38px] flex items-center justify-center bg-white/95 p-2 rounded-none text-red-600 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition shadow"
+                  className="absolute top-2 right-2 min-w-[38px] min-h-[38px] flex items-center justify-center bg-white/95 border border-[#20232A] p-2 text-red-700 hover:bg-red-700 hover:text-white opacity-100 md:opacity-0 md:group-hover:opacity-100 transition shadow"
                 >
-                  <Trash2 size={16} />
+                  <Trash2 size={15} />
                 </button>
               </div>
               <div className="p-5 space-y-2">
-                <span className="text-[10px] font-bold uppercase tracking-widest text-[#7A1424] bg-blue-50 px-2 py-0.5 rounded">
+                <span className="text-[10px] font-bold uppercase tracking-widest text-[#7A1424] bg-[#F5F3EF] border border-gray-300 px-2 py-0.5 inline-block">
                   {v.video_type === 'link' ? 'Remote Link' : 'Internal File'}
                 </span>
-                <h3 className="font-bold text-gray-900 line-clamp-1">{v.title}</h3>
-                <p className="text-sm text-gray-500 line-clamp-2">{v.excerpt}</p>
+                <h3 className="font-serif font-bold text-[#20232A] text-base line-clamp-1">{v.title}</h3>
+                <p className="text-xs text-gray-600 line-clamp-2">{v.excerpt}</p>
               </div>
             </div>
           ))}
