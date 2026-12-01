@@ -133,7 +133,7 @@ export default function TheBinar() {
                       </div>
                     )}
                     <div className="absolute inset-0 bg-[#7A1424]/35 opacity-80 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                      <div className="bg-[#7A1424] p-4 rounded-full text-[#20232A] shadow-lg group-hover:scale-110 transition-transform">
+                      <div className="bg-[#7A1424] p-4 rounded-full text-white shadow-lg group-hover:scale-110 transition-transform">
                         <Play fill="currentColor" size={22} />
                       </div>
                     </div>

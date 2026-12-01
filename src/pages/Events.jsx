@@ -140,7 +140,7 @@ export default function Events() {
                     <div className="p-6 flex flex-col flex-1 bg-white">
                       <div className="flex flex-col gap-3 mb-4 pb-4 border-b border-gray-200">
                         <div className="flex flex-col gap-2">
-                          <span className="self-start text-[10px] font-bold uppercase tracking-widest text-[#20232A] bg-[#7A1424] px-2.5 py-1 border border-amber-500 inline-flex items-center gap-1.5">
+                          <span className="self-start text-[10px] font-bold uppercase tracking-widest text-white bg-[#7A1424] px-2.5 py-1 border border-[#5B0E1A] inline-flex items-center gap-1.5">
                             <Calendar size={12} />
                             {dateParts.full}
                           </span>
@@ -205,7 +205,7 @@ export default function Events() {
             onClick={(e) => e.stopPropagation()}
           >
             <div className="sticky top-0 z-10 bg-white/95 backdrop-blur border-b border-gray-200 px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
-              <span className="text-[11px] font-bold uppercase tracking-widest text-[#20232A] bg-[#7A1424] px-2.5 py-1 border border-amber-500 inline-flex items-center gap-1.5 truncate">
+              <span className="text-[11px] font-bold uppercase tracking-widest text-white bg-[#7A1424] px-2.5 py-1 border border-[#5B0E1A] inline-flex items-center gap-1.5 truncate">
                 <Calendar size={12} className="shrink-0" />
                 {formatEventDateParts(selectedItem.event_date).full}
               </span>

@@ -139,7 +139,7 @@ export default function Gallery() {
                       </div>
                     )}
 
-                    <div className="absolute bottom-0 right-0 bg-[#7A1424] px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-[#20232A] border-t border-l border-amber-500 flex items-center gap-1.5">
+                    <div className="absolute bottom-0 right-0 bg-[#7A1424] px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-white border-t border-l border-[#5B0E1A] flex items-center gap-1.5">
                       <Images size={11} />
                       {imageCount} {imageCount === 1 ? "Photo" : "Photos"}
                     </div>

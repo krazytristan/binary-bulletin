@@ -44,7 +44,7 @@ export default function ResponsiveFilterBar({
             <SlidersHorizontal className="w-3.5 h-3.5" />
             <span>Filters</span>
             {activeFilterCount > 0 && (
-              <span className="px-1.5 py-0.5 text-[10px] rounded-full bg-[#7A1424] text-[#20232A] font-black leading-none">
+              <span className="px-1.5 py-0.5 text-[10px] rounded-full bg-[#7A1424] text-white font-black leading-none">
                 {activeFilterCount}
               </span>
             )}

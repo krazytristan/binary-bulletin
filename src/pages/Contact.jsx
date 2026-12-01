@@ -135,7 +135,7 @@ export default function Contact() {
               <button
                 type="submit"
                 disabled={loading}
-                className="bg-[#A52A36] text-white px-8 py-3.5 font-bold text-xs uppercase tracking-[0.18em] hover:bg-[#7A1424] hover:text-[#20232A] transition-colors disabled:opacity-50"
+                className="bg-[#A52A36] text-white px-8 py-3.5 font-bold text-xs uppercase tracking-[0.18em] hover:bg-[#7A1424] hover:text-white transition-colors disabled:opacity-50"
               >
                 {loading ? "Submitting..." : "Send Letter"}
               </button>

@@ -162,7 +162,7 @@ export default function Announcements() {
                   {/* Content Bottom */}
                   <div className="p-6 flex flex-col flex-1 bg-white">
                     <div className="flex flex-col gap-3 mb-4 pb-4 border-b border-gray-200">
-                      <span className="self-start text-[10px] font-bold uppercase tracking-widest text-[#20232A] bg-[#7A1424] px-2.5 py-1 border border-amber-500">
+                      <span className="self-start text-[10px] font-bold uppercase tracking-widest text-white bg-[#7A1424] px-2.5 py-1 border border-[#5B0E1A]">
                         {formatDate(item.created_at)}
                       </span>
                       <h2
@@ -214,7 +214,7 @@ export default function Announcements() {
             onClick={(e) => e.stopPropagation()}
           >
             <div className="sticky top-0 z-10 bg-white/95 backdrop-blur border-b border-gray-200 px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
-              <span className="text-[11px] font-bold uppercase tracking-widest text-[#20232A] bg-[#7A1424] px-2.5 py-1 border border-amber-500 truncate">
+              <span className="text-[11px] font-bold uppercase tracking-widest text-white bg-[#7A1424] px-2.5 py-1 border border-[#5B0E1A] truncate">
                 {formatDate(selectedItem.created_at)}
               </span>
               <button
