@@ -142,15 +142,37 @@ export default function EditorialBoard() {
       };
 
       if (form.id) {
-        const { error } = await supabase
+        const { data, error } = await supabase
           .from("editorial_board_members")
           .update(payload)
-          .eq("id", form.id);
+          .eq("id", form.id)
+          .select();
         if (error) throw error;
+        if (!data || data.length === 0) {
+          throw new Error("Database RLS blocked updating this board member.");
+        }
+        setMembers((prev) =>
+          prev.map((m) => (m.id === form.id ? { ...m, ...data[0] } : m))
+        );
+        await logActivity({
+          action: "Updated Editorial Board Member",
+          userId: profile?.id,
+          userName: profile?.full_name,
+          userRole: role,
+          entityType: "editorial_board",
+          entityId: form.id,
+          details: `${payload.full_name} — ${payload.position}`,
+        });
         showToast("success", "Editorial board member updated.");
       } else {
-        const { error } = await supabase.from("editorial_board_members").insert([payload]);
+        const { data, error } = await supabase
+          .from("editorial_board_members")
+          .insert([payload])
+          .select();
         if (error) throw error;
+        if (data?.[0]) {
+          setMembers((prev) => [...prev, data[0]]);
+        }
         await logActivity({
           action: "Added Editorial Board Member",
           userId: profile?.id,

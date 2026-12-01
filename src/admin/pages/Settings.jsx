@@ -149,20 +149,26 @@ export default function Settings() {
         bio: profileForm.bio.trim() || null,
       };
 
-      let { error } = await supabase
+      let { data, error } = await supabase
         .from("profiles")
         .update(ext)
-        .eq("id", user.id);
+        .eq("id", user.id)
+        .select();
 
       if (error && /column .* does not exist/i.test(error.message || "")) {
         const retry = await supabase
           .from("profiles")
           .update(base)
-          .eq("id", user.id);
+          .eq("id", user.id)
+          .select();
+        data = retry.data;
         error = retry.error;
       }
 
       if (error) throw error;
+      if (!data || data.length === 0) {
+        throw new Error("Profile update did not affect any rows. Check RLS policies.");
+      }
 
       await refreshProfile?.();
       await logActivity({
@@ -204,10 +210,17 @@ export default function Settings() {
         updated_by: user?.id || null,
         updated_at: new Date().toISOString(),
       };
-      const { error } = await supabase
+      const { data, error } = await supabase
         .from("site_settings")
-        .upsert(payload, { onConflict: "id" });
+        .upsert(payload, { onConflict: "id" })
+        .select();
       if (error) throw error;
+      if (!data || data.length === 0) {
+        throw new Error("Settings update was blocked by database permissions.");
+      }
+
+      setSystemForm((prev) => ({ ...prev, ...data[0] }));
+      await loadSystemSettings();
 
       await logActivity({
         action: "Updated publication & system settings",

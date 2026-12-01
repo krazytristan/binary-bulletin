@@ -25,7 +25,7 @@ import {
 } from "lucide-react";
 
 export default function Users() {
-  const { user, profile, role = "Staff Writer" } = useOutletContext() || {};
+  const { user, profile, role = "Staff Writer", refreshProfile } = useOutletContext() || {};
   const canManage = hasPermission(role, "manageUsers");
 
   const [usersList, setUsersList] = useState([]);
@@ -107,10 +107,11 @@ export default function Users() {
     };
 
     try {
-      let { error } = await supabase
+      let { data, error } = await supabase
         .from("profiles")
         .update(extendedPayload)
-        .eq("id", editUser.id);
+        .eq("id", editUser.id)
+        .select();
       let usedFallback = false;
 
       if (error && /column .* does not exist/i.test(error.message || "")) {
@@ -118,11 +119,26 @@ export default function Users() {
         const retry = await supabase
           .from("profiles")
           .update(basePayload)
-          .eq("id", editUser.id);
+          .eq("id", editUser.id)
+          .select();
+        data = retry.data;
         error = retry.error;
       }
 
       if (error) throw error;
+      if (!data || data.length === 0) {
+        throw new Error(
+          "Database RLS blocked updating this user. Run migration 006_admin_profiles_rls_fix.sql in Supabase SQL Editor."
+        );
+      }
+
+      const updatedRow = data[0];
+      setUsersList((prev) =>
+        prev.map((u) => (u.id === updatedRow.id ? { ...u, ...updatedRow } : u))
+      );
+      if (updatedRow.id === user?.id) {
+        await refreshProfile?.();
+      }
 
       await logActivity({
         action: `Updated account role/details for ${editUser.full_name || editUser.email} (${editUser.normalizedRole})`,
@@ -140,7 +156,7 @@ export default function Users() {
           : "Staff profile and role updated."
       );
       setEditUser(null);
-      loadData();
+      await loadData();
     } catch (err) {
       showToast("error", err.message || "Could not update user.");
     } finally {
@@ -184,11 +200,18 @@ export default function Users() {
     }
     try {
       const nextState = u.is_active === false;
-      const { error } = await supabase
+      const { data, error } = await supabase
         .from("profiles")
         .update({ is_active: nextState })
-        .eq("id", u.id);
+        .eq("id", u.id)
+        .select();
       if (error) throw error;
+      if (!data || data.length === 0) {
+        throw new Error("Database RLS blocked updating account status.");
+      }
+      setUsersList((prev) =>
+        prev.map((row) => (row.id === u.id ? { ...row, is_active: nextState } : row))
+      );
       await logActivity({
         action: `${nextState ? "Activated" : "Deactivated"} account ${u.full_name || u.email}`,
         userId: user?.id,
