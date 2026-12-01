@@ -53,10 +53,10 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen flex bg-[#FCFBF9] font-sans selection:bg-[#1E3A8A] selection:text-white">
+    <div className="min-h-screen flex bg-[#F5F3EF] font-sans selection:bg-[#1E3A8A] selection:text-white">
       
       {/* LEFT PANE: BRANDING & IMAGE */}
-      <div className="hidden lg:flex lg:w-1/2 relative bg-blue-900 flex-col justify-between overflow-hidden">
+      <div className="hidden lg:flex lg:w-1/2 relative bg-[#7A1424] flex-col justify-between overflow-hidden">
         {/* Background Image */}
         <div className="absolute inset-0">
           <img 
@@ -167,7 +167,7 @@ export default function Login() {
               disabled={loading}
               type="submit"
               className={`w-full p-4 mt-8 font-sans font-bold uppercase tracking-widest text-white transition-colors flex items-center justify-center gap-3 ${
-                loading ? "bg-gray-400" : "bg-blue-900 hover:bg-[#1E3A8A]"
+                loading ? "bg-gray-400" : "bg-[#7A1424] hover:bg-[#1E3A8A]"
               }`}
             >
               {loading ? (

@@ -72,23 +72,23 @@ export default function Gallery() {
   }, [viewer, nextImage, prevImage]);
 
   return (
-    <div className="min-h-screen bg-[#FCFBF9] text-[#111827] font-sans antialiased selection:bg-blue-900 selection:text-white flex flex-col">
+    <div className="min-h-screen bg-[#F5F3EF] text-[#111827] font-sans antialiased selection:bg-[#7A1424] selection:text-white flex flex-col">
       <Navbar />
 
       <main className="max-w-7xl mx-auto px-3.5 sm:px-6 py-6 sm:py-12 flex-1 w-full">
-        <header className="mb-8 sm:mb-12 border-b-[3px] border-blue-900 pb-6 sm:pb-8 flex flex-col md:flex-row md:items-end justify-between gap-4 sm:gap-6">
+        <header className="mb-8 sm:mb-12 border-b-[3px] border-[#20232A] pb-6 sm:pb-8 flex flex-col md:flex-row md:items-end justify-between gap-4 sm:gap-6">
           <div>
-            <p className="text-[11px] sm:text-xs font-bold uppercase tracking-[0.2em] text-red-900 mb-2 sm:mb-3">
+            <p className="text-[11px] sm:text-xs font-bold uppercase tracking-[0.2em] text-[#7A1424] mb-2 sm:mb-3">
               Photojournalism &amp; Campus Visuals
             </p>
-            <h1 className="text-3xl sm:text-5xl md:text-7xl font-serif font-black uppercase tracking-tighter text-blue-900">
+            <h1 className="text-3xl sm:text-5xl md:text-7xl font-serif font-black uppercase tracking-tighter text-[#7A1424]">
               Gallery
             </h1>
           </div>
 
           <div className="relative w-full md:w-64 group">
             <Search
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-red-900 transition-colors"
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-[#7A1424] transition-colors"
               size={15}
             />
             <input
@@ -118,10 +118,10 @@ export default function Gallery() {
               return (
                 <article
                   key={album.id}
-                  className="group cursor-pointer border-2 border-gray-200 bg-white hover:border-blue-900 hover:shadow-[4px_4px_0px_0px_rgba(30,58,138,1)] transition-all flex flex-col"
+                  className="group cursor-pointer border-2 border-gray-200 bg-white hover:border-[#20232A] hover:shadow-[4px_4px_0px_0px_rgba(122,20,36,1)] transition-all flex flex-col"
                   onClick={() => openAlbum(album)}
                 >
-                  <div className="aspect-[4/3] relative overflow-hidden bg-gray-100 border-b-2 border-gray-200 group-hover:border-blue-900 transition-colors">
+                  <div className="aspect-[4/3] relative overflow-hidden bg-gray-100 border-b-2 border-gray-200 group-hover:border-[#20232A] transition-colors">
                     {coverImage ? (
                       <SmartImage
                         src={coverImage}
@@ -139,7 +139,7 @@ export default function Gallery() {
                       </div>
                     )}
 
-                    <div className="absolute bottom-0 right-0 bg-amber-400 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-blue-950 border-t border-l border-amber-500 flex items-center gap-1.5">
+                    <div className="absolute bottom-0 right-0 bg-[#7A1424] px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-[#20232A] border-t border-l border-amber-500 flex items-center gap-1.5">
                       <Images size={11} />
                       {imageCount} {imageCount === 1 ? "Photo" : "Photos"}
                     </div>
@@ -149,7 +149,7 @@ export default function Gallery() {
                     <span className="block text-[11px] font-bold uppercase tracking-wider text-gray-500 mb-2 group-hover:text-amber-800 transition-colors">
                       {formatDate(album.created_at)}
                     </span>
-                    <h2 className="text-xl font-serif font-black tracking-tight leading-snug group-hover:text-red-900 transition-colors text-gray-900">
+                    <h2 className="text-xl font-serif font-black tracking-tight leading-snug group-hover:text-[#7A1424] transition-colors text-gray-900">
                       {album.title}
                     </h2>
                   </div>
@@ -171,14 +171,14 @@ export default function Gallery() {
       {/* LIGHTBOX */}
       {viewer && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-blue-950/95 backdrop-blur-md"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#20232A]/95 backdrop-blur-md"
           onClick={() => setViewer(null)}
         >
           <button
             type="button"
             aria-label="Close photo viewer"
             onClick={() => setViewer(null)}
-            className="absolute top-3 right-3 sm:top-5 sm:right-5 min-w-[44px] min-h-[44px] flex items-center justify-center bg-blue-950/70 text-white hover:text-amber-400 transition-colors z-20"
+            className="absolute top-3 right-3 sm:top-5 sm:right-5 min-w-[44px] min-h-[44px] flex items-center justify-center bg-[#20232A]/70 text-white hover:text-[#A52A36] transition-colors z-20"
           >
             <X size={24} />
           </button>
@@ -190,7 +190,7 @@ export default function Gallery() {
               e.stopPropagation();
               prevImage();
             }}
-            className="absolute left-2 sm:left-4 md:left-6 top-1/2 -translate-y-1/2 min-w-[44px] min-h-[44px] flex items-center justify-center text-white hover:text-amber-400 transition-colors z-20 bg-blue-900/70 border border-white/20"
+            className="absolute left-2 sm:left-4 md:left-6 top-1/2 -translate-y-1/2 min-w-[44px] min-h-[44px] flex items-center justify-center text-white hover:text-[#A52A36] transition-colors z-20 bg-[#7A1424]/70 border border-white/20"
           >
             <ChevronLeft size={24} />
           </button>
@@ -202,7 +202,7 @@ export default function Gallery() {
               e.stopPropagation();
               nextImage();
             }}
-            className="absolute right-2 sm:right-4 md:right-6 top-1/2 -translate-y-1/2 min-w-[44px] min-h-[44px] flex items-center justify-center text-white hover:text-amber-400 transition-colors z-20 bg-blue-900/70 border border-white/20"
+            className="absolute right-2 sm:right-4 md:right-6 top-1/2 -translate-y-1/2 min-w-[44px] min-h-[44px] flex items-center justify-center text-white hover:text-[#A52A36] transition-colors z-20 bg-[#7A1424]/70 border border-white/20"
           >
             <ChevronRight size={24} />
           </button>
@@ -216,11 +216,11 @@ export default function Gallery() {
               mode="lightbox"
               fit="contain"
               loading="eager"
-              containerClassName="border-[3px] border-amber-400 shadow-[4px_4px_0px_0px_rgba(251,191,36,1)] sm:shadow-[8px_8px_0px_0px_rgba(251,191,36,1)] bg-white"
+              containerClassName="border-[3px] border-[#7A1424] shadow-[4px_4px_0px_0px_rgba(251,191,36,1)] sm:shadow-[8px_8px_0px_0px_rgba(251,191,36,1)] bg-white"
               alt={`${currentTitle} — Exhibit ${viewerIndex + 1}`}
               showDimensionsBadge
             />
-            <div className="bg-white px-4 sm:px-5 py-2 border-2 border-blue-900 shadow-lg text-[11px] sm:text-xs font-bold uppercase tracking-widest text-blue-900 text-center max-w-full">
+            <div className="bg-white px-4 sm:px-5 py-2 border-2 border-[#20232A] shadow-lg text-[11px] sm:text-xs font-bold uppercase tracking-widest text-[#7A1424] text-center max-w-full">
               {currentTitle} &bull; Photo {viewerIndex + 1} of {currentAlbum.length}
             </div>
           </div>

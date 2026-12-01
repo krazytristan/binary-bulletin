@@ -59,23 +59,23 @@ export default function TheBinar() {
   }, [videos, search]);
 
   return (
-    <div className="min-h-screen bg-[#FCFBF9] text-[#111827] font-sans antialiased selection:bg-blue-900 selection:text-white flex flex-col">
+    <div className="min-h-screen bg-[#F5F3EF] text-[#111827] font-sans antialiased selection:bg-[#7A1424] selection:text-white flex flex-col">
       <Navbar />
 
       <main className="max-w-7xl mx-auto px-6 py-12 flex-1 w-full">
-        <header className="mb-12 border-b-[3px] border-blue-900 pb-8 flex flex-col md:flex-row md:items-end justify-between gap-6">
+        <header className="mb-12 border-b-[3px] border-[#20232A] pb-8 flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-red-900 mb-3">
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#7A1424] mb-3">
               Campus Broadcast &amp; Multimedia
             </p>
-            <h1 className="text-4xl md:text-7xl font-serif font-black uppercase tracking-tighter text-blue-900">
+            <h1 className="text-4xl md:text-7xl font-serif font-black uppercase tracking-tighter text-[#7A1424]">
               The Binary Online
             </h1>
           </div>
 
           <div className="relative w-full md:w-64 group">
             <Search
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-red-900 transition-colors"
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-[#7A1424] transition-colors"
               size={15}
             />
             <input
@@ -104,10 +104,10 @@ export default function TheBinar() {
               return (
                 <article
                   key={v.id}
-                  className="group flex flex-col border border-gray-300 bg-white hover:border-blue-900 transition-colors hover:shadow-md"
+                  className="group flex flex-col border border-gray-300 bg-white hover:border-[#20232A] transition-colors hover:shadow-md"
                 >
                   <div
-                    className="aspect-video relative overflow-hidden bg-gray-900 cursor-pointer border-b border-gray-300 group-hover:border-blue-900 transition-colors"
+                    className="aspect-video relative overflow-hidden bg-gray-900 cursor-pointer border-b border-gray-300 group-hover:border-[#20232A] transition-colors"
                     onClick={() => setViewer(v)}
                   >
                     {ytThumb ? (
@@ -132,8 +132,8 @@ export default function TheBinar() {
                         <Film size={32} />
                       </div>
                     )}
-                    <div className="absolute inset-0 bg-blue-900/35 opacity-80 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                      <div className="bg-amber-400 p-4 rounded-full text-blue-950 shadow-lg group-hover:scale-110 transition-transform">
+                    <div className="absolute inset-0 bg-[#7A1424]/35 opacity-80 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                      <div className="bg-[#7A1424] p-4 rounded-full text-[#20232A] shadow-lg group-hover:scale-110 transition-transform">
                         <Play fill="currentColor" size={22} />
                       </div>
                     </div>
@@ -144,7 +144,7 @@ export default function TheBinar() {
                       {formatDate(v.created_at)}
                     </span>
                     <h2
-                      className="text-xl font-serif font-black leading-snug mb-3 group-hover:text-red-900 transition-colors cursor-pointer text-gray-900"
+                      className="text-xl font-serif font-black leading-snug mb-3 group-hover:text-[#7A1424] transition-colors cursor-pointer text-gray-900"
                       onClick={() => setViewer(v)}
                     >
                       {v.title}
@@ -154,7 +154,7 @@ export default function TheBinar() {
                         {v.excerpt}
                       </p>
                     )}
-                    <div className="text-[11px] font-bold uppercase tracking-wider text-blue-900 border-t border-gray-200 pt-3.5 mt-auto">
+                    <div className="text-[11px] font-bold uppercase tracking-wider text-[#7A1424] border-t border-gray-200 pt-3.5 mt-auto">
                       Produced by {v.author_name || "Multimedia Desk"}
                     </div>
                   </div>
@@ -177,14 +177,14 @@ export default function TheBinar() {
       {/* VIDEO LIGHTBOX */}
       {viewer && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-blue-950/95 backdrop-blur-md"
+          className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-[#20232A]/95 backdrop-blur-md"
           onClick={() => setViewer(null)}
         >
           <div
-            className="w-full max-w-5xl max-h-[92dvh] overflow-y-auto bg-white border-2 border-amber-400 shadow-[4px_4px_0px_0px_rgba(251,191,36,1)] sm:shadow-[8px_8px_0px_0px_rgba(251,191,36,1)] relative flex flex-col"
+            className="w-full max-w-5xl max-h-[92dvh] overflow-y-auto bg-white border-2 border-[#7A1424] shadow-[4px_4px_0px_0px_rgba(251,191,36,1)] sm:shadow-[8px_8px_0px_0px_rgba(251,191,36,1)] relative flex flex-col"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="sticky top-0 z-10 bg-blue-950 text-white px-4 py-2.5 flex items-center justify-between gap-3 border-b border-amber-400">
+            <div className="sticky top-0 z-10 bg-[#20232A] text-white px-4 py-2.5 flex items-center justify-between gap-3 border-b border-[#7A1424]">
               <span className="text-[11px] font-bold uppercase tracking-widest text-amber-300 truncate">
                 The Binary Online
               </span>
@@ -192,13 +192,13 @@ export default function TheBinar() {
                 type="button"
                 aria-label="Close video player"
                 onClick={() => setViewer(null)}
-                className="min-w-[40px] min-h-[40px] flex items-center justify-center text-white hover:text-amber-400 transition-colors shrink-0"
+                className="min-w-[40px] min-h-[40px] flex items-center justify-center text-white hover:text-[#A52A36] transition-colors shrink-0"
               >
                 <X size={22} />
               </button>
             </div>
 
-            <div className="aspect-video bg-black w-full border-b border-amber-400 shrink-0">
+            <div className="aspect-video bg-black w-full border-b border-[#7A1424] shrink-0">
               {isYouTubeUrl(viewer.video_url) ? (
                 <iframe
                   src={getYouTubeEmbedUrl(viewer.video_url, { autoplay: true })}
@@ -213,11 +213,11 @@ export default function TheBinar() {
             </div>
 
             <div className="p-6 md:p-8">
-              <h2 className="text-2xl md:text-3xl font-serif font-black tracking-tight mb-3 text-blue-900">
+              <h2 className="text-2xl md:text-3xl font-serif font-black tracking-tight mb-3 text-[#7A1424]">
                 {viewer.title}
               </h2>
               <div className="flex flex-wrap gap-3 text-xs font-bold uppercase tracking-wider text-gray-500 mb-5">
-                <span className="text-red-900">
+                <span className="text-[#7A1424]">
                   Produced by {viewer.author_name || "Multimedia Desk"}
                 </span>
                 <span>&bull;</span>

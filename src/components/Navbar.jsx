@@ -22,11 +22,34 @@ export default function Navbar() {
   const [results, setResults] = useState([]);
   const [isSearching, setIsSearching] = useState(false);
   const [showResults, setShowResults] = useState(false);
+  const [navVisible, setNavVisible] = useState(true);
 
   const searchRef = useRef(null);
   const mobileInputRef = useRef(null);
+  const lastScrollY = useRef(0);
   const location = useLocation();
   const navigate = useNavigate();
+
+  useEffect(() => {
+    const onScroll = () => {
+      const currentY = window.scrollY;
+      if (menuOpen || mobileSearchOpen || showResults) {
+        setNavVisible(true);
+        lastScrollY.current = currentY;
+        return;
+      }
+      if (currentY <= 60) {
+        setNavVisible(true);
+      } else if (currentY > lastScrollY.current + 8) {
+        setNavVisible(false);
+      } else if (currentY < lastScrollY.current - 8) {
+        setNavVisible(true);
+      }
+      lastScrollY.current = currentY;
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [menuOpen, mobileSearchOpen, showResults]);
 
   useEffect(() => {
     setMenuOpen(false);
@@ -127,7 +150,9 @@ export default function Navbar() {
   return (
     <nav
       aria-label="Primary Navigation"
-      className="sticky top-0 z-50 bg-[#7A1424] text-white font-sans border-b-4 border-[#20232A] shadow-sm"
+      className={`sticky top-0 z-50 bg-[#7A1424] text-white font-sans border-b-4 border-[#20232A] shadow-sm transition-transform duration-300 ease-in-out ${
+        navVisible ? "translate-y-0" : "-translate-y-full"
+      }`}
     >
       <div className="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 sm:py-3 flex justify-between items-center gap-2 sm:gap-4">
         {/* LOGO */}

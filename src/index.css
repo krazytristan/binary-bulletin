@@ -23,6 +23,8 @@ html {
   scroll-behavior: smooth;
   overflow-x: clip;
   -webkit-text-size-adjust: 100%;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 }
 
 body {
@@ -31,6 +33,15 @@ body {
   font-family: "Inter", system-ui, -apple-system, sans-serif;
   overflow-x: clip;
   -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
 }
 
 img,
@@ -66,20 +77,35 @@ svg {
   scrollbar-width: none;
 }
 
+.custom-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+
+.custom-scrollbar:hover {
+  scrollbar-color: rgba(122, 20, 36, 0.45) transparent;
+}
+
 .custom-scrollbar::-webkit-scrollbar {
-  width: 8px;
+  width: 5px;
+  height: 5px;
 }
 
 .custom-scrollbar::-webkit-scrollbar-track {
-  background: #F5F3EF;
+  background: transparent;
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background: #7A1424;
+  background: transparent;
+  border-radius: 9999px;
 }
 
-.custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: #A52A36;
+.custom-scrollbar:hover::-webkit-scrollbar-thumb {
+  background: rgba(122, 20, 36, 0.45);
+}
+
+.custom-scrollbar:hover::-webkit-scrollbar-thumb:hover {
+  background: #7A1424;
 }
 
 /* Breaking news ticker animation */

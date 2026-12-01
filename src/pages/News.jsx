@@ -110,16 +110,16 @@ export default function News() {
   };
 
   return (
-    <div className="min-h-screen bg-[#FCFBF9] text-[#111827] font-sans antialiased selection:bg-blue-900 selection:text-white flex flex-col">
+    <div className="min-h-screen bg-[#F5F3EF] text-[#111827] font-sans antialiased selection:bg-[#7A1424] selection:text-white flex flex-col">
       <Navbar />
 
       <main className="max-w-7xl mx-auto px-3.5 sm:px-6 py-6 sm:py-10 md:py-12 flex-1 w-full">
         {/* --- HEADER --- */}
-        <header className="mb-6 md:mb-12 border-b-[3px] border-blue-900 pb-5 md:pb-8">
-          <p className="text-[11px] sm:text-xs font-bold uppercase tracking-[0.2em] text-red-900 mb-2 sm:mb-3">
+        <header className="mb-6 md:mb-12 border-b-[3px] border-[#20232A] pb-5 md:pb-8">
+          <p className="text-[11px] sm:text-xs font-bold uppercase tracking-[0.2em] text-[#7A1424] mb-2 sm:mb-3">
             Campus Reporting &amp; Dispatches
           </p>
-          <h1 className="text-3xl sm:text-5xl md:text-7xl font-serif font-black uppercase tracking-tighter mb-4 sm:mb-6 text-blue-900">
+          <h1 className="text-3xl sm:text-5xl md:text-7xl font-serif font-black uppercase tracking-tighter mb-4 sm:mb-6 text-[#7A1424]">
             News &amp; Archive
           </h1>
 
@@ -132,8 +132,8 @@ export default function News() {
                   onClick={() => setCategory(cat)}
                   className={`min-h-[40px] flex items-center text-xs font-bold uppercase tracking-widest transition-colors shrink-0 pb-1 ${
                     category === cat
-                      ? "text-red-900 border-b-2 border-red-900"
-                      : "text-gray-500 hover:text-blue-900"
+                      ? "text-[#7A1424] border-b-2 border-red-900"
+                      : "text-gray-500 hover:text-[#7A1424]"
                   }`}
                 >
                   {cat}
@@ -143,7 +143,7 @@ export default function News() {
 
             <div className="relative w-full md:w-64 group">
               <Search
-                className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-red-900 transition-colors"
+                className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-[#7A1424] transition-colors"
                 size={15}
               />
               <input
@@ -188,25 +188,25 @@ export default function News() {
                     />
                   ) : (
                     <div className="w-full h-full flex flex-col items-center justify-center bg-blue-50/70">
-                      <Newspaper size={36} className="text-blue-900/40 mb-2" />
-                      <span className="text-xs font-bold uppercase tracking-widest text-blue-900/60">
+                      <Newspaper size={36} className="text-[#7A1424]/40 mb-2" />
+                      <span className="text-xs font-bold uppercase tracking-widest text-[#7A1424]/60">
                         {latest.category}
                       </span>
                     </div>
                   )}
-                  <div className="absolute top-0 left-0 bg-amber-400 px-3 py-1 text-[10px] font-sans font-bold uppercase tracking-widest text-blue-950">
+                  <div className="absolute top-0 left-0 bg-[#7A1424] px-3 py-1 text-[10px] font-sans font-bold uppercase tracking-widest text-[#20232A]">
                     Featured Story
                   </div>
                 </Link>
                 <div className="flex flex-col justify-center">
                   <div className="flex items-center gap-3 mb-4 text-xs font-bold uppercase tracking-widest text-gray-500">
-                    <span className="text-white bg-red-900 px-2.5 py-0.5">
+                    <span className="text-white bg-[#A52A36] px-2.5 py-0.5">
                       {latest.category}
                     </span>
                     <span className="text-amber-800">{formatDate(latest.created_at)}</span>
                   </div>
                   <Link to={`/article/${latest.id}`}>
-                    <h2 className="text-3xl md:text-4xl font-serif font-black leading-tight mb-4 group-hover:text-red-900 transition-colors text-gray-900">
+                    <h2 className="text-3xl md:text-4xl font-serif font-black leading-tight mb-4 group-hover:text-[#7A1424] transition-colors text-gray-900">
                       {cleanEditorialText(latest.title)}
                     </h2>
                   </Link>
@@ -215,7 +215,7 @@ export default function News() {
                   </p>
                   <div className="text-xs font-bold uppercase tracking-widest text-gray-500">
                     By{" "}
-                    <span className="text-blue-900">
+                    <span className="text-[#7A1424]">
                       {latest.author_name || "Editorial Staff"}
                     </span>
                   </div>
@@ -235,7 +235,7 @@ export default function News() {
                   >
                     <Link
                       to={`/article/${a.id}`}
-                      className="block aspect-[4/3] overflow-hidden bg-gray-100 border border-gray-300 mb-4 group-hover:border-blue-900 transition-colors"
+                      className="block aspect-[4/3] overflow-hidden bg-gray-100 border border-gray-300 mb-4 group-hover:border-[#20232A] transition-colors"
                     >
                       {a.image_url ? (
                         <SmartImage
@@ -249,19 +249,19 @@ export default function News() {
                         />
                       ) : (
                         <div className="w-full h-full flex flex-col items-center justify-center bg-blue-50/70 p-6 text-center">
-                          <Newspaper size={28} className="text-blue-900/40 mb-2" />
-                          <span className="text-[11px] font-bold uppercase tracking-widest text-blue-900/60">
+                          <Newspaper size={28} className="text-[#7A1424]/40 mb-2" />
+                          <span className="text-[11px] font-bold uppercase tracking-widest text-[#7A1424]/60">
                             {a.category}
                           </span>
                         </div>
                       )}
                     </Link>
                     <div className="flex items-center justify-between mb-2 text-[11px] font-bold uppercase tracking-wider text-gray-500">
-                      <span className="text-red-900">{a.category}</span>
+                      <span className="text-[#7A1424]">{a.category}</span>
                       <span className="text-amber-800">{formatDate(a.created_at)}</span>
                     </div>
                     <Link to={`/article/${a.id}`}>
-                      <h3 className="text-xl font-serif font-black leading-snug mb-2 group-hover:text-red-900 transition-colors text-gray-900">
+                      <h3 className="text-xl font-serif font-black leading-snug mb-2 group-hover:text-[#7A1424] transition-colors text-gray-900">
                         {cleanEditorialText(a.title)}
                       </h3>
                     </Link>
@@ -270,7 +270,7 @@ export default function News() {
                     </p>
                     <div className="text-[11px] font-bold uppercase tracking-wider text-gray-500">
                       By{" "}
-                      <span className="text-blue-900">
+                      <span className="text-[#7A1424]">
                         {a.author_name || "Editorial Staff"}
                       </span>
                     </div>
@@ -294,7 +294,7 @@ export default function News() {
         type="button"
         aria-label="Scroll back to top"
         onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-        className={`fixed bottom-8 right-8 z-50 bg-blue-900 border-2 border-blue-950 text-white p-3 shadow-lg hover:bg-amber-400 hover:text-blue-950 hover:border-amber-400 transition-all duration-300 ${
+        className={`fixed bottom-8 right-8 z-50 bg-[#7A1424] border-2 border-[#20232A] text-white p-3 shadow-lg hover:bg-[#7A1424] hover:text-[#20232A] hover:border-[#7A1424] transition-all duration-300 ${
           showScrollTop ? "opacity-100" : "opacity-0 pointer-events-none"
         }`}
       >
