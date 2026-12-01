@@ -3,6 +3,7 @@ import { useOutletContext } from "react-router-dom";
 import { supabase } from "../../lib/supabase";
 import { hasPermission } from "../../utils/rbac";
 import { slugify, logActivity } from "../../utils/cmsService";
+import { normalizeCategoryName } from "../../utils/editorial";
 import {
   Plus,
   Edit3,
@@ -52,7 +53,7 @@ export default function Categories() {
       const [catRes, profRes, artRes] = await Promise.all([
         supabase.from("categories").select("*").order("created_at", { ascending: true }),
         supabase.from("profiles").select("id, full_name, email, role"),
-        supabase.from("articles").select("id, category"),
+        supabase.from("articles").select("id, category, category_id, status"),
       ]);
 
       const rows = (catRes.data || []).sort(
@@ -62,9 +63,14 @@ export default function Categories() {
       setProfiles(profRes.data || []);
 
       const counts = {};
-      (artRes.data || []).forEach((a) => {
-        const key = a.category || "Uncategorized";
-        counts[key] = (counts[key] || 0) + 1;
+      rows.forEach((cat) => {
+        const catLower = (cat.name || "").trim().toLowerCase();
+        const total = (artRes.data || []).filter((a) => {
+          if (a.category_id && a.category_id === cat.id) return true;
+          const norm = normalizeCategoryName(a.category).toLowerCase();
+          return norm === catLower;
+        }).length;
+        counts[cat.name] = total;
       });
       setArticleCounts(counts);
     } catch (err) {
@@ -213,6 +219,15 @@ export default function Categories() {
 
   const handleDelete = async () => {
     if (!deleteTarget || !canManage) return;
+    const associatedCount = articleCounts[deleteTarget.name] || 0;
+    if (associatedCount > 0) {
+      showToast(
+        "error",
+        `Cannot delete "${deleteTarget.name}" while ${associatedCount} article(s) are assigned to it. Reassign those articles or deactivate the section instead.`
+      );
+      setDeleteTarget(null);
+      return;
+    }
     try {
       const { error } = await supabase
         .from("categories")

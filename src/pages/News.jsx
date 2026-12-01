@@ -4,34 +4,40 @@ import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import SmartImage from "../components/SmartImage";
 import { Link, useSearchParams } from "react-router-dom";
-import { Search, ChevronUp, Newspaper } from "lucide-react";
+import { Search, ChevronUp, Newspaper, Quote, BookOpen, Trophy, Camera } from "lucide-react";
 import {
   PUBLICATION,
   formatDate,
   cleanEditorialText,
   isMetadataTagExcerpt,
+  isPublishedPublicly,
+  normalizeCategoryName,
+  estimateReadingTime,
 } from "../utils/editorial";
+import { applyPageSeo } from "../utils/seo";
 
-const CATEGORIES = [
-  "All",
+const FALLBACK_CATEGORIES = [
   "News",
   "Campus News",
   "Features",
-  "Opinion",
   "Editorial",
-  "Sports",
+  "Opinion",
   "Literary",
+  "Sports",
   "The Binar",
   "Photojournalism",
   "Special Reports",
-  "Official Notice",
 ];
 
+const PAGE_SIZE = 12;
+
 export default function News() {
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [articles, setArticles] = useState([]);
+  const [dbCategories, setDbCategories] = useState([]);
   const [search, setSearch] = useState(searchParams.get("q") || "");
   const [category, setCategory] = useState(searchParams.get("category") || "All");
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [loading, setLoading] = useState(true);
   const [showScrollTop, setShowScrollTop] = useState(false);
 
@@ -40,38 +46,43 @@ export default function News() {
     const urlQ = searchParams.get("q");
     if (urlCat) setCategory(urlCat);
     if (urlQ !== null) setSearch(urlQ);
+    setVisibleCount(PAGE_SIZE);
   }, [searchParams]);
 
   useEffect(() => {
-    document.title = `News & Archive | ${PUBLICATION.name}`;
-    fetchArticles();
+    applyPageSeo({
+      title: category === "All" ? "News & Digital Archives" : `${category} Archive`,
+      description: `Browse published ${category === "All" ? "campus news, features, literary works, editorials, and sports" : category} articles from ${PUBLICATION.name}.`,
+    });
+  }, [category]);
+
+  useEffect(() => {
+    fetchArticlesAndCategories();
     const handleScroll = () => setShowScrollTop(window.scrollY > 400);
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  const fetchArticles = async () => {
+  const fetchArticlesAndCategories = async () => {
     setLoading(true);
     try {
-      const [artRes, annRes] = await Promise.all([
+      const [artRes, annRes, catRes] = await Promise.all([
         supabase.from("articles").select("*").order("created_at", { ascending: false }),
         supabase.from("announcements").select("*").order("created_at", { ascending: false }),
+        supabase.from("categories").select("*").order("sort_order", { ascending: true }),
       ]);
       if (artRes.error) throw artRes.error;
 
+      const activeCats = (catRes.data || []).filter((c) => c.is_active !== false);
+      setDbCategories(activeCats);
+
       const now = new Date();
-      const publicArticles = (artRes.data || []).filter((item) => {
-        if (!item.status || item.status === "published") return true;
-        if (item.status === "scheduled" && item.scheduled_at) {
-          return new Date(item.scheduled_at) <= now;
-        }
-        return false;
-      });
+      const publicArticles = (artRes.data || []).filter((item) => isPublishedPublicly(item, now));
 
       const normalizedArticles = publicArticles.map((item) => ({
         ...item,
         sourceType: "article",
-        category: item.category || "News",
+        category: normalizeCategoryName(item.category),
       }));
 
       const normalizedAnnouncements = (annRes.data || []).map((item) => ({
@@ -82,7 +93,7 @@ export default function News() {
       }));
 
       const allArticles = [...normalizedArticles, ...normalizedAnnouncements].sort(
-        (a, b) => new Date(b.created_at) - new Date(a.created_at)
+        (a, b) => new Date(b.published_at || b.created_at) - new Date(a.published_at || a.created_at)
       );
 
       setArticles(allArticles);
@@ -93,6 +104,18 @@ export default function News() {
     }
   };
 
+  const categoryTabs = useMemo(() => {
+    const names = dbCategories.length > 0
+      ? dbCategories.map((c) => c.name)
+      : FALLBACK_CATEGORIES;
+    const unique = Array.from(new Set(["All", ...names, "Official Notice"]));
+    return unique;
+  }, [dbCategories]);
+
+  const activeCategoryMeta = useMemo(() => {
+    return dbCategories.find((c) => c.name.toLowerCase() === category.toLowerCase()) || null;
+  }, [dbCategories, category]);
+
   const filtered = useMemo(() => {
     const term = search.trim().toLowerCase();
     const catLower = category.toLowerCase();
@@ -100,6 +123,7 @@ export default function News() {
       const matchesSearch =
         !term ||
         a.title?.toLowerCase().includes(term) ||
+        a.subheadline?.toLowerCase().includes(term) ||
         a.excerpt?.toLowerCase().includes(term) ||
         a.content?.toLowerCase().includes(term) ||
         a.author_name?.toLowerCase().includes(term) ||
@@ -114,6 +138,9 @@ export default function News() {
     });
   }, [articles, search, category]);
 
+  const paginated = useMemo(() => filtered.slice(0, visibleCount), [filtered, visibleCount]);
+  const hasMore = filtered.length > visibleCount;
+
   const latest = useMemo(() => {
     return (
       filtered.find((a) => a.sourceType === "article" && a.image_url) ||
@@ -123,36 +150,56 @@ export default function News() {
 
   const getSummary = (item) => {
     if (!item) return "";
+    if (item.subheadline) return cleanEditorialText(item.subheadline);
     if (item.excerpt && !isMetadataTagExcerpt(item.excerpt)) {
       return cleanEditorialText(item.excerpt);
     }
     return cleanEditorialText(item.content || "");
   };
 
+  const handleSelectCategory = (cat) => {
+    setCategory(cat);
+    setVisibleCount(PAGE_SIZE);
+    if (cat === "All") {
+      searchParams.delete("category");
+    } else {
+      searchParams.set("category", cat);
+    }
+    setSearchParams(searchParams, { replace: true });
+  };
+
+  const catLower = category.toLowerCase();
+  const isLiteraryMode = catLower === "literary";
+  const isOpEdMode = catLower === "editorial" || catLower === "opinion";
+  const isSportsMode = catLower === "sports";
+  const isPhotoMode = catLower === "photojournalism";
+
   return (
-    <div className="min-h-screen bg-[#F5F3EF] text-[#111827] font-sans antialiased selection:bg-[#7A1424] selection:text-white flex flex-col">
+    <div className="min-h-screen bg-[#F5F3EF] text-[#20232A] font-sans antialiased selection:bg-[#7A1424] selection:text-white flex flex-col">
       <Navbar />
 
       <main className="max-w-7xl mx-auto px-3.5 sm:px-6 py-6 sm:py-10 md:py-12 flex-1 w-full">
         {/* --- HEADER --- */}
-        <header className="mb-6 md:mb-12 border-b-[3px] border-[#20232A] pb-5 md:pb-8">
+        <header className="mb-8 md:mb-10 border-b-[3px] border-[#20232A] pb-5 md:pb-8">
           <p className="text-[11px] sm:text-xs font-bold uppercase tracking-[0.2em] text-[#7A1424] mb-2 sm:mb-3">
-            Campus Reporting &amp; Dispatches
+            {category === "All"
+              ? "Campus Reporting & Digital Archives"
+              : activeCategoryMeta?.description || "Editorial Section Archive"}
           </p>
-          <h1 className="text-3xl sm:text-5xl md:text-7xl font-serif font-black uppercase tracking-tighter mb-4 sm:mb-6 text-[#7A1424]">
-            News &amp; Archive
+          <h1 className="text-3xl sm:text-5xl md:text-6xl font-serif font-black uppercase tracking-tighter mb-4 sm:mb-6 text-[#20232A]">
+            {category === "All" ? "News & Archive" : category}
           </h1>
 
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 sm:gap-6">
             <div className="flex items-center gap-4 sm:gap-5 overflow-x-auto no-scrollbar pb-1 whitespace-nowrap -mx-3.5 px-3.5 md:mx-0 md:px-0">
-              {CATEGORIES.map((cat) => (
+              {categoryTabs.map((cat) => (
                 <button
                   key={cat}
                   type="button"
-                  onClick={() => setCategory(cat)}
+                  onClick={() => handleSelectCategory(cat)}
                   className={`min-h-[40px] flex items-center text-xs font-bold uppercase tracking-widest transition-colors shrink-0 pb-1 ${
-                    category === cat
-                      ? "text-[#7A1424] border-b-2 border-red-900"
+                    category.toLowerCase() === cat.toLowerCase()
+                      ? "text-[#7A1424] border-b-2 border-[#7A1424]"
                       : "text-gray-500 hover:text-[#7A1424]"
                   }`}
                 >
@@ -169,10 +216,10 @@ export default function News() {
               <input
                 type="text"
                 aria-label="Search news and archive"
-                placeholder="Search archive..."
+                placeholder="Search title, author, topic..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="w-full min-h-[42px] bg-white border border-gray-300 rounded-none py-2 pl-9 pr-4 text-sm sm:text-xs font-medium outline-none focus:border-red-900 focus:ring-1 focus:ring-red-900 transition-colors"
+                className="w-full min-h-[42px] bg-white border border-gray-300 rounded-none py-2 pl-9 pr-4 text-sm sm:text-xs font-medium outline-none focus:border-[#7A1424] transition-colors"
               />
             </div>
           </div>
@@ -180,42 +227,149 @@ export default function News() {
 
         {loading ? (
           <div className="animate-pulse space-y-8">
-            <div className="h-[360px] bg-gray-200" />
+            <div className="h-[320px] bg-gray-200" />
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
               {[1, 2, 3].map((i) => (
                 <div key={i} className="h-64 bg-gray-200" />
               ))}
             </div>
           </div>
+        ) : filtered.length === 0 ? (
+          <div className="text-center py-16 px-6 border-2 border-[#20232A] bg-white space-y-3">
+            <BookOpen size={32} className="mx-auto text-[#7A1424]/60" />
+            <h2 className="font-serif font-bold text-xl text-[#20232A]">
+              No Published {category === "All" ? "Articles" : category} Yet
+            </h2>
+            <p className="text-sm font-serif text-gray-600 max-w-md mx-auto">
+              {search
+                ? `No published articles matched "${search}".`
+                : `Approved and published articles in the ${category} section will appear here automatically once cleared by the Editorial Board.`}
+            </p>
+          </div>
+        ) : isLiteraryMode ? (
+          /* --- LITERARY MAGAZINE FOLIO LAYOUT --- */
+          <div className="space-y-8">
+            <div className="bg-white border-2 border-[#20232A] p-6 sm:p-8 text-center">
+              <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#7A1424]">
+                The Binary Literary Folio
+              </p>
+              <p className="font-serif italic text-base sm:text-lg text-gray-600 max-w-2xl mx-auto mt-2">
+                Poetry, short fiction, creative nonfiction, and reflective essays written by AMA Computer College Lipa Campus students.
+              </p>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {paginated.map((a) => (
+                <article
+                  key={a.id}
+                  className="bg-white border-2 border-[#20232A] p-6 sm:p-8 hover:border-[#7A1424] transition flex flex-col justify-between"
+                >
+                  <div>
+                    <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-widest text-[#7A1424] mb-3">
+                      <span>Literary Work</span>
+                      <span>{formatDate(a.published_at || a.created_at)}</span>
+                    </div>
+                    <Link to={`/article/${a.slug || a.id}`}>
+                      <h2 className="font-serif font-black text-2xl sm:text-3xl text-[#20232A] hover:text-[#7A1424] transition mb-3">
+                        {cleanEditorialText(a.title)}
+                      </h2>
+                    </Link>
+                    <p className="font-serif italic text-base text-gray-700 leading-relaxed whitespace-pre-line line-clamp-5 bg-[#F5F3EF] p-4 border-l-4 border-[#7A1424]">
+                      {cleanEditorialText(a.content || getSummary(a))}
+                    </p>
+                  </div>
+                  <div className="mt-5 pt-3 border-t border-gray-200 flex items-center justify-between text-xs">
+                    <span className="font-bold text-[#20232A]">
+                      By {a.author_name || "Campus Writer"}
+                    </span>
+                    <Link
+                      to={`/article/${a.slug || a.id}`}
+                      className="font-bold uppercase tracking-widest text-[#7A1424] hover:underline"
+                    >
+                      Read Full Piece &rarr;
+                    </Link>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        ) : isOpEdMode ? (
+          /* --- EDITORIAL & OPINION COLUMN LAYOUT --- */
+          <div className="space-y-6">
+            <div className="bg-[#20232A] text-white p-5 border-2 border-[#20232A] flex items-center gap-3">
+              <Quote size={20} className="text-[#A52A36] shrink-0" />
+              <p className="text-xs sm:text-sm font-serif">
+                {catLower === "editorial"
+                  ? "Editorials represent the official institutional stance of The Binary Bulletin Editorial Board."
+                  : "Opinion columns reflect the individual perspectives and analysis of their respective student writers."}
+              </p>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {paginated.map((a) => (
+                <article
+                  key={a.id}
+                  className="bg-white border-2 border-[#20232A] p-6 hover:border-[#7A1424] transition flex flex-col justify-between"
+                >
+                  <div>
+                    <div className="flex items-center gap-3 mb-3">
+                      <div className="w-10 h-10 bg-[#7A1424] text-white flex items-center justify-center font-serif font-black text-base shrink-0">
+                        {(a.author_name || "E").charAt(0).toUpperCase()}
+                      </div>
+                      <div>
+                        <p className="text-xs font-bold text-[#20232A]">{a.author_name || "Editorial Board"}</p>
+                        <p className="text-[10px] font-bold uppercase tracking-widest text-[#7A1424]">
+                          {a.category} &bull; {formatDate(a.published_at || a.created_at)}
+                        </p>
+                      </div>
+                    </div>
+                    <Link to={`/article/${a.slug || a.id}`}>
+                      <h2 className="font-serif font-black text-2xl text-[#20232A] hover:text-[#7A1424] leading-snug mb-2">
+                        {cleanEditorialText(a.title)}
+                      </h2>
+                    </Link>
+                    <p className="font-serif text-sm text-gray-600 leading-relaxed line-clamp-3">
+                      {getSummary(a)}
+                    </p>
+                  </div>
+                  <Link
+                    to={`/article/${a.slug || a.id}`}
+                    className="mt-4 pt-3 border-t border-gray-100 text-xs font-bold uppercase tracking-widest text-[#7A1424] hover:underline"
+                  >
+                    Read Column &rarr;
+                  </Link>
+                </article>
+              ))}
+            </div>
+          </div>
         ) : (
+          /* --- STANDARD NEWSPAPER / SPORTS / PHOTOJOURNALISM GRID --- */
           <div className="space-y-12">
-            {/* --- LEAD STORY (DESKTOP ONLY) --- */}
+            {/* LEAD STORY SPOTLIGHT (ALL OR NEWS) */}
             {latest && !search && category === "All" && (
-              <article className="hidden lg:grid grid-cols-2 gap-8 border-b-2 border-gray-200 pb-12 group">
+              <article className="hidden lg:grid grid-cols-2 gap-8 border-b-2 border-[#20232A] pb-12 group">
                 <Link
-                  to={`/article/${latest.id}`}
-                  className="aspect-[16/10] overflow-hidden bg-gray-100 border border-gray-300 relative"
+                  to={`/article/${latest.slug || latest.id}`}
+                  className="aspect-[16/10] overflow-hidden bg-gray-100 border-2 border-[#20232A] relative"
                 >
                   {latest.image_url ? (
                     <SmartImage
                       src={latest.image_url}
                       mode="card"
-                      fit="auto"
-                      containerClassName="w-full h-full"
+                      fit="contain"
+                      containerClassName="w-full h-full bg-[#20232A]"
                       className="transition-transform duration-700 group-hover:scale-105"
                       alt={latest.title}
                       fallbackLabel={latest.category}
                     />
                   ) : (
-                    <div className="w-full h-full flex flex-col items-center justify-center bg-blue-50/70">
+                    <div className="w-full h-full flex flex-col items-center justify-center bg-white">
                       <Newspaper size={36} className="text-[#7A1424]/40 mb-2" />
                       <span className="text-xs font-bold uppercase tracking-widest text-[#7A1424]/60">
                         {latest.category}
                       </span>
                     </div>
                   )}
-                  <div className="absolute top-0 left-0 bg-[#7A1424] px-3 py-1 text-[10px] font-sans font-bold uppercase tracking-widest text-[#20232A]">
-                    Featured Story
+                  <div className="absolute top-0 left-0 bg-[#7A1424] px-3 py-1 text-[10px] font-sans font-bold uppercase tracking-widest text-white">
+                    Lead Story
                   </div>
                 </Link>
                 <div className="flex flex-col justify-center">
@@ -223,10 +377,10 @@ export default function News() {
                     <span className="text-white bg-[#A52A36] px-2.5 py-0.5">
                       {latest.category}
                     </span>
-                    <span className="text-amber-800">{formatDate(latest.created_at)}</span>
+                    <span>{formatDate(latest.published_at || latest.created_at)}</span>
                   </div>
-                  <Link to={`/article/${latest.id}`}>
-                    <h2 className="text-3xl md:text-4xl font-serif font-black leading-tight mb-4 group-hover:text-[#7A1424] transition-colors text-gray-900">
+                  <Link to={`/article/${latest.slug || latest.id}`}>
+                    <h2 className="text-3xl md:text-4xl font-serif font-black leading-tight mb-4 group-hover:text-[#7A1424] transition-colors text-[#20232A]">
                       {cleanEditorialText(latest.title)}
                     </h2>
                   </Link>
@@ -234,43 +388,48 @@ export default function News() {
                     {getSummary(latest)}
                   </p>
                   <div className="text-xs font-bold uppercase tracking-widest text-gray-500">
-                    By{" "}
-                    <span className="text-[#7A1424]">
-                      {latest.author_name || "Editorial Staff"}
-                    </span>
+                    By <span className="text-[#7A1424]">{latest.author_name || "Editorial Staff"}</span> &bull;{" "}
+                    {estimateReadingTime(latest.content)}
                   </div>
                 </div>
               </article>
             )}
 
-            {/* --- GRID (ALL DEVICES) --- */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-8 md:gap-y-12">
-              {filtered.map((a) => {
+              {paginated.map((a) => {
                 const isLeadDesktop =
                   latest && a.id === latest.id && !search && category === "All";
                 return (
                   <article
                     key={a.id}
-                    className={`group flex flex-col ${isLeadDesktop ? "lg:hidden" : ""}`}
+                    className={`group flex flex-col bg-white border-2 border-[#20232A] p-4 hover:border-[#7A1424] transition ${
+                      isLeadDesktop ? "lg:hidden" : ""
+                    }`}
                   >
                     <Link
-                      to={`/article/${a.id}`}
-                      className="block aspect-[4/3] overflow-hidden bg-gray-100 border border-gray-300 mb-4 group-hover:border-[#20232A] transition-colors"
+                      to={`/article/${a.slug || a.id}`}
+                      className="block aspect-[4/3] overflow-hidden bg-[#F5F3EF] border border-gray-200 mb-4"
                     >
                       {a.image_url ? (
                         <SmartImage
                           src={a.image_url}
                           mode="card"
-                          fit="auto"
-                          containerClassName="w-full h-full"
+                          fit="contain"
+                          containerClassName="w-full h-full bg-[#F5F3EF]"
                           className="group-hover:scale-105 transition-transform duration-700"
                           alt={a.title}
                           fallbackLabel={a.category}
                         />
                       ) : (
-                        <div className="w-full h-full flex flex-col items-center justify-center bg-blue-50/70 p-6 text-center">
-                          <Newspaper size={28} className="text-[#7A1424]/40 mb-2" />
-                          <span className="text-[11px] font-bold uppercase tracking-widest text-[#7A1424]/60">
+                        <div className="w-full h-full flex flex-col items-center justify-center bg-[#F5F3EF] p-6 text-center">
+                          {isSportsMode ? (
+                            <Trophy size={28} className="text-[#7A1424]/50 mb-2" />
+                          ) : isPhotoMode ? (
+                            <Camera size={28} className="text-[#7A1424]/50 mb-2" />
+                          ) : (
+                            <Newspaper size={28} className="text-[#7A1424]/50 mb-2" />
+                          )}
+                          <span className="text-[11px] font-bold uppercase tracking-widest text-[#7A1424]/70">
                             {a.category}
                           </span>
                         </div>
@@ -278,48 +437,50 @@ export default function News() {
                     </Link>
                     <div className="flex items-center justify-between mb-2 text-[11px] font-bold uppercase tracking-wider text-gray-500">
                       <span className="text-[#7A1424]">{a.category}</span>
-                      <span className="text-amber-800">{formatDate(a.created_at)}</span>
+                      <span>{formatDate(a.published_at || a.created_at)}</span>
                     </div>
-                    <Link to={`/article/${a.id}`}>
-                      <h3 className="text-xl font-serif font-black leading-snug mb-2 group-hover:text-[#7A1424] transition-colors text-gray-900">
+                    <Link to={`/article/${a.slug || a.id}`}>
+                      <h3 className="text-xl font-serif font-black leading-snug mb-2 group-hover:text-[#7A1424] transition-colors text-[#20232A]">
                         {cleanEditorialText(a.title)}
                       </h3>
                     </Link>
                     <p className="text-sm text-gray-600 font-serif line-clamp-3 mb-3 leading-relaxed flex-1">
                       {getSummary(a)}
                     </p>
-                    <div className="text-[11px] font-bold uppercase tracking-wider text-gray-500">
-                      By{" "}
-                      <span className="text-[#7A1424]">
-                        {a.author_name || "Editorial Staff"}
-                      </span>
+                    <div className="text-[11px] font-bold uppercase tracking-wider text-gray-500 pt-2 border-t border-gray-100">
+                      By <span className="text-[#7A1424]">{a.author_name || "Editorial Staff"}</span>
                     </div>
                   </article>
                 );
               })}
             </div>
+          </div>
+        )}
 
-            {filtered.length === 0 && (
-              <div className="text-center py-20 border border-gray-200 bg-white">
-                <p className="text-base font-serif text-gray-500 italic">
-                  No articles or notices matched your filter criteria.
-                </p>
-              </div>
-            )}
+        {/* INCREMENTAL PAGINATION */}
+        {hasMore && (
+          <div className="mt-10 text-center">
+            <button
+              type="button"
+              onClick={() => setVisibleCount((prev) => prev + PAGE_SIZE)}
+              className="px-6 py-3 bg-[#7A1424] text-white text-xs font-bold uppercase tracking-widest hover:bg-[#A52A36] transition"
+            >
+              Load More Articles ({filtered.length - visibleCount} remaining)
+            </button>
           </div>
         )}
       </main>
 
-      <button
-        type="button"
-        aria-label="Scroll back to top"
-        onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-        className={`fixed bottom-8 right-8 z-50 bg-[#7A1424] border-2 border-[#20232A] text-white p-3 shadow-lg hover:bg-[#7A1424] hover:text-[#20232A] hover:border-[#7A1424] transition-all duration-300 ${
-          showScrollTop ? "opacity-100" : "opacity-0 pointer-events-none"
-        }`}
-      >
-        <ChevronUp size={16} />
-      </button>
+      {showScrollTop && (
+        <button
+          type="button"
+          onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+          aria-label="Scroll to top"
+          className="fixed bottom-6 right-6 p-3 bg-[#7A1424] text-white shadow-lg hover:bg-[#A52A36] transition z-40"
+        >
+          <ChevronUp size={20} />
+        </button>
+      )}
 
       <Footer />
     </div>

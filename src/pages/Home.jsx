@@ -27,6 +27,8 @@ import {
   estimateReadingTime,
   cleanEditorialText,
   isMetadataTagExcerpt,
+  isPublishedPublicly,
+  normalizeCategoryName,
 } from "../utils/editorial";
 import { checkTableExists } from "../utils/cmsService";
 import { applyPageSeo } from "../utils/seo";
@@ -77,13 +79,12 @@ export default function Home() {
       }
 
       const now = new Date();
-      const publicArticles = (artRes.data || []).filter((item) => {
-        if (!item.status || item.status === "published") return true;
-        if (item.status === "scheduled" && item.scheduled_at) {
-          return new Date(item.scheduled_at) <= now;
-        }
-        return false;
-      });
+      const publicArticles = (artRes.data || [])
+        .filter((item) => isPublishedPublicly(item, now))
+        .map((item) => ({
+          ...item,
+          category: normalizeCategoryName(item.category),
+        }));
 
       setArticles(publicArticles);
       setAnnouncements(annRes.data || []);
@@ -421,170 +422,161 @@ export default function Home() {
               </div>
             </section>
 
-            {/* 2. CAMPUS NEWS & FEATURES / SPECIAL REPORTS */}
-            <section className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-              <div className="lg:col-span-7 space-y-4">
-                <div className="flex items-center justify-between border-b-2 border-[#20232A] pb-2">
-                  <h2 className="font-serif font-black text-2xl uppercase text-[#20232A]">Campus News</h2>
-                  <Link to="/news?category=Campus+News" className="text-xs font-bold uppercase tracking-widest text-[#7A1424] hover:underline flex items-center gap-1">
-                    All Campus News <ChevronRight size={14} />
-                  </Link>
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                  {campusNews.length === 0 ? (
-                    <p className="text-sm font-serif italic text-gray-500">No campus news articles published yet.</p>
-                  ) : (
-                    campusNews.map((item) => (
-                      <article key={item.id} className="bg-white border border-gray-200 hover:border-[#7A1424] transition flex flex-col">
-                        {item.image_url && (
-                          <Link to={articleLink(item)} className="bg-[#F5F3EF] block">
-                            <SmartImage
-                              src={item.image_url}
-                              alt={cleanEditorialText(item.title)}
-                              mode="card"
-                              fit="contain"
-                              containerClassName="w-full h-44 bg-[#F5F3EF]"
-                            />
-                          </Link>
-                        )}
-                        <div className="p-4 flex-1 flex flex-col justify-between">
-                          <div>
-                            <span className="text-[10px] font-bold uppercase tracking-widest text-[#7A1424]">
-                              {item.category}
-                            </span>
-                            <Link to={articleLink(item)}>
-                              <h3 className="font-serif font-bold text-lg text-[#20232A] hover:text-[#7A1424] leading-snug mt-1 mb-2">
-                                {cleanEditorialText(item.title)}
-                              </h3>
+            {/* 2. CAMPUS NEWS & FEATURES / SPECIAL REPORTS (SHOWN ONLY WHEN PUBLISHED CONTENT EXISTS) */}
+            {(campusNews.length > 0 || featuresAndSpecials.length > 0) && (
+              <section className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                {campusNews.length > 0 && (
+                  <div className={`${featuresAndSpecials.length > 0 ? "lg:col-span-7" : "lg:col-span-12"} space-y-4`}>
+                    <div className="flex items-center justify-between border-b-2 border-[#20232A] pb-2">
+                      <h2 className="font-serif font-black text-2xl uppercase text-[#20232A]">Campus News</h2>
+                      <Link to="/news?category=Campus+News" className="text-xs font-bold uppercase tracking-widest text-[#7A1424] hover:underline flex items-center gap-1">
+                        All Campus News <ChevronRight size={14} />
+                      </Link>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                      {campusNews.map((item) => (
+                        <article key={item.id} className="bg-white border border-gray-200 hover:border-[#7A1424] transition flex flex-col">
+                          {item.image_url && (
+                            <Link to={articleLink(item)} className="bg-[#F5F3EF] block">
+                              <SmartImage
+                                src={item.image_url}
+                                alt={cleanEditorialText(item.title)}
+                                mode="card"
+                                fit="contain"
+                                containerClassName="w-full h-44 bg-[#F5F3EF]"
+                              />
                             </Link>
-                            <p className="text-xs text-gray-600 line-clamp-2">{cleanDeck(item)}</p>
+                          )}
+                          <div className="p-4 flex-1 flex flex-col justify-between">
+                            <div>
+                              <span className="text-[10px] font-bold uppercase tracking-widest text-[#7A1424]">
+                                {item.category}
+                              </span>
+                              <Link to={articleLink(item)}>
+                                <h3 className="font-serif font-bold text-lg text-[#20232A] hover:text-[#7A1424] leading-snug mt-1 mb-2">
+                                  {cleanEditorialText(item.title)}
+                                </h3>
+                              </Link>
+                              <p className="text-xs text-gray-600 line-clamp-2">{cleanDeck(item)}</p>
+                            </div>
+                            <p className="text-[11px] text-gray-400 mt-3 pt-2 border-t border-gray-100">
+                              {formatDate(item.published_at || item.created_at)}
+                            </p>
                           </div>
-                          <p className="text-[11px] text-gray-400 mt-3 pt-2 border-t border-gray-100">
-                            {formatDate(item.published_at || item.created_at)}
-                          </p>
-                        </div>
-                      </article>
-                    ))
-                  )}
-                </div>
-              </div>
+                        </article>
+                      ))}
+                    </div>
+                  </div>
+                )}
 
-              {/* FEATURES & SPECIAL REPORTS */}
-              <div className="lg:col-span-5 space-y-4">
-                <div className="flex items-center justify-between border-b-2 border-[#7A1424] pb-2">
-                  <h2 className="font-serif font-black text-2xl uppercase text-[#20232A]">Features &amp; Special Reports</h2>
-                  <Link to="/news?category=Features" className="text-xs font-bold uppercase tracking-widest text-[#7A1424] hover:underline flex items-center gap-1">
-                    Explore <ChevronRight size={14} />
-                  </Link>
-                </div>
-                <div className="bg-white border-2 border-[#20232A] divide-y divide-gray-200">
-                  {featuresAndSpecials.length === 0 ? (
-                    <p className="p-6 text-sm font-serif italic text-gray-500">No features or special reports published yet.</p>
-                  ) : (
-                    featuresAndSpecials.map((item) => (
-                      <article key={item.id} className="p-4 hover:bg-[#F5F3EF] transition">
-                        <span className="text-[10px] font-bold uppercase tracking-widest text-[#A52A36]">
-                          {item.category}
-                        </span>
-                        <Link to={articleLink(item)}>
-                          <h3 className="font-serif font-bold text-base text-[#20232A] hover:text-[#7A1424] leading-snug mt-0.5">
-                            {cleanEditorialText(item.title)}
-                          </h3>
-                        </Link>
-                        <p className="text-xs text-gray-600 line-clamp-2 mt-1">{cleanDeck(item)}</p>
-                      </article>
-                    ))
-                  )}
-                </div>
-              </div>
-            </section>
+                {featuresAndSpecials.length > 0 && (
+                  <div className={`${campusNews.length > 0 ? "lg:col-span-5" : "lg:col-span-12"} space-y-4`}>
+                    <div className="flex items-center justify-between border-b-2 border-[#7A1424] pb-2">
+                      <h2 className="font-serif font-black text-2xl uppercase text-[#20232A]">Features &amp; Special Reports</h2>
+                      <Link to="/news?category=Features" className="text-xs font-bold uppercase tracking-widest text-[#7A1424] hover:underline flex items-center gap-1">
+                        Explore <ChevronRight size={14} />
+                      </Link>
+                    </div>
+                    <div className="bg-white border-2 border-[#20232A] divide-y divide-gray-200">
+                      {featuresAndSpecials.map((item) => (
+                        <article key={item.id} className="p-4 hover:bg-[#F5F3EF] transition">
+                          <span className="text-[10px] font-bold uppercase tracking-widest text-[#A52A36]">
+                            {item.category}
+                          </span>
+                          <Link to={articleLink(item)}>
+                            <h3 className="font-serif font-bold text-base text-[#20232A] hover:text-[#7A1424] leading-snug mt-0.5">
+                              {cleanEditorialText(item.title)}
+                            </h3>
+                          </Link>
+                          <p className="text-xs text-gray-600 line-clamp-2 mt-1">{cleanDeck(item)}</p>
+                        </article>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </section>
+            )}
 
             {/* 3. EDITORIAL & OPINION + SPORTS COVERAGE */}
-            <section className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-              <div className="lg:col-span-6 bg-white border-2 border-[#20232A] p-6">
-                <div className="flex items-center justify-between border-b-2 border-[#7A1424] pb-2 mb-4">
-                  <h2 className="font-serif font-black text-xl uppercase text-[#20232A] flex items-center gap-2">
-                    <Quote size={18} className="text-[#7A1424]" /> Editorial &amp; Opinion
-                  </h2>
-                  <Link to="/news?category=Opinion" className="text-[11px] font-bold uppercase tracking-widest text-[#7A1424] hover:underline">
-                    Columns
-                  </Link>
-                </div>
-                <p className="text-[11px] text-gray-500 italic mb-4">
-                  Editorials reflect the official position of the Editorial Board; Opinion pieces represent the individual views of their writers.
-                </p>
-                <div className="divide-y divide-gray-200">
-                  {opinionAndEditorial.length === 0 ? (
-                    <p className="text-sm font-serif italic text-gray-500 py-4">No opinion or editorial columns published yet.</p>
-                  ) : (
-                    opinionAndEditorial.map((item) => (
-                      <article key={item.id} className="py-3.5 first:pt-0 last:pb-0">
-                        <span className="text-[10px] font-bold uppercase tracking-widest text-[#7A1424]">
-                          {item.category}
-                        </span>
-                        <Link to={articleLink(item)}>
-                          <h3 className="font-serif font-bold text-lg text-[#20232A] hover:text-[#7A1424] leading-snug">
-                            {cleanEditorialText(item.title)}
-                          </h3>
-                        </Link>
-                        <p className="text-xs text-gray-500 mt-1">By {item.author_name || "Editorial Board"}</p>
-                      </article>
-                    ))
-                  )}
-                </div>
-              </div>
+            {(opinionAndEditorial.length > 0 || sportsStories.length > 0) && (
+              <section className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                {opinionAndEditorial.length > 0 && (
+                  <div className={`${sportsStories.length > 0 ? "lg:col-span-6" : "lg:col-span-12"} bg-white border-2 border-[#20232A] p-6`}>
+                    <div className="flex items-center justify-between border-b-2 border-[#7A1424] pb-2 mb-4">
+                      <h2 className="font-serif font-black text-xl uppercase text-[#20232A] flex items-center gap-2">
+                        <Quote size={18} className="text-[#7A1424]" /> Editorial &amp; Opinion
+                      </h2>
+                      <Link to="/news?category=Opinion" className="text-[11px] font-bold uppercase tracking-widest text-[#7A1424] hover:underline">
+                        Columns
+                      </Link>
+                    </div>
+                    <p className="text-[11px] text-gray-500 italic mb-4">
+                      Editorials reflect the official position of the Editorial Board; Opinion pieces represent the individual views of their writers.
+                    </p>
+                    <div className="divide-y divide-gray-200">
+                      {opinionAndEditorial.map((item) => (
+                        <article key={item.id} className="py-3.5 first:pt-0 last:pb-0">
+                          <span className="text-[10px] font-bold uppercase tracking-widest text-[#7A1424]">
+                            {item.category}
+                          </span>
+                          <Link to={articleLink(item)}>
+                            <h3 className="font-serif font-bold text-lg text-[#20232A] hover:text-[#7A1424] leading-snug">
+                              {cleanEditorialText(item.title)}
+                            </h3>
+                          </Link>
+                          <p className="text-xs text-gray-500 mt-1">By {item.author_name || "Editorial Board"}</p>
+                        </article>
+                      ))}
+                    </div>
+                  </div>
+                )}
 
-              <div className="lg:col-span-6 bg-white border-2 border-[#20232A] p-6">
-                <div className="flex items-center justify-between border-b-2 border-[#20232A] pb-2 mb-4">
-                  <h2 className="font-serif font-black text-xl uppercase text-[#20232A] flex items-center gap-2">
-                    <Trophy size={18} className="text-[#7A1424]" /> Sports Coverage
-                  </h2>
-                  <Link to="/news?category=Sports" className="text-[11px] font-bold uppercase tracking-widest text-[#7A1424] hover:underline">
-                    All Sports
-                  </Link>
-                </div>
-                <div className="divide-y divide-gray-200">
-                  {sportsStories.length === 0 ? (
-                    <p className="text-sm font-serif italic text-gray-500 py-4">Campus sports dispatches will appear here.</p>
-                  ) : (
-                    sportsStories.map((item) => (
-                      <article key={item.id} className="py-3.5 first:pt-0 last:pb-0">
-                        <Link to={articleLink(item)}>
-                          <h3 className="font-serif font-bold text-lg text-[#20232A] hover:text-[#7A1424] leading-snug">
-                            {cleanEditorialText(item.title)}
-                          </h3>
-                        </Link>
-                        <p className="text-xs text-gray-600 line-clamp-2 mt-1">{cleanDeck(item)}</p>
-                      </article>
-                    ))
-                  )}
-                </div>
-              </div>
-            </section>
+                {sportsStories.length > 0 && (
+                  <div className={`${opinionAndEditorial.length > 0 ? "lg:col-span-6" : "lg:col-span-12"} bg-white border-2 border-[#20232A] p-6`}>
+                    <div className="flex items-center justify-between border-b-2 border-[#20232A] pb-2 mb-4">
+                      <h2 className="font-serif font-black text-xl uppercase text-[#20232A] flex items-center gap-2">
+                        <Trophy size={18} className="text-[#7A1424]" /> Sports Coverage
+                      </h2>
+                      <Link to="/news?category=Sports" className="text-[11px] font-bold uppercase tracking-widest text-[#7A1424] hover:underline">
+                        All Sports
+                      </Link>
+                    </div>
+                    <div className="divide-y divide-gray-200">
+                      {sportsStories.map((item) => (
+                        <article key={item.id} className="py-3.5 first:pt-0 last:pb-0">
+                          <Link to={articleLink(item)}>
+                            <h3 className="font-serif font-bold text-lg text-[#20232A] hover:text-[#7A1424] leading-snug">
+                              {cleanEditorialText(item.title)}
+                            </h3>
+                          </Link>
+                          <p className="text-xs text-gray-600 line-clamp-2 mt-1">{cleanDeck(item)}</p>
+                        </article>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </section>
+            )}
 
             {/* LITERARY & CREATIVE WRITING */}
-            <section className="bg-white border-2 border-[#20232A] p-6 sm:p-8">
-              <div className="flex items-center justify-between border-b-2 border-[#7A1424] pb-2 mb-5">
-                <div>
-                  <h2 className="font-serif font-black text-2xl uppercase text-[#20232A]">
-                    Literary &amp; Creative Writing
-                  </h2>
-                  <p className="text-xs font-serif italic text-gray-500 mt-0.5">
-                    Campus poetry, prose, essays, and student creative expression
-                  </p>
+            {literaryWorks.length > 0 && (
+              <section className="bg-white border-2 border-[#20232A] p-6 sm:p-8">
+                <div className="flex items-center justify-between border-b-2 border-[#7A1424] pb-2 mb-5">
+                  <div>
+                    <h2 className="font-serif font-black text-2xl uppercase text-[#20232A]">
+                      Literary &amp; Creative Writing
+                    </h2>
+                    <p className="text-xs font-serif italic text-gray-500 mt-0.5">
+                      Campus poetry, prose, essays, and student creative expression
+                    </p>
+                  </div>
+                  <Link
+                    to="/news?category=Literary"
+                    className="text-[11px] font-bold uppercase tracking-widest text-[#7A1424] hover:underline shrink-0"
+                  >
+                    All Literary &rarr;
+                  </Link>
                 </div>
-                <Link
-                  to="/news?category=Literary"
-                  className="text-[11px] font-bold uppercase tracking-widest text-[#7A1424] hover:underline shrink-0"
-                >
-                  All Literary &rarr;
-                </Link>
-              </div>
-              {literaryWorks.length === 0 ? (
-                <p className="text-sm font-serif italic text-gray-500">
-                  Published poems, short stories, and literary works will appear here.
-                </p>
-              ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
                   {literaryWorks.map((item) => (
                     <article
@@ -611,8 +603,8 @@ export default function Home() {
                     </article>
                   ))}
                 </div>
-              )}
-            </section>
+              </section>
+            )}
 
             {/* 4. OFFICIAL ANNOUNCEMENTS & CAMPUS EVENTS */}
             <section className="grid grid-cols-1 lg:grid-cols-12 gap-8">

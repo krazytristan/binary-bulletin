@@ -6,6 +6,7 @@ import { supabase } from "../lib/supabase";
 const navLinks = [
   { name: "Home", path: "/" },
   { name: "News & Archives", path: "/news" },
+  { name: "Literary", path: "/news?category=Literary" },
   { name: "The Binar", path: "/thebinar" },
   { name: "Gallery", path: "/gallery" },
   { name: "Events", path: "/events" },

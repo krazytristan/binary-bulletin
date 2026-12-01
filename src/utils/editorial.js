@@ -53,6 +53,115 @@ export function isOpinionSection(category) {
 }
 
 /**
+ * Normalize legacy category aliases without losing records.
+ */
+export function normalizeCategoryName(rawCategory) {
+  const raw = String(rawCategory || "").trim();
+  if (!raw) return "News";
+  const lower = raw.toLowerCase();
+  if (["literature", "literary arts", "creative writing", "poetry", "prose"].includes(lower)) {
+    return "Literary";
+  }
+  return raw;
+}
+
+/**
+ * Consistent public visibility check across Homepage, Archives, Search, and ArticleView.
+ * Never exposes drafts, pending submissions, rejected, or archived articles.
+ */
+export function isPublishedPublicly(article, now = new Date()) {
+  if (!article) return false;
+  const status = String(article.status || "").trim().toLowerCase();
+  if (!status || status === "published") return true;
+  if (status === "scheduled" && article.scheduled_at) {
+    return new Date(article.scheduled_at) <= now;
+  }
+  return false;
+}
+
+/**
+ * Detect whether article content is HTML markup vs. Markdown/plain text.
+ */
+export function isHtmlContent(text) {
+  if (!text) return false;
+  return /<\/?(?:p|div|h[1-6]|blockquote|ul|ol|li|strong|em|br|figure|img|a)\b[^>]*>/i.test(text);
+}
+
+/**
+ * Safely sanitize HTML article content while preserving legitimate editorial formatting.
+ */
+export function sanitizeArticleHtml(html) {
+  if (!html || typeof window === "undefined") return "";
+  const parser = new DOMParser();
+  const doc = parser.parseFromString(html, "text/html");
+  const allowedTags = new Set([
+    "P", "BR", "H1", "H2", "H3", "H4", "STRONG", "B", "EM", "I", "U",
+    "BLOCKQUOTE", "UL", "OL", "LI", "A", "IMG", "FIGURE", "FIGCAPTION", "HR", "IFRAME",
+  ]);
+
+  const walk = (node) => {
+    const children = Array.from(node.childNodes);
+    for (const child of children) {
+      if (child.nodeType === 1) {
+        const tag = child.tagName.toUpperCase();
+        if (!allowedTags.has(tag)) {
+          if (tag === "SCRIPT" || tag === "STYLE") {
+            child.remove();
+          } else {
+            // Unwrap disallowed tags while preserving inner text/children
+            walk(child);
+            const frag = doc.createDocumentFragment();
+            while (child.firstChild) frag.appendChild(child.firstChild);
+            child.replaceWith(frag);
+          }
+          continue;
+        }
+        // Strip unsafe attributes
+        for (const attr of Array.from(child.attributes)) {
+          const name = attr.name.toLowerCase();
+          const val = attr.value || "";
+          if (name.startsWith("on") || name === "style") {
+            child.removeAttribute(attr.name);
+            continue;
+          }
+          if (tag === "A" && !["href", "title", "target", "rel"].includes(name)) {
+            child.removeAttribute(attr.name);
+          } else if (tag === "IMG" && !["src", "alt", "title"].includes(name)) {
+            child.removeAttribute(attr.name);
+          } else if (tag === "IFRAME") {
+            if (!["src", "title", "allowfullscreen"].includes(name)) {
+              child.removeAttribute(attr.name);
+            }
+          } else if (!["A", "IMG", "IFRAME"].includes(tag)) {
+            child.removeAttribute(attr.name);
+          }
+          if ((name === "href" || name === "src") && /^\s*javascript:/i.test(val)) {
+            child.removeAttribute(attr.name);
+          }
+        }
+        if (tag === "A") {
+          child.setAttribute("rel", "noopener noreferrer");
+          if (child.getAttribute("href")?.startsWith("http")) {
+            child.setAttribute("target", "_blank");
+          }
+        }
+        if (tag === "IFRAME") {
+          const src = child.getAttribute("src") || "";
+          if (!/^https:\/\/(www\.)?(youtube\.com\/embed\/|youtu\.be\/)/i.test(src)) {
+            child.remove();
+            continue;
+          }
+        }
+        walk(child);
+      }
+    }
+  };
+
+  walk(doc.body);
+  return doc.body.innerHTML;
+}
+
+/**
  * Safely format ISO timestamps or YYYY-MM-DD strings without local timezone day-shift.
  */
 export function formatDate(dateInput, options = { month: "long", day: "numeric", year: "numeric" }) {
