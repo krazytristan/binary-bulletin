@@ -144,6 +144,14 @@ svg {
 
 /* Prevent distortion, clipping, and overflow on printed article & report layouts */
 @media print {
+  .no-print,
+  nav,
+  footer {
+    display: none !important;
+  }
+  body {
+    background: #FFFFFF !important;
+  }
   img {
     max-width: 100% !important;
     height: auto !important;

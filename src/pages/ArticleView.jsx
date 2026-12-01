@@ -23,6 +23,10 @@ import {
   User,
   TrendingUp,
   BookOpen,
+  Maximize2,
+  Minimize2,
+  Printer,
+  Type,
 } from "lucide-react";
 import {
   formatDate,
@@ -116,6 +120,20 @@ export default function ArticleView() {
   const [copied, setCopied] = useState(false);
   const [lightboxImage, setLightboxImage] = useState(null);
   const [readProgress, setReadProgress] = useState(0);
+  const [readingMode, setReadingMode] = useState(false);
+  const [fontScale, setFontScale] = useState(() => localStorage.getItem("bb_reader_font") || "md");
+
+  const updateFontScale = (scale) => {
+    setFontScale(scale);
+    localStorage.setItem("bb_reader_font", scale);
+  };
+
+  const fontSizeClass = {
+    sm: "text-sm sm:text-[15px] leading-[1.75]",
+    md: "text-base sm:text-[17px] leading-[1.85]",
+    lg: "text-lg sm:text-[19px] leading-[1.9]",
+    xl: "text-xl sm:text-[21px] leading-[1.95]",
+  }[fontScale] || "text-base sm:text-[17px] leading-[1.85]";
 
   const [correctionModalOpen, setCorrectionModalOpen] = useState(false);
   const [correctionForm, setCorrectionForm] = useState({
@@ -442,28 +460,81 @@ export default function ArticleView() {
 
       <Navbar />
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-12 flex-1 w-full">
-        {/* TOP BREADCRUMB */}
-        <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
-          <Link
-            to={`/news?category=${encodeURIComponent(article.category || "All")}`}
-            className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-[#7A1424] hover:text-[#20232A]"
-          >
-            <ChevronLeft size={14} /> Back to {article.category || "News & Archives"}
-          </Link>
-          <Link
-            to="/news"
-            className="text-[11px] font-bold uppercase tracking-widest text-gray-500 hover:text-[#7A1424]"
-          >
-            All Digital Archives
-          </Link>
+      <main className="max-w-7xl mx-auto px-3 sm:px-6 py-6 sm:py-10 lg:py-12 flex-1 w-full">
+        {/* TOP BREADCRUMB & READER CONTROLS TOOLBAR */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5 sm:mb-6 pb-4 border-b border-gray-300 no-print">
+          <div className="flex flex-wrap items-center gap-3">
+            <Link
+              to={`/news?category=${encodeURIComponent(article.category || "All")}`}
+              className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-[#7A1424] hover:text-[#20232A] min-h-[36px]"
+            >
+              <ChevronLeft size={14} /> Back to {article.category || "News & Archives"}
+            </Link>
+            <span className="text-gray-300 hidden sm:inline">|</span>
+            <Link
+              to="/news"
+              className="text-[11px] font-bold uppercase tracking-widest text-gray-500 hover:text-[#7A1424]"
+            >
+              All Archives
+            </Link>
+          </div>
+
+          {/* READER TOOLS: FONT SIZE, READING MODE, PRINT */}
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="inline-flex items-center border border-gray-300 bg-white" title="Adjust reading font size">
+              <span className="px-2 text-gray-400 hidden xs:inline-flex items-center">
+                <Type size={13} />
+              </span>
+              {[
+                { id: "sm", label: "A-" },
+                { id: "md", label: "A" },
+                { id: "lg", label: "A+" },
+                { id: "xl", label: "A++" },
+              ].map((opt) => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => updateFontScale(opt.id)}
+                  className={`px-2.5 py-1.5 text-[11px] font-bold transition min-h-[36px] ${
+                    fontScale === opt.id
+                      ? "bg-[#7A1424] text-white"
+                      : "text-[#20232A] hover:bg-[#F5F3EF]"
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setReadingMode((prev) => !prev)}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider border transition min-h-[36px] ${
+                readingMode
+                  ? "bg-[#20232A] text-white border-[#20232A]"
+                  : "bg-white text-[#20232A] border-gray-300 hover:border-[#7A1424]"
+              }`}
+            >
+              {readingMode ? <Minimize2 size={13} /> : <Maximize2 size={13} />}
+              <span>{readingMode ? "Exit Focus" : "Reading Mode"}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider border border-gray-300 bg-white text-[#20232A] hover:border-[#7A1424] transition min-h-[36px]"
+              title="Print Edition"
+            >
+              <Printer size={13} /> Print
+            </button>
+          </div>
         </div>
 
-        {/* 12-COLUMN EDITORIAL GRID: READING COLUMN + COMPLEMENTARY SIDEBAR */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        {/* RESPONSIVE GRID: CENTERED FOCUS MODE OR 12-COLUMN EDITORIAL LAYOUT */}
+        <div className={readingMode ? "max-w-[74ch] mx-auto" : "grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start"}>
           {/* MAIN ARTICLE COLUMN */}
-          <div className="lg:col-span-8 space-y-8 min-w-0">
-            <article className="bg-white border-2 border-[#20232A] p-5 sm:p-10 space-y-6">
+          <div className={`${readingMode ? "w-full" : "lg:col-span-8"} space-y-8 min-w-0`}>
+            <article className="bg-white border-2 border-[#20232A] p-4 sm:p-8 lg:p-10 space-y-6 overflow-hidden">
               {/* CATEGORY, EDITORIAL APPROACH & FACT-CHECK */}
               <div className="flex flex-wrap items-center gap-2">
                 <Link
@@ -496,11 +567,11 @@ export default function ArticleView() {
 
               {/* HEADLINE & SUBHEADLINE */}
               <header className="space-y-4 border-b border-gray-200 pb-6">
-                <h1 className="font-serif font-black text-3xl sm:text-4xl lg:text-5xl text-[#20232A] leading-[1.12] tracking-tight">
+                <h1 className="font-serif font-black text-2xl sm:text-4xl lg:text-5xl text-[#20232A] leading-[1.14] tracking-tight break-words">
                   {cleanEditorialText(article.title)}
                 </h1>
                 {validDeck && (
-                  <p className="font-serif text-lg sm:text-xl text-gray-600 leading-relaxed">
+                  <p className="font-serif text-base sm:text-xl text-gray-600 leading-relaxed break-words">
                     {validDeck}
                   </p>
                 )}
@@ -604,15 +675,15 @@ export default function ArticleView() {
               {/* COMPLETE ARTICLE BODY (SUPPORTS BOTH SANITIZED HTML AND MARKDOWN/PLAIN TEXT) */}
               {contentIsHtml ? (
                 <div
-                  className="prose-editorial space-y-4 max-w-[68ch] font-sans text-base sm:text-[17px] leading-[1.85] text-[#20232A] [&_h2]:font-serif [&_h2]:font-black [&_h2]:text-2xl [&_h2]:text-[#7A1424] [&_h2]:pt-4 [&_h3]:font-serif [&_h3]:font-bold [&_h3]:text-xl [&_blockquote]:border-l-4 [&_blockquote]:border-[#7A1424] [&_blockquote]:pl-4 [&_blockquote]:italic [&_blockquote]:font-serif [&_ul]:list-disc [&_ul]:ml-6 [&_ol]:list-decimal [&_ol]:ml-6 [&_a]:text-[#7A1424] [&_a]:underline [&_img]:max-w-full [&_img]:h-auto"
+                  className={`prose-editorial space-y-4 max-w-[68ch] font-sans ${fontSizeClass} text-[#20232A] break-words [&_h2]:font-serif [&_h2]:font-black [&_h2]:text-xl sm:[&_h2]:text-2xl [&_h2]:text-[#7A1424] [&_h2]:pt-4 [&_h3]:font-serif [&_h3]:font-bold [&_h3]:text-lg sm:[&_h3]:text-xl [&_blockquote]:border-l-4 [&_blockquote]:border-[#7A1424] [&_blockquote]:pl-4 [&_blockquote]:italic [&_blockquote]:font-serif [&_ul]:list-disc [&_ul]:ml-5 [&_ol]:list-decimal [&_ol]:ml-5 [&_a]:text-[#7A1424] [&_a]:underline [&_img]:max-w-full [&_img]:h-auto`}
                   dangerouslySetInnerHTML={{ __html: sanitizedHtml }}
                 />
               ) : (
                 <div
-                  className={`space-y-5 max-w-[68ch] ${
+                  className={`space-y-5 max-w-[68ch] break-words ${
                     isLiterary
-                      ? "font-serif italic text-lg sm:text-xl leading-[2.05] text-[#20232A] whitespace-pre-line bg-[#F5F3EF]/60 p-6 sm:p-8 border-l-4 border-[#7A1424]"
-                      : "font-sans text-base sm:text-[17px] leading-[1.85] text-[#20232A]"
+                      ? "font-serif italic text-base sm:text-xl leading-[2.0] text-[#20232A] whitespace-pre-line bg-[#F5F3EF]/60 p-4 sm:p-8 border-l-4 border-[#7A1424]"
+                      : `font-sans ${fontSizeClass} text-[#20232A]`
                   }`}
                 >
                   {blocks.map((block, idx) => {
@@ -856,8 +927,8 @@ export default function ArticleView() {
             )}
           </div>
 
-          {/* COMPLEMENTARY DESKTOP SIDEBAR */}
-          <aside className="lg:col-span-4 space-y-6 lg:sticky lg:top-20">
+          {!readingMode && (
+            <aside className="lg:col-span-4 space-y-6 lg:sticky lg:top-20 no-print">
             {/* RELATED STORIES */}
             {related.length > 0 && (
               <div className="bg-white border-2 border-[#20232A] p-5">
@@ -932,6 +1003,7 @@ export default function ArticleView() {
               </div>
             )}
           </aside>
+          )}
         </div>
       </main>
 
