@@ -5,13 +5,11 @@ import { supabase } from "../lib/supabase";
 
 const navLinks = [
   { name: "Home", path: "/" },
-  { name: "News & Archives", path: "/news" },
-  { name: "Literary", path: "/news?category=Literary" },
+  { name: "News", path: "/news" },
   { name: "The Binar", path: "/thebinar" },
   { name: "Gallery", path: "/gallery" },
   { name: "Events", path: "/events" },
   { name: "Announcements", path: "/announcements" },
-  { name: "Editorial Board", path: "/editorial-board" },
   { name: "About", path: "/about" },
   { name: "Contact", path: "/contact" },
 ];
