@@ -298,7 +298,7 @@ export default function Settings() {
 
       {/* Header */}
       <div className="border-b border-slate-200 pb-5">
-        <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-blue-900 mb-1">
+        <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#7A1424] mb-1">
           Account &amp; Newsroom Configuration
         </p>
         <h1 className="text-2xl font-black text-slate-900 tracking-tight">
@@ -313,7 +313,7 @@ export default function Settings() {
           onClick={() => setTab("profile")}
           className={`inline-flex items-center gap-2 px-4 py-2.5 text-xs font-bold border-b-2 transition ${
             tab === "profile"
-              ? "border-blue-900 text-blue-900"
+              ? "border-[#20232A] text-[#7A1424]"
               : "border-transparent text-slate-500 hover:text-slate-800"
           }`}
         >
@@ -327,7 +327,7 @@ export default function Settings() {
             onClick={() => setTab("system")}
             className={`inline-flex items-center gap-2 px-4 py-2.5 text-xs font-bold border-b-2 transition ${
               tab === "system"
-                ? "border-blue-900 text-blue-900"
+                ? "border-[#20232A] text-[#7A1424]"
                 : "border-transparent text-slate-500 hover:text-slate-800"
             }`}
           >
@@ -353,7 +353,7 @@ export default function Settings() {
                 fallbackLabel=""
               />
             ) : (
-              <div className="w-16 h-16 rounded-full bg-blue-100 text-blue-900 font-black text-xl flex items-center justify-center shrink-0">
+              <div className="w-16 h-16 rounded-full bg-blue-100 text-[#7A1424] font-black text-xl flex items-center justify-center shrink-0">
                 {(profileForm.full_name || user?.email || "U")
                   .charAt(0)
                   .toUpperCase()}
@@ -373,7 +373,7 @@ export default function Settings() {
               </label>
               <p className="text-[11px] text-slate-500">
                 Role:{" "}
-                <strong className="text-blue-900 inline-flex items-center gap-1">
+                <strong className="text-[#7A1424] inline-flex items-center gap-1">
                   <Shield className="w-3 h-3" /> {role}
                 </strong>{" "}
                 &middot; {user?.email}
@@ -424,7 +424,7 @@ export default function Settings() {
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-blue-900 text-white font-bold hover:bg-blue-800 disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#7A1424] text-white font-bold hover:bg-[#A52A36] disabled:opacity-50"
             >
               <Save className="w-3.5 h-3.5" />
               {saving ? "Saving..." : "Save Profile"}
@@ -741,7 +741,7 @@ export default function Settings() {
                 <button
                   type="submit"
                   disabled={saving || !siteTableReady}
-                  className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-lg bg-blue-900 text-white font-bold hover:bg-blue-800 disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-lg bg-[#7A1424] text-white font-bold hover:bg-[#A52A36] disabled:opacity-50"
                 >
                   <Save className="w-3.5 h-3.5" />
                   {saving ? "Saving..." : "Save System Settings"}

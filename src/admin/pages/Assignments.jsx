@@ -41,7 +41,7 @@ const EMPTY_ASSIGNMENT = {
 
 const STATUS_BADGES = {
   assigned: "bg-slate-100 text-slate-800 border-slate-300",
-  in_progress: "bg-blue-100 text-blue-900 border-blue-300",
+  in_progress: "bg-blue-100 text-[#7A1424] border-blue-300",
   submitted: "bg-amber-100 text-amber-900 border-amber-300",
   revision_requested: "bg-orange-100 text-orange-900 border-orange-300",
   completed: "bg-emerald-100 text-emerald-900 border-emerald-300",

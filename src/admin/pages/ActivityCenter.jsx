@@ -89,7 +89,7 @@ export default function ActivityCenter() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-200 pb-5">
         <div>
-          <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-blue-900 mb-1">
+          <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#7A1424] mb-1">
             Audit &amp; Alerts
           </p>
           <h1 className="text-2xl font-black text-slate-900 tracking-tight">
@@ -140,7 +140,7 @@ export default function ActivityCenter() {
             onClick={() => setTab("notifications")}
             className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-bold ${
               tab === "notifications"
-                ? "bg-blue-900 text-white"
+                ? "bg-[#7A1424] text-white"
                 : "bg-white border border-slate-200 text-slate-600"
             }`}
           >
@@ -153,7 +153,7 @@ export default function ActivityCenter() {
             onClick={() => setTab("logs")}
             className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-bold ${
               tab === "logs"
-                ? "bg-blue-900 text-white"
+                ? "bg-[#7A1424] text-white"
                 : "bg-white border border-slate-200 text-slate-600"
             }`}
           >
@@ -209,7 +209,7 @@ export default function ActivityCenter() {
                   {n.link && (
                     <Link
                       to={n.link}
-                      className="inline-flex items-center gap-1 text-[11px] font-bold text-blue-900 hover:underline"
+                      className="inline-flex items-center gap-1 text-[11px] font-bold text-[#7A1424] hover:underline"
                     >
                       Open <ExternalLink className="w-3 h-3" />
                     </Link>

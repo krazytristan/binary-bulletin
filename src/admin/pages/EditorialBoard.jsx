@@ -284,7 +284,7 @@ export default function EditorialBoard() {
                     <span
                       className={`inline-flex items-center gap-1 text-[9px] font-bold uppercase px-1.5 py-0.5 border ${
                         m.is_active
-                          ? "bg-blue-50 text-blue-900 border-blue-200"
+                          ? "bg-blue-50 text-[#7A1424] border-blue-200"
                           : "bg-gray-100 text-gray-500 border-gray-300"
                       }`}
                     >

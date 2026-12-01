@@ -46,7 +46,7 @@ export default function ResponsiveModal({
               {(subtitle || headerBadge) && (
                 <div className="flex flex-wrap items-center gap-2 mb-0.5">
                   {subtitle && (
-                    <span className="text-[10px] font-bold uppercase tracking-widest text-blue-900">
+                    <span className="text-[10px] font-bold uppercase tracking-widest text-[#7A1424]">
                       {subtitle}
                     </span>
                   )}

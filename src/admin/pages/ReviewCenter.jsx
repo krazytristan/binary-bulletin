@@ -562,7 +562,7 @@ export default function ReviewCenter() {
                           type="button"
                           disabled={saving}
                           onClick={() => handleTransitionStatus("in_review")}
-                          className="py-2 px-2 border border-blue-300 bg-blue-50 text-blue-900 text-[10px] font-bold uppercase tracking-wider hover:bg-blue-100"
+                          className="py-2 px-2 border border-blue-300 bg-blue-50 text-[#7A1424] text-[10px] font-bold uppercase tracking-wider hover:bg-blue-100"
                         >
                           Mark In Review
                         </button>

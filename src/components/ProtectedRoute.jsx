@@ -28,8 +28,8 @@ export default function ProtectedRoute() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#FCFBF9] flex flex-col items-center justify-center gap-3">
-        <div className="w-8 h-8 border-4 border-blue-900 border-t-amber-400 rounded-full animate-spin"></div>
+      <div className="min-h-screen bg-[#F5F3EF] flex flex-col items-center justify-center gap-3">
+        <div className="w-8 h-8 border-4 border-[#20232A] border-t-[#7A1424] rounded-full animate-spin"></div>
         <p className="font-serif italic text-sm text-gray-600">Verifying editorial credentials...</p>
       </div>
     );

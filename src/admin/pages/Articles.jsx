@@ -868,7 +868,7 @@ export default function Articles() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-200 pb-5">
         <div>
-          <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-blue-900 mb-1">
+          <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#7A1424] mb-1">
             Content Management System
           </p>
           <h1 className="text-2xl font-black text-slate-900 tracking-tight">
@@ -884,7 +884,7 @@ export default function Articles() {
           <button
             type="button"
             onClick={openNewArticle}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-blue-900 text-white text-xs font-bold hover:bg-blue-800 transition shadow-sm self-start sm:self-auto"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#7A1424] text-white text-xs font-bold hover:bg-[#A52A36] transition shadow-sm self-start sm:self-auto"
           >
             <Plus className="w-4 h-4" />
             Create Article
@@ -922,7 +922,7 @@ export default function Articles() {
               }}
               className={`px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition ${
                 statusFilter === st.value
-                  ? "bg-blue-900 text-white"
+                  ? "bg-[#7A1424] text-white"
                   : "bg-white border border-slate-200 text-slate-600 hover:bg-slate-50"
               }`}
             >
@@ -1059,7 +1059,7 @@ export default function Articles() {
                         <button
                           type="button"
                           onClick={() => setPreviewArticle(art)}
-                          className="min-w-[36px] min-h-[36px] px-2.5 inline-flex items-center gap-1 rounded-lg border border-slate-200 text-xs font-semibold text-slate-600 hover:text-blue-900 hover:bg-blue-50"
+                          className="min-w-[36px] min-h-[36px] px-2.5 inline-flex items-center gap-1 rounded-lg border border-slate-200 text-xs font-semibold text-slate-600 hover:text-[#7A1424] hover:bg-blue-50"
                         >
                           <Eye className="w-3.5 h-3.5" />
                           <span>Preview</span>
@@ -1068,7 +1068,7 @@ export default function Articles() {
                           <button
                             type="button"
                             onClick={() => openEditArticle(art)}
-                            className="min-w-[36px] min-h-[36px] px-2.5 inline-flex items-center gap-1 rounded-lg bg-blue-900 text-white text-xs font-semibold hover:bg-blue-800"
+                            className="min-w-[36px] min-h-[36px] px-2.5 inline-flex items-center gap-1 rounded-lg bg-[#7A1424] text-white text-xs font-semibold hover:bg-[#A52A36]"
                           >
                             <Edit3 className="w-3.5 h-3.5" />
                             <span>Edit</span>
@@ -1219,7 +1219,7 @@ export default function Articles() {
                             type="button"
                             onClick={() => setPreviewArticle(art)}
                             title="Preview"
-                            className="p-1.5 rounded-lg text-slate-500 hover:text-blue-900 hover:bg-blue-50"
+                            className="p-1.5 rounded-lg text-slate-500 hover:text-[#7A1424] hover:bg-blue-50"
                           >
                             <Eye className="w-3.5 h-3.5" />
                           </button>
@@ -1229,7 +1229,7 @@ export default function Articles() {
                               type="button"
                               onClick={() => openEditArticle(art)}
                               title="Edit & Workflow"
-                              className="p-1.5 rounded-lg text-slate-500 hover:text-blue-900 hover:bg-blue-50"
+                              className="p-1.5 rounded-lg text-slate-500 hover:text-[#7A1424] hover:bg-blue-50"
                             >
                               <Edit3 className="w-3.5 h-3.5" />
                             </button>
@@ -1340,7 +1340,7 @@ export default function Articles() {
             {/* Modal Top Bar */}
             <div className="px-4 sm:px-5 py-3 border-b border-slate-200 flex items-center justify-between gap-2 bg-slate-50 shrink-0">
               <div className="flex flex-wrap items-center gap-2 min-w-0">
-                <span className="text-xs font-black uppercase tracking-wider text-blue-900">
+                <span className="text-xs font-black uppercase tracking-wider text-[#7A1424]">
                   {form.id ? "Edit Article" : "New Article"}
                 </span>
                 <span
@@ -1443,7 +1443,7 @@ export default function Articles() {
                     onClick={() => setEditorTab(tab.id)}
                     className={`py-3 text-xs font-bold border-b-2 flex items-center gap-1.5 transition disabled:opacity-40 ${
                       editorTab === tab.id
-                        ? "border-blue-900 text-blue-900"
+                        ? "border-[#20232A] text-[#7A1424]"
                         : "border-transparent text-slate-500 hover:text-slate-800"
                     }`}
                   >
@@ -1674,7 +1674,7 @@ export default function Articles() {
                         <button
                           type="button"
                           onClick={openMediaPickerForCover}
-                          className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 bg-blue-50 border border-blue-200 rounded-lg text-xs font-bold text-blue-900 hover:bg-blue-100"
+                          className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 bg-blue-50 border border-blue-200 rounded-lg text-xs font-bold text-[#7A1424] hover:bg-blue-100"
                         >
                           <ImageIcon className="w-3.5 h-3.5" />
                           Media Library
@@ -1758,7 +1758,7 @@ export default function Articles() {
               {/* Internal Editorial Comments Tab */}
               {editorTab === "comments" && (
                 <div className="max-w-3xl space-y-4">
-                  <div className="bg-blue-50 border border-blue-200 rounded-xl p-3 text-xs text-blue-900">
+                  <div className="bg-blue-50 border border-blue-200 rounded-xl p-3 text-xs text-[#7A1424]">
                     Internal newsroom comments between writers and editors.
                     These notes are never shown on the public website.
                   </div>
@@ -1814,7 +1814,7 @@ export default function Articles() {
                         <button
                           type="button"
                           onClick={handleAddEditorialComment}
-                          className="px-4 py-2 bg-blue-900 text-white text-xs font-bold rounded-lg hover:bg-blue-800 self-end"
+                          className="px-4 py-2 bg-[#7A1424] text-white text-xs font-bold rounded-lg hover:bg-[#A52A36] self-end"
                         >
                           Post Note
                         </button>
@@ -1845,7 +1845,7 @@ export default function Articles() {
                       >
                         <div>
                           <div className="flex items-center gap-2">
-                            <span className="text-xs font-black text-blue-900">
+                            <span className="text-xs font-black text-[#7A1424]">
                               Revision #{revisions.length - revIdx}
                             </span>
                             <span className="text-[10px] px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-bold">
@@ -2034,14 +2034,14 @@ export default function Articles() {
         title="Editorial Article Preview"
         zIndexClass="z-[60]"
         maxWidthClass="max-w-3xl"
-        bodyClassName="bg-[#FCFBF9] p-5 sm:p-8 md:p-10 space-y-5"
+        bodyClassName="bg-[#F5F3EF] p-5 sm:p-8 md:p-10 space-y-5"
         headerActions={
           previewArticle?.id && (
             <a
               href={`/article/${previewArticle.id}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-xs font-bold text-blue-900 hover:underline mr-1"
+              className="inline-flex items-center gap-1 text-xs font-bold text-[#7A1424] hover:underline mr-1"
             >
               Public Link <ExternalLink className="w-3 h-3" />
             </a>
@@ -2050,7 +2050,7 @@ export default function Articles() {
       >
         {previewArticle && (
           <>
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-blue-900">
+            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#7A1424]">
               <span>{previewArticle.category || "Campus News"}</span>
               <span>&middot;</span>
               <span>{estimateReadingTime(previewArticle.content)}</span>
@@ -2116,7 +2116,7 @@ export default function Articles() {
                   return (
                     <blockquote
                       key={idx}
-                      className="border-l-4 border-blue-900 pl-4 italic text-slate-700"
+                      className="border-l-4 border-[#20232A] pl-4 italic text-slate-700"
                     >
                       {block.text}
                     </blockquote>

@@ -26,7 +26,7 @@ const EMPTY_ENTRY = {
 };
 
 const TYPE_BADGES = {
-  article_schedule: "bg-blue-100 text-blue-900 border-blue-300",
+  article_schedule: "bg-blue-100 text-[#7A1424] border-blue-300",
   special_report: "bg-[#7A1424] text-white border-[#7A1424]",
   event_coverage: "bg-emerald-100 text-emerald-900 border-emerald-300",
   deadline: "bg-amber-100 text-amber-900 border-amber-300",

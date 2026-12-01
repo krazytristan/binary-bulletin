@@ -37,14 +37,14 @@ export default function ResponsiveFilterBar({
             aria-expanded={filtersOpen}
             className={`md:hidden inline-flex items-center gap-1.5 px-3 min-h-[42px] rounded-lg border text-xs font-bold shrink-0 transition ${
               filtersOpen || activeFilterCount > 0
-                ? "bg-blue-900 text-white border-blue-900"
+                ? "bg-[#7A1424] text-white border-[#20232A]"
                 : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
             }`}
           >
             <SlidersHorizontal className="w-3.5 h-3.5" />
             <span>Filters</span>
             {activeFilterCount > 0 && (
-              <span className="px-1.5 py-0.5 text-[10px] rounded-full bg-amber-400 text-blue-950 font-black leading-none">
+              <span className="px-1.5 py-0.5 text-[10px] rounded-full bg-[#7A1424] text-[#20232A] font-black leading-none">
                 {activeFilterCount}
               </span>
             )}

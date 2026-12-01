@@ -197,8 +197,8 @@ export default function AdminLayout() {
 
   if (loading) {
     return (
-      <div className="flex flex-col items-center justify-center h-screen bg-[#FCFBF9]">
-        <Loader2 className="w-8 h-8 text-blue-900 animate-spin mb-4" />
+      <div className="flex flex-col items-center justify-center h-screen bg-[#F5F3EF]">
+        <Loader2 className="w-8 h-8 text-[#7A1424] animate-spin mb-4" />
         <p className="font-serif italic text-gray-600">Loading Newsroom CMS...</p>
       </div>
     );
@@ -206,9 +206,9 @@ export default function AdminLayout() {
 
   if (profileData.is_active === false) {
     return (
-      <div className="min-h-screen bg-[#FCFBF9] flex items-center justify-center p-6">
-        <div className="max-w-md w-full bg-white border-2 border-red-900 p-8 text-center shadow-[8px_8px_0px_0px_rgba(127,29,29,1)]">
-          <ShieldAlert size={40} className="mx-auto text-red-900 mb-4" />
+      <div className="min-h-screen bg-[#F5F3EF] flex items-center justify-center p-6">
+        <div className="max-w-md w-full bg-white border-2 border-[#7A1424] p-8 text-center shadow-[8px_8px_0px_0px_rgba(122,20,36,1)]">
+          <ShieldAlert size={40} className="mx-auto text-[#7A1424] mb-4" />
           <h1 className="font-serif font-black text-2xl text-gray-900 uppercase mb-3">
             Account Deactivated
           </h1>
@@ -218,7 +218,7 @@ export default function AdminLayout() {
           <button
             type="button"
             onClick={handleLogout}
-            className="bg-blue-900 text-white px-6 py-3 text-xs font-bold uppercase tracking-widest hover:bg-red-900 transition-colors"
+            className="bg-[#7A1424] text-white px-6 py-3 text-xs font-bold uppercase tracking-widest hover:bg-[#A52A36] transition-colors"
           >
             Sign Out
           </button>
@@ -273,27 +273,27 @@ export default function AdminLayout() {
                 type="button"
                 aria-label="Notifications"
                 onClick={() => setNotifOpen(!notifOpen)}
-                className="relative min-w-[42px] min-h-[42px] flex items-center justify-center text-gray-500 hover:text-blue-900 hover:bg-gray-100 transition"
+                className="relative min-w-[42px] min-h-[42px] flex items-center justify-center text-gray-500 hover:text-[#7A1424] hover:bg-gray-100 transition"
               >
                 <Bell size={20} />
                 {unreadCount > 0 && (
-                  <span className="absolute top-1.5 right-1.5 min-w-[16px] h-4 px-1 bg-red-900 text-white text-[9px] font-bold flex items-center justify-center rounded-full">
+                  <span className="absolute top-1.5 right-1.5 min-w-[16px] h-4 px-1 bg-[#A52A36] text-white text-[9px] font-bold flex items-center justify-center rounded-full">
                     {unreadCount > 9 ? "9+" : unreadCount}
                   </span>
                 )}
               </button>
 
               {notifOpen && (
-                <div className="fixed inset-x-3 top-16 sm:inset-x-auto sm:absolute sm:right-0 sm:top-full sm:mt-2 sm:w-96 bg-white border-2 border-blue-900 shadow-[4px_4px_0px_0px_rgba(30,58,138,1)] sm:shadow-[6px_6px_0px_0px_rgba(30,58,138,1)] z-50 max-h-[75dvh] flex flex-col">
+                <div className="fixed inset-x-3 top-16 sm:inset-x-auto sm:absolute sm:right-0 sm:top-full sm:mt-2 sm:w-96 bg-white border-2 border-[#20232A] shadow-[4px_4px_0px_0px_rgba(122,20,36,1)] sm:shadow-[6px_6px_0px_0px_rgba(122,20,36,1)] z-50 max-h-[75dvh] flex flex-col">
                   <div className="px-4 py-3 border-b border-gray-200 flex items-center justify-between gap-2 bg-gray-50 shrink-0">
-                    <span className="text-xs font-bold uppercase tracking-widest text-blue-900 truncate">
+                    <span className="text-xs font-bold uppercase tracking-widest text-[#7A1424] truncate">
                       Notifications ({unreadCount} unread)
                     </span>
                     {unreadCount > 0 && (
                       <button
                         type="button"
                         onClick={markAllRead}
-                        className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-red-900 hover:text-blue-900 shrink-0"
+                        className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[#7A1424] hover:text-[#7A1424] shrink-0"
                       >
                         <CheckCheck size={12} /> Mark all read
                       </button>
@@ -317,7 +317,7 @@ export default function AdminLayout() {
                           <div className="flex items-start justify-between gap-2">
                             <p className="text-xs font-bold text-gray-900">{n.title}</p>
                             {!n.is_read && (
-                              <span className="w-2 h-2 rounded-full bg-red-900 mt-1 shrink-0" />
+                              <span className="w-2 h-2 rounded-full bg-[#A52A36] mt-1 shrink-0" />
                             )}
                           </div>
                           <p className="text-xs font-serif text-gray-600 mt-1 line-clamp-2">
@@ -334,7 +334,7 @@ export default function AdminLayout() {
                     <Link
                       to="/admin-panel/activity"
                       onClick={() => setNotifOpen(false)}
-                      className="text-[11px] font-bold uppercase tracking-widest text-blue-900 hover:text-red-900"
+                      className="text-[11px] font-bold uppercase tracking-widest text-[#7A1424] hover:text-[#7A1424]"
                     >
                       Open Activity &amp; Notification Center &rarr;
                     </Link>
@@ -348,7 +348,7 @@ export default function AdminLayout() {
               <button
                 type="button"
                 onClick={() => setDropdownOpen(!dropdownOpen)}
-                className="flex items-center gap-3 p-1.5 hover:bg-gray-100 transition border border-transparent hover:border-blue-900"
+                className="flex items-center gap-3 p-1.5 hover:bg-gray-100 transition border border-transparent hover:border-[#20232A]"
               >
                 {profileData.avatar_url ? (
                   <SmartImage
@@ -356,21 +356,21 @@ export default function AdminLayout() {
                     alt={profileData.full_name || "User avatar"}
                     mode="avatar"
                     fit="cover"
-                    containerClassName="w-8 h-8 border border-blue-900 shrink-0"
+                    containerClassName="w-8 h-8 border border-[#20232A] shrink-0"
                     fallbackLabel=""
                   />
                 ) : (
-                  <div className="w-8 h-8 bg-blue-900 flex items-center justify-center shrink-0">
+                  <div className="w-8 h-8 bg-[#7A1424] flex items-center justify-center shrink-0">
                     <span className="text-white font-serif font-black text-sm">
                       {(profileData.full_name || user?.email || "E").charAt(0).toUpperCase()}
                     </span>
                   </div>
                 )}
                 <div className="hidden lg:block text-left pr-1">
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-blue-900 leading-tight">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#7A1424] leading-tight">
                     {profileData.full_name}
                   </p>
-                  <p className="text-[10px] font-bold text-red-900 uppercase tracking-widest leading-tight">
+                  <p className="text-[10px] font-bold text-[#7A1424] uppercase tracking-widest leading-tight">
                     {profileData.role}
                   </p>
                 </div>
@@ -383,7 +383,7 @@ export default function AdminLayout() {
               </button>
 
               {dropdownOpen && (
-                <div className="absolute right-0 mt-2 w-56 max-w-[calc(100vw-1.5rem)] bg-white border-2 border-blue-900 shadow-[4px_4px_0px_0px_rgba(30,58,138,1)] overflow-hidden z-50">
+                <div className="absolute right-0 mt-2 w-56 max-w-[calc(100vw-1.5rem)] bg-white border-2 border-[#20232A] shadow-[4px_4px_0px_0px_rgba(122,20,36,1)] overflow-hidden z-50">
                   <div className="px-4 py-2.5 bg-gray-50 border-b border-gray-200">
                     <p className="text-[10px] font-bold uppercase tracking-wider text-gray-500 truncate">
                       {profileData.email}
@@ -395,7 +395,7 @@ export default function AdminLayout() {
                       navigate("/admin-panel/settings");
                       setDropdownOpen(false);
                     }}
-                    className="w-full flex items-center gap-3 px-4 py-3 text-[11px] font-bold uppercase tracking-widest text-blue-900 hover:bg-gray-100 border-b border-gray-200 transition"
+                    className="w-full flex items-center gap-3 px-4 py-3 text-[11px] font-bold uppercase tracking-widest text-[#7A1424] hover:bg-gray-100 border-b border-gray-200 transition"
                   >
                     <Settings size={14} /> Profile &amp; Settings
                   </button>

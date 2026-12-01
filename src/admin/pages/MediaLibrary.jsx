@@ -385,7 +385,7 @@ export default function MediaLibrary() {
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-slate-200 pb-5">
         <div>
-          <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-blue-900 mb-1">
+          <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#7A1424] mb-1">
             Digital Asset Management
           </p>
           <h1 className="text-2xl font-black text-slate-900 tracking-tight">
@@ -411,7 +411,7 @@ export default function MediaLibrary() {
               ))}
             </select>
 
-            <label className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-blue-900 text-white text-xs font-bold hover:bg-blue-800 cursor-pointer transition shadow-sm min-h-[42px]">
+            <label className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-[#7A1424] text-white text-xs font-bold hover:bg-[#A52A36] cursor-pointer transition shadow-sm min-h-[42px]">
               <Upload className="w-4 h-4" />
               {uploading ? "Validating & Uploading..." : "Upload Images"}
               <input
@@ -448,7 +448,7 @@ export default function MediaLibrary() {
               onClick={() => setSelectedFolder(b)}
               className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-bold capitalize whitespace-nowrap shrink-0 min-h-[38px] ${
                 selectedFolder === b
-                  ? "bg-blue-900 text-white"
+                  ? "bg-[#7A1424] text-white"
                   : "bg-white border border-slate-200 text-slate-600"
               }`}
             >
@@ -541,7 +541,7 @@ export default function MediaLibrary() {
                         onClick={() => setPreviewItem(item)}
                         title="Preview"
                         aria-label="Preview media"
-                        className="p-1.5 text-slate-500 hover:text-blue-900 min-w-[34px] min-h-[34px] flex items-center justify-center rounded-lg hover:bg-slate-50"
+                        className="p-1.5 text-slate-500 hover:text-[#7A1424] min-w-[34px] min-h-[34px] flex items-center justify-center rounded-lg hover:bg-slate-50"
                       >
                         <Eye className="w-3.5 h-3.5" />
                       </button>
@@ -550,7 +550,7 @@ export default function MediaLibrary() {
                         onClick={() => copyUrl(item.file_url)}
                         title="Copy URL"
                         aria-label="Copy URL"
-                        className="p-1.5 text-slate-500 hover:text-blue-900 min-w-[34px] min-h-[34px] flex items-center justify-center rounded-lg hover:bg-slate-50"
+                        className="p-1.5 text-slate-500 hover:text-[#7A1424] min-w-[34px] min-h-[34px] flex items-center justify-center rounded-lg hover:bg-slate-50"
                       >
                         <Copy className="w-3.5 h-3.5" />
                       </button>
@@ -560,7 +560,7 @@ export default function MediaLibrary() {
                           onClick={() => setEditItem({ ...item })}
                           title="Edit Attribution"
                           aria-label="Edit attribution"
-                          className="p-1.5 text-slate-500 hover:text-blue-900 min-w-[34px] min-h-[34px] flex items-center justify-center rounded-lg hover:bg-slate-50"
+                          className="p-1.5 text-slate-500 hover:text-[#7A1424] min-w-[34px] min-h-[34px] flex items-center justify-center rounded-lg hover:bg-slate-50"
                         >
                           <Edit3 className="w-3.5 h-3.5" />
                         </button>
@@ -599,7 +599,7 @@ export default function MediaLibrary() {
                   href={previewItem.file_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-[11px] font-bold text-blue-900 hover:underline whitespace-nowrap"
+                  className="inline-flex items-center gap-1 text-[11px] font-bold text-[#7A1424] hover:underline whitespace-nowrap"
                 >
                   Open Original <ExternalLink className="w-3 h-3" />
                 </a>
@@ -733,7 +733,7 @@ export default function MediaLibrary() {
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2.5 rounded-lg bg-blue-900 text-white font-bold hover:bg-blue-800 min-h-[42px]"
+                  className="px-4 py-2.5 rounded-lg bg-[#7A1424] text-white font-bold hover:bg-[#A52A36] min-h-[42px]"
                 >
                   Save Metadata
                 </button>
@@ -751,7 +751,7 @@ export default function MediaLibrary() {
               Delete Media File?
             </h3>
             {(usageMap[deleteTarget.file_url] || []).length > 0 ? (
-              <div className="bg-red-50 border border-red-200 rounded-xl p-3 text-xs text-red-900 mb-4">
+              <div className="bg-red-50 border border-red-200 rounded-xl p-3 text-xs text-[#7A1424] mb-4">
                 <p className="font-bold flex items-center gap-1.5 mb-1">
                   <AlertTriangle className="w-4 h-4" /> Warning: Currently Used
                   in Published/Saved Content

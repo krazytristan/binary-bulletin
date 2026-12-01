@@ -170,7 +170,7 @@ export default function AdminGallery() {
         <div className="flex gap-3">
           <button 
             onClick={() => setModalOpen(true)}
-            className="flex items-center gap-2 bg-blue-900 text-white px-4 py-2.5 rounded-none text-sm font-bold hover:bg-red-900 transition"
+            className="flex items-center gap-2 bg-[#7A1424] text-white px-4 py-2.5 rounded-none text-sm font-bold hover:bg-[#A52A36] transition"
           >
             <PlusCircle size={16} /> New Album
           </button>
@@ -212,7 +212,7 @@ export default function AdminGallery() {
                     </p>
                   </div>
                   <div className="flex gap-1 shrink-0">
-                    <button onClick={() => openEdit(album)} className="p-2 text-gray-400 hover:text-blue-900 transition-colors min-w-[36px] min-h-[36px] flex items-center justify-center" aria-label="Edit album">
+                    <button onClick={() => openEdit(album)} className="p-2 text-gray-400 hover:text-[#7A1424] transition-colors min-w-[36px] min-h-[36px] flex items-center justify-center" aria-label="Edit album">
                       <Edit3 size={16} />
                     </button>
                     <button onClick={() => setDeleteId(album.id)} className="p-2 text-gray-400 hover:text-red-500 transition-colors min-w-[36px] min-h-[36px] flex items-center justify-center" aria-label="Delete album">
@@ -290,7 +290,7 @@ export default function AdminGallery() {
               <button
                 disabled={actionLoading}
                 onClick={handleSubmit}
-                className="bg-blue-900 hover:bg-red-900 text-white px-6 py-2.5 rounded-none font-bold text-sm flex items-center justify-center gap-2 transition min-h-[42px]"
+                className="bg-[#7A1424] hover:bg-[#A52A36] text-white px-6 py-2.5 rounded-none font-bold text-sm flex items-center justify-center gap-2 transition min-h-[42px]"
               >
                 {actionLoading ? <Loader2 size={16} className="animate-spin" /> : "Save Album"}
               </button>
@@ -301,7 +301,7 @@ export default function AdminGallery() {
 
       {/* VIEWER DIALOG */}
       {viewerIndex !== null && (
-        <div className="fixed inset-0 bg-blue-900/95 flex items-center justify-center z-[60] p-2 sm:p-4 backdrop-blur-sm">
+        <div className="fixed inset-0 bg-[#7A1424]/95 flex items-center justify-center z-[60] p-2 sm:p-4 backdrop-blur-sm">
           <button onClick={() => setViewerIndex(null)} className="absolute top-3 right-3 sm:top-8 sm:right-8 text-white/75 hover:text-white transition p-2 bg-black/30 sm:bg-transparent rounded-full min-w-[44px] min-h-[44px] flex items-center justify-center z-20" aria-label="Close viewer"><X size={28} /></button>
           
           <button onClick={() => setViewerIndex(prev => (prev - 1 + currentAlbum.length) % currentAlbum.length)} className="absolute left-2 sm:left-4 p-2.5 sm:p-4 text-white/70 hover:text-white transition bg-black/30 sm:bg-white/5 rounded-full min-w-[44px] min-h-[44px] flex items-center justify-center z-20" aria-label="Previous photo">

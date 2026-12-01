@@ -167,7 +167,7 @@ export default function AdminAnnouncements() {
 
         <button
           onClick={() => setModalOpen(true)}
-          className="w-full sm:w-auto flex items-center justify-center gap-2 bg-blue-900 hover:bg-gray-800 text-white px-5 py-2.5 rounded-none font-semibold transition-all shadow-red-200 min-h-[44px]"
+          className="w-full sm:w-auto flex items-center justify-center gap-2 bg-[#7A1424] hover:bg-gray-800 text-white px-5 py-2.5 rounded-none font-semibold transition-all shadow-red-200 min-h-[44px]"
         >
           <Plus size={20} />
           New Announcement
@@ -176,7 +176,7 @@ export default function AdminAnnouncements() {
 
       {/* LISTING */}
       {fetching ? (
-        <div className="flex justify-center py-20"><Loader2 className="animate-spin text-blue-900" size={40} /></div>
+        <div className="flex justify-center py-20"><Loader2 className="animate-spin text-[#7A1424]" size={40} /></div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
           {announcements.map((a) => (
@@ -191,7 +191,7 @@ export default function AdminAnnouncements() {
                   fallbackLabel="No Featured Image"
                 />
                 <div className="absolute top-3 right-3 flex gap-2 z-10">
-                  <button onClick={() => handleEdit(a)} className="p-2.5 bg-white/90 backdrop-blur rounded-full text-blue-900 hover:bg-blue-900 hover:text-white transition-colors min-w-[40px] min-h-[40px] flex items-center justify-center" aria-label="Edit announcement">
+                  <button onClick={() => handleEdit(a)} className="p-2.5 bg-white/90 backdrop-blur rounded-full text-[#7A1424] hover:bg-[#7A1424] hover:text-white transition-colors min-w-[40px] min-h-[40px] flex items-center justify-center" aria-label="Edit announcement">
                     <Edit2 size={16} />
                   </button>
                   <button onClick={() => handleDelete(a.id)} className="p-2.5 bg-white/90 backdrop-blur rounded-full text-red-600 hover:bg-red-600 hover:text-white transition-colors min-w-[40px] min-h-[40px] flex items-center justify-center" aria-label="Delete announcement">
@@ -201,7 +201,7 @@ export default function AdminAnnouncements() {
               </div>
 
               <div className="p-4 sm:p-5 flex-1 flex flex-col">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-blue-900 mb-2">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-[#7A1424] mb-2">
                   {new Date(a.created_at).toLocaleDateString(undefined, { dateStyle: 'long' })}
                 </span>
                 <h3 className="font-bold text-gray-900 text-lg mb-2 line-clamp-1">{a.title}</h3>
@@ -292,7 +292,7 @@ export default function AdminAnnouncements() {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="flex-1 px-4 py-3 bg-blue-900 hover:bg-gray-800 text-white rounded-none font-bold transition-all flex items-center justify-center gap-2 shadow-red-100 min-h-[44px]"
+                  className="flex-1 px-4 py-3 bg-[#7A1424] hover:bg-gray-800 text-white rounded-none font-bold transition-all flex items-center justify-center gap-2 shadow-red-100 min-h-[44px]"
                 >
                   {loading && <Loader2 size={18} className="animate-spin" />}
                   {editing ? "Update Post" : "Publish Post"}

@@ -102,7 +102,7 @@ export default function RichTextEditor({
             type="button"
             onClick={() => insertLinePrefix("## ")}
             title="Section Heading (H2)"
-            className="min-w-[36px] min-h-[36px] sm:min-w-0 sm:min-h-0 p-2 sm:p-1.5 flex items-center justify-center rounded text-gray-700 hover:bg-blue-900 hover:text-white transition-colors shrink-0"
+            className="min-w-[36px] min-h-[36px] sm:min-w-0 sm:min-h-0 p-2 sm:p-1.5 flex items-center justify-center rounded text-gray-700 hover:bg-[#7A1424] hover:text-white transition-colors shrink-0"
           >
             <Heading2 size={15} />
           </button>
@@ -110,7 +110,7 @@ export default function RichTextEditor({
             type="button"
             onClick={() => insertLinePrefix("### ")}
             title="Subheading (H3)"
-            className="min-w-[36px] min-h-[36px] sm:min-w-0 sm:min-h-0 p-2 sm:p-1.5 flex items-center justify-center rounded text-gray-700 hover:bg-blue-900 hover:text-white transition-colors shrink-0"
+            className="min-w-[36px] min-h-[36px] sm:min-w-0 sm:min-h-0 p-2 sm:p-1.5 flex items-center justify-center rounded text-gray-700 hover:bg-[#7A1424] hover:text-white transition-colors shrink-0"
           >
             <Heading3 size={15} />
           </button>
@@ -119,7 +119,7 @@ export default function RichTextEditor({
             type="button"
             onClick={() => wrapSelection("**", "**", "bold text")}
             title="Bold"
-            className="min-w-[36px] min-h-[36px] sm:min-w-0 sm:min-h-0 p-2 sm:p-1.5 flex items-center justify-center rounded text-gray-700 hover:bg-blue-900 hover:text-white transition-colors shrink-0"
+            className="min-w-[36px] min-h-[36px] sm:min-w-0 sm:min-h-0 p-2 sm:p-1.5 flex items-center justify-center rounded text-gray-700 hover:bg-[#7A1424] hover:text-white transition-colors shrink-0"
           >
             <Bold size={15} />
           </button>
@@ -127,7 +127,7 @@ export default function RichTextEditor({
             type="button"
             onClick={() => wrapSelection("*", "*", "italic text")}
             title="Italic"
-            className="min-w-[36px] min-h-[36px] sm:min-w-0 sm:min-h-0 p-2 sm:p-1.5 flex items-center justify-center rounded text-gray-700 hover:bg-blue-900 hover:text-white transition-colors shrink-0"
+            className="min-w-[36px] min-h-[36px] sm:min-w-0 sm:min-h-0 p-2 sm:p-1.5 flex items-center justify-center rounded text-gray-700 hover:bg-[#7A1424] hover:text-white transition-colors shrink-0"
           >
             <Italic size={15} />
           </button>
@@ -135,7 +135,7 @@ export default function RichTextEditor({
             type="button"
             onClick={() => insertLinePrefix("> ")}
             title="Blockquote"
-            className="min-w-[36px] min-h-[36px] sm:min-w-0 sm:min-h-0 p-2 sm:p-1.5 flex items-center justify-center rounded text-gray-700 hover:bg-blue-900 hover:text-white transition-colors shrink-0"
+            className="min-w-[36px] min-h-[36px] sm:min-w-0 sm:min-h-0 p-2 sm:p-1.5 flex items-center justify-center rounded text-gray-700 hover:bg-[#7A1424] hover:text-white transition-colors shrink-0"
           >
             <Quote size={15} />
           </button>
@@ -144,7 +144,7 @@ export default function RichTextEditor({
             type="button"
             onClick={() => insertLinePrefix("- ")}
             title="Bullet List"
-            className="min-w-[36px] min-h-[36px] sm:min-w-0 sm:min-h-0 p-2 sm:p-1.5 flex items-center justify-center rounded text-gray-700 hover:bg-blue-900 hover:text-white transition-colors shrink-0"
+            className="min-w-[36px] min-h-[36px] sm:min-w-0 sm:min-h-0 p-2 sm:p-1.5 flex items-center justify-center rounded text-gray-700 hover:bg-[#7A1424] hover:text-white transition-colors shrink-0"
           >
             <List size={15} />
           </button>
@@ -152,7 +152,7 @@ export default function RichTextEditor({
             type="button"
             onClick={() => insertLinePrefix("1. ")}
             title="Numbered List"
-            className="min-w-[36px] min-h-[36px] sm:min-w-0 sm:min-h-0 p-2 sm:p-1.5 flex items-center justify-center rounded text-gray-700 hover:bg-blue-900 hover:text-white transition-colors shrink-0"
+            className="min-w-[36px] min-h-[36px] sm:min-w-0 sm:min-h-0 p-2 sm:p-1.5 flex items-center justify-center rounded text-gray-700 hover:bg-[#7A1424] hover:text-white transition-colors shrink-0"
           >
             <ListOrdered size={15} />
           </button>
@@ -161,7 +161,7 @@ export default function RichTextEditor({
             type="button"
             onClick={handleInsertLink}
             title="Insert Hyperlink"
-            className="min-w-[36px] min-h-[36px] sm:min-w-0 sm:min-h-0 p-2 sm:p-1.5 flex items-center justify-center rounded text-gray-700 hover:bg-blue-900 hover:text-white transition-colors shrink-0"
+            className="min-w-[36px] min-h-[36px] sm:min-w-0 sm:min-h-0 p-2 sm:p-1.5 flex items-center justify-center rounded text-gray-700 hover:bg-[#7A1424] hover:text-white transition-colors shrink-0"
           >
             <Link2 size={15} />
           </button>
@@ -169,7 +169,7 @@ export default function RichTextEditor({
             type="button"
             onClick={handleInsertImageUrl}
             title="Insert Image"
-            className="min-w-[36px] min-h-[36px] sm:min-w-0 sm:min-h-0 p-2 sm:p-1.5 flex items-center justify-center rounded text-gray-700 hover:bg-blue-900 hover:text-white transition-colors shrink-0"
+            className="min-w-[36px] min-h-[36px] sm:min-w-0 sm:min-h-0 p-2 sm:p-1.5 flex items-center justify-center rounded text-gray-700 hover:bg-[#7A1424] hover:text-white transition-colors shrink-0"
           >
             <ImageIcon size={15} />
           </button>
@@ -177,7 +177,7 @@ export default function RichTextEditor({
             type="button"
             onClick={handleInsertMediaEmbed}
             title="Embed Video / Media"
-            className="min-w-[36px] min-h-[36px] sm:min-w-0 sm:min-h-0 p-2 sm:p-1.5 flex items-center justify-center rounded text-gray-700 hover:bg-blue-900 hover:text-white transition-colors shrink-0"
+            className="min-w-[36px] min-h-[36px] sm:min-w-0 sm:min-h-0 p-2 sm:p-1.5 flex items-center justify-center rounded text-gray-700 hover:bg-[#7A1424] hover:text-white transition-colors shrink-0"
           >
             <Video size={15} />
           </button>
@@ -192,7 +192,7 @@ export default function RichTextEditor({
               type="button"
               onClick={() => setMode("write")}
               className={`inline-flex items-center gap-1 min-h-[36px] sm:min-h-0 px-3 py-1.5 sm:py-1 rounded text-[11px] font-bold uppercase tracking-wider ${
-                mode === "write" ? "bg-blue-900 text-white" : "text-gray-600 hover:bg-gray-200"
+                mode === "write" ? "bg-[#7A1424] text-white" : "text-gray-600 hover:bg-gray-200"
               }`}
             >
               <Edit3 size={12} /> Write
@@ -201,7 +201,7 @@ export default function RichTextEditor({
               type="button"
               onClick={() => setMode("preview")}
               className={`inline-flex items-center gap-1 min-h-[36px] sm:min-h-0 px-3 py-1.5 sm:py-1 rounded text-[11px] font-bold uppercase tracking-wider ${
-                mode === "preview" ? "bg-blue-900 text-white" : "text-gray-600 hover:bg-gray-200"
+                mode === "preview" ? "bg-[#7A1424] text-white" : "text-gray-600 hover:bg-gray-200"
               }`}
             >
               <Eye size={12} /> Preview
@@ -221,7 +221,7 @@ export default function RichTextEditor({
           className="w-full p-3.5 sm:p-4 bg-white font-serif text-base text-gray-900 leading-relaxed outline-none resize-y"
         />
       ) : (
-        <div className="p-4 sm:p-6 min-h-[260px] max-h-[420px] overflow-y-auto font-serif text-gray-800 space-y-4 bg-[#FCFBF9]">
+        <div className="p-4 sm:p-6 min-h-[260px] max-h-[420px] overflow-y-auto font-serif text-gray-800 space-y-4 bg-[#F5F3EF]">
           {previewBlocks.length === 0 ? (
             <p className="italic text-gray-400">Nothing written yet.</p>
           ) : (
@@ -229,14 +229,14 @@ export default function RichTextEditor({
               b.type === "heading" ? (
                 <h3
                   key={i}
-                  className="text-lg sm:text-xl font-bold text-blue-900 border-l-4 border-amber-400 pl-3 pt-2"
+                  className="text-lg sm:text-xl font-bold text-[#7A1424] border-l-4 border-[#7A1424] pl-3 pt-2"
                 >
                   {b.text}
                 </h3>
               ) : b.type === "quote" ? (
                 <blockquote
                   key={i}
-                  className="border-l-4 border-red-900 pl-4 italic text-gray-700 bg-white py-2 pr-3"
+                  className="border-l-4 border-[#7A1424] pl-4 italic text-gray-700 bg-white py-2 pr-3"
                 >
                   {b.text}
                 </blockquote>
@@ -258,7 +258,7 @@ export default function RichTextEditor({
                 </figure>
               ) : b.type === "bullet" ? (
                 <div key={i} className="flex items-start gap-2.5 pl-2">
-                  <span className="mt-2.5 w-1.5 h-1.5 rounded-full bg-red-900 shrink-0" />
+                  <span className="mt-2.5 w-1.5 h-1.5 rounded-full bg-[#A52A36] shrink-0" />
                   <p>{b.text}</p>
                 </div>
               ) : (
