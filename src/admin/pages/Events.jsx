@@ -15,7 +15,8 @@ import {
   Clock,
   Loader2,
   Image as ImageIcon,
-  X
+  X,
+  Eye
 } from "lucide-react";
 
 export default function Events() {
@@ -29,6 +30,7 @@ export default function Events() {
   const [deleteId, setDeleteId] = useState(null);
   const [saving, setSaving] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
+  const [previewEvent, setPreviewEvent] = useState(null);
 
   const [form, setForm] = useState({
     title: "",
@@ -37,6 +39,9 @@ export default function Events() {
     location: "",
     description: "",
     image_url: "",
+    category: "Campus Event",
+    status: "Upcoming",
+    organizer: "The Binary Bulletin",
   });
 
   const [imageFile, setImageFile] = useState(null);
@@ -197,7 +202,17 @@ export default function Events() {
   };
 
   const resetForm = () => {
-    setForm({ title: "", event_date: "", event_time: "", location: "", description: "", image_url: "" });
+    setForm({
+      title: "",
+      event_date: "",
+      event_time: "",
+      location: "",
+      description: "",
+      image_url: "",
+      category: "Campus Event",
+      status: "Upcoming",
+      organizer: "The Binary Bulletin",
+    });
     setEditing(null);
     setImageFile(null);
     if (preview && preview.startsWith('blob:')) URL.revokeObjectURL(preview);
@@ -331,8 +346,8 @@ export default function Events() {
                           src={event.image_url}
                           alt={event.title}
                           mode="thumbnail"
-                          fit="cover"
-                          containerClassName="w-12 h-12 shrink-0 border border-gray-100"
+                          fit="contain"
+                          containerClassName="w-14 h-14 shrink-0 border border-[#E5E2DC] bg-[#F3F1EC]"
                           fallbackLabel=""
                         />
                         <span className="font-bold text-gray-900 line-clamp-1">{event.title}</span>
@@ -356,6 +371,14 @@ export default function Events() {
                     </td>
                     <td className="px-6 py-4 text-right">
                       <div className="flex justify-end gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setPreviewEvent(event)}
+                          title="Preview Event Brief"
+                          className="p-2 text-gray-400 hover:text-[#7A1324] hover:bg-slate-100 rounded-none transition"
+                        >
+                          <Eye size={18} />
+                        </button>
                         <button onClick={() => openEdit(event)} className="p-2 text-gray-400 hover:text-[#7A1424] hover:bg-blue-50 rounded-none transition">
                           <Edit3 size={18} />
                         </button>
@@ -399,23 +422,44 @@ export default function Events() {
                 </div>
               </div>
               <div>
-                <label className="block text-xs font-bold text-gray-400 uppercase mb-1">Location</label>
+                <label className="block text-xs font-bold text-gray-400 uppercase mb-1">Venue / Campus Location</label>
                 <input required value={form.location} onChange={e => setForm({...form, location: e.target.value})} className="w-full p-3 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#7A1424]/20 outline-none" />
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label className="block text-xs font-bold text-gray-400 uppercase mb-1">Category</label>
+                  <select value={form.category} onChange={e => setForm({...form, category: e.target.value})} className="w-full p-2.5 bg-gray-50 border border-gray-200 rounded-lg text-xs font-semibold outline-none">
+                    <option value="Campus Event">Campus Event</option>
+                    <option value="Academic">Academic</option>
+                    <option value="Student Org">Student Org</option>
+                    <option value="Sports">Sports</option>
+                    <option value="Cultural">Cultural</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-gray-400 uppercase mb-1">Status</label>
+                  <select value={form.status} onChange={e => setForm({...form, status: e.target.value})} className="w-full p-2.5 bg-gray-50 border border-gray-200 rounded-lg text-xs font-semibold outline-none">
+                    <option value="Upcoming">Upcoming</option>
+                    <option value="Ongoing">Ongoing</option>
+                    <option value="Completed">Completed</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-gray-400 uppercase mb-1">Organizing Body</label>
+                  <input value={form.organizer} onChange={e => setForm({...form, organizer: e.target.value})} className="w-full p-2.5 bg-gray-50 border border-gray-200 rounded-lg text-xs outline-none" />
+                </div>
               </div>
             </div>
 
             <div className="space-y-2">
-              <label className="block text-xs font-bold text-gray-400 uppercase mb-1">Thumbnail</label>
-              <div className="relative aspect-video bg-gray-50 rounded-xl border-2 border-dashed border-gray-200 flex flex-col items-center justify-center overflow-hidden group">
+              <label className="block text-xs font-bold text-gray-400 uppercase mb-1">Poster / Graphic (Auto-Fit)</label>
+              <div className="relative min-h-[220px] bg-[#F3F1EC] dark:bg-[#141416] border border-[#E5E2DC] dark:border-neutral-800 flex flex-col items-center justify-center overflow-hidden group p-2">
                 {preview ? (
                   <>
-                    <SmartImage
+                    <img
                       src={preview}
                       alt="Event banner preview"
-                      mode="preview"
-                      fit="contain"
-                      showDimensionsBadge
-                      containerClassName="w-full h-full"
+                      className="w-full h-auto max-h-64 object-contain"
                     />
                     <div className="absolute top-2 right-2 z-20">
                       <button type="button" onClick={() => { setImageFile(null); setPreview(""); }} className="bg-white/95 p-1.5 rounded-full text-red-500 shadow hover:bg-red-50 transition"><X size={16}/></button>
@@ -423,8 +467,8 @@ export default function Events() {
                   </>
                 ) : (
                   <div className="text-center p-6">
-                    <ImageIcon className="mx-auto text-gray-300 mb-2" size={32} />
-                    <p className="text-xs text-gray-400 font-bold">Click to upload banner (JPG, PNG, WebP)</p>
+                    <ImageIcon className="mx-auto text-gray-400 mb-2" size={32} />
+                    <p className="text-xs text-gray-500 font-bold">Click to upload poster (JPG, PNG, WebP)</p>
                   </div>
                 )}
                 <input type="file" accept={ACCEPTED_IMAGE_INPUT} onChange={handleImageChange} className="absolute inset-0 z-10 opacity-0 cursor-pointer" />
@@ -438,12 +482,21 @@ export default function Events() {
             <textarea rows="4" value={form.description} onChange={e => setForm({...form, description: e.target.value})} className="w-full p-3 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#7A1424]/20 outline-none" placeholder="Provide event details..." />
           </div>
 
-          <button 
-            disabled={saving}
-            className="w-full bg-[#7A1424] text-white py-3.5 rounded-lg font-bold hover:bg-[#5E0E1B] transition flex items-center justify-center gap-2 disabled:bg-gray-300"
-          >
-            {saving ? <Loader2 className="animate-spin" size={20} /> : (editing ? "Update Event" : "Publish Event")}
-          </button>
+          <div className="flex flex-col sm:flex-row gap-3">
+            <button
+              type="button"
+              onClick={() => setPreviewEvent({ ...form, image_url: preview || form.image_url })}
+              className="sm:w-auto px-5 py-3.5 border border-[#E2E8F0] bg-white text-[#1A1A1A] rounded-lg font-mono text-xs font-bold uppercase tracking-wider hover:border-[#7A1324] hover:text-[#7A1324] transition inline-flex items-center justify-center gap-2"
+            >
+              <Eye size={15} /> Preview Event Brief
+            </button>
+            <button 
+              disabled={saving}
+              className="flex-1 bg-[#7A1424] text-white py-3.5 rounded-lg font-bold hover:bg-[#5E0E1B] transition flex items-center justify-center gap-2 disabled:bg-gray-300"
+            >
+              {saving ? <Loader2 className="animate-spin" size={20} /> : (editing ? "Update Event" : "Publish Event")}
+            </button>
+          </div>
         </form>
       </ResponsiveModal>
 
@@ -462,6 +515,70 @@ export default function Events() {
             <button onClick={confirmDelete} className="flex-1 py-2.5 rounded-lg bg-red-600 text-white text-xs font-bold hover:bg-red-700">Delete</button>
           </div>
         </div>
+      </ResponsiveModal>
+
+      {/* PREVIEW EVENT BRIEF MODAL */}
+      <ResponsiveModal
+        isOpen={Boolean(previewEvent)}
+        onClose={() => setPreviewEvent(null)}
+        title="Event Brief Public Preview"
+        subtitle="Two-Column Editorial Layout"
+        maxWidthClass="max-w-5xl"
+        zIndexClass="z-[70]"
+        bodyClassName="bg-[#FAF9F6] text-[#1A1A1A] p-6 sm:p-8"
+      >
+        {previewEvent && (
+          <div className="border-t-4 border-t-[#7A1324] pt-5 space-y-6">
+            <div className="border-b border-[#E5E2DC] pb-5">
+              <div className="flex flex-wrap items-center gap-2 mb-3 font-mono text-[10px] font-bold uppercase tracking-wider">
+                <span className="bg-[#7A1324] text-white px-2.5 py-0.5">
+                  {previewEvent.category || "Campus Event"}
+                </span>
+                <span className="px-2.5 py-0.5 border border-[#E5E2DC] bg-white text-[#1A1A1A]">
+                  {previewEvent.status || "Upcoming"}
+                </span>
+              </div>
+              <h2 className="text-2xl sm:text-3xl font-serif font-black tracking-tight text-[#1A1A1A]">
+                {previewEvent.title || "Untitled Event"}
+              </h2>
+              <div className="mt-4 grid grid-cols-2 lg:grid-cols-4 gap-3 font-mono text-[11px] uppercase tracking-wider">
+                <div className="p-2.5 bg-white border border-[#E5E2DC]">
+                  <span className="block text-[10px] text-[#76726B]">Date</span>
+                  <span className="font-bold">{previewEvent.event_date || "TBA"}</span>
+                </div>
+                <div className="p-2.5 bg-white border border-[#E5E2DC]">
+                  <span className="block text-[10px] text-[#76726B]">Time</span>
+                  <span className="font-bold">{previewEvent.event_time || "Time TBA"}</span>
+                </div>
+                <div className="p-2.5 bg-white border border-[#E5E2DC]">
+                  <span className="block text-[10px] text-[#76726B]">Venue</span>
+                  <span className="font-bold">{previewEvent.location || "Campus TBA"}</span>
+                </div>
+                <div className="p-2.5 bg-white border border-[#E5E2DC]">
+                  <span className="block text-[10px] text-[#76726B]">Organizing Body</span>
+                  <span className="font-bold">{previewEvent.organizer || "The Binary Bulletin"}</span>
+                </div>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
+              {previewEvent.image_url && (
+                <div className="md:col-span-5 bg-[#F3F1EC] border border-[#E5E2DC] flex items-center justify-center overflow-hidden p-2">
+                  <img
+                    src={previewEvent.image_url}
+                    alt={previewEvent.title}
+                    className="w-full h-auto max-h-[55vh] object-contain"
+                  />
+                </div>
+              )}
+              <div className={previewEvent.image_url ? "md:col-span-7 md:border-l md:border-[#E5E2DC] md:pl-8" : "md:col-span-12"}>
+                <p className="font-sans text-base leading-[1.75] text-[#2A2A2A] whitespace-pre-line first-letter:float-left first-letter:text-5xl first-letter:font-serif first-letter:font-black first-letter:leading-[0.82] first-letter:mr-3 first-letter:mt-1 first-letter:text-[#7A1324]">
+                  {previewEvent.description || "No event description provided yet."}
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
       </ResponsiveModal>
 
     </div>

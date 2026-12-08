@@ -1373,7 +1373,7 @@ export default function Articles() {
                   className="inline-flex items-center gap-1.5 min-h-[38px] px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-bold text-slate-700 hover:bg-slate-50"
                 >
                   <Eye className="w-3.5 h-3.5" />
-                  <span className="hidden min-[380px]:inline">Live Preview</span>
+                  <span className="hidden min-[380px]:inline">Preview Public Layout</span>
                   <span className="min-[380px]:hidden">Preview</span>
                 </button>
                 <button
@@ -2073,132 +2073,162 @@ export default function Articles() {
         </div>
       )}
 
-      {/* Preview Modal */}
+      {/* Preview Modal — Public Reading Layout */}
       <ResponsiveModal
         open={Boolean(previewArticle)}
         onClose={() => setPreviewArticle(null)}
-        title="Editorial Article Preview"
+        title="Public Reader Layout Preview"
         zIndexClass="z-[60]"
-        maxWidthClass="max-w-3xl"
-        bodyClassName="bg-[#F5F3EF] p-5 sm:p-8 md:p-10 space-y-5"
+        maxWidthClass="max-w-5xl"
+        bodyClassName="bg-[#FAF9F6] text-[#1A1A1A] p-6 sm:p-10 space-y-6"
         headerActions={
           previewArticle?.id && (
             <a
               href={`/article/${previewArticle.id}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-xs font-bold text-[#7A1424] hover:underline mr-1"
+              className="inline-flex items-center gap-1 font-mono text-[11px] font-bold uppercase tracking-wider text-[#7A1324] hover:underline mr-1"
             >
               Public Link <ExternalLink className="w-3 h-3" />
             </a>
           )
         }
       >
-        {previewArticle && (
-          <>
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#7A1424]">
-              <span>{previewArticle.category || "Campus News"}</span>
-              <span>&middot;</span>
-              <span>{estimateReadingTime(previewArticle.content)}</span>
-            </div>
-            <h1 className="font-serif text-2xl sm:text-4xl font-black text-slate-900 leading-tight break-words">
-              {previewArticle.title}
-            </h1>
-            {previewArticle.subheadline && (
-              <p className="text-base sm:text-lg text-slate-600 font-serif italic">
-                {previewArticle.subheadline}
-              </p>
-            )}
-            <p className="text-xs text-slate-500 border-y border-slate-200 py-2.5">
-              By{" "}
-              <strong className="text-slate-900">
-                {previewArticle.author_name || "Editorial Staff"}
-              </strong>{" "}
-              &middot;{" "}
-              {formatDate(
-                previewArticle.published_at || previewArticle.created_at
+        {previewArticle && (() => {
+          const previewBlocks = parseArticleBlocks(previewArticle.content, {
+            category: previewArticle.category,
+          });
+          const firstParaIdx = previewBlocks.findIndex((b) => b.type === "paragraph");
+          return (
+            <>
+              <div className="flex flex-wrap items-center gap-2.5 font-mono text-[11px] font-bold uppercase tracking-wider">
+                <span className="bg-[#7A1324] text-white px-2.5 py-0.5">
+                  {previewArticle.category || "Campus News"}
+                </span>
+                <span className="text-[#76726B]">VERIFIED NEWS REPORTING</span>
+                <span className="text-[#76726B]">&bull;</span>
+                <span className="text-[#76726B] tabular-nums">
+                  {estimateReadingTime(previewArticle.content)}
+                </span>
+              </div>
+
+              <h1 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-black text-[#1A1A1A] tracking-tight leading-[1.15] break-words">
+                {previewArticle.title}
+              </h1>
+
+              {previewArticle.subheadline && (
+                <p className="text-lg sm:text-xl text-[#4A4742] font-serif italic leading-snug">
+                  {previewArticle.subheadline}
+                </p>
               )}
-            </p>
-            {previewArticle.image_url && (
-              <figure>
-                <SmartImage
-                  src={previewArticle.image_url}
-                  alt={previewArticle.image_caption || previewArticle.title}
-                  mode="article"
-                  fit="contain"
-                  loading="eager"
-                  showDimensionsBadge
-                  containerClassName="rounded-lg border border-slate-200"
-                  className="max-h-[480px]"
-                />
-                {(previewArticle.image_caption ||
-                  previewArticle.image_credit) && (
-                  <figcaption className="text-xs text-slate-500 mt-2 italic">
-                    {previewArticle.image_caption}{" "}
-                    {previewArticle.image_credit && (
-                      <span className="not-italic font-semibold text-slate-600">
-                        ({previewArticle.image_credit})
-                      </span>
-                    )}
-                  </figcaption>
-                )}
-              </figure>
-            )}
-            <div className="space-y-4 font-serif text-slate-800 leading-relaxed">
-              {parseArticleBlocks(previewArticle.content, {
-                category: previewArticle.category,
-              }).map((block, idx) => {
-                if (block.type === "heading") {
-                  return (
-                    <h2
-                      key={idx}
-                      className="text-xl font-bold text-slate-900 pt-2"
-                    >
-                      {block.text}
-                    </h2>
-                  );
-                }
-                if (block.type === "quote") {
-                  return (
-                    <blockquote
-                      key={idx}
-                      className="border-l-4 border-[#20232A] pl-4 italic text-slate-700"
-                    >
-                      {block.text}
-                    </blockquote>
-                  );
-                }
-                if (block.type === "bullet") {
-                  return (
-                    <li key={idx} className="ml-5 list-disc">
-                      {block.text}
-                    </li>
-                  );
-                }
-                if (block.type === "image") {
-                  return (
-                    <figure key={idx} className="my-4">
-                      <SmartImage
-                        src={block.url}
-                        alt={block.alt || "Article visual"}
-                        mode="inline"
-                        fit="contain"
-                        containerClassName="rounded-lg border border-slate-200"
-                        className="max-h-[460px]"
-                      />
-                      {block.alt && (
-                        <figcaption className="text-xs text-slate-500 mt-1">
-                          {block.alt}
-                        </figcaption>
+
+              {/* Horizontal Byline & Reader Tools Bar */}
+              <div className="flex flex-wrap items-center justify-between gap-3 border-y border-[#E5E2DC] py-3 font-mono text-[11px] uppercase tracking-wider tabular-nums text-[#76726B]">
+                <div>
+                  By{" "}
+                  <strong className="text-[#1A1A1A]">
+                    {previewArticle.author_name || "Editorial Staff"}
+                  </strong>{" "}
+                  &bull;{" "}
+                  {formatDate(
+                    previewArticle.published_at || previewArticle.created_at
+                  )}
+                </div>
+                <div className="flex items-center gap-1.5 text-[10px]">
+                  <span className="px-2 py-0.5 border border-[#E5E2DC] bg-white text-[#1A1A1A]">A-</span>
+                  <span className="px-2 py-0.5 border border-[#7A1324] bg-[#7A1324] text-white">A</span>
+                  <span className="px-2 py-0.5 border border-[#E5E2DC] bg-white text-[#1A1A1A]">A+</span>
+                </div>
+              </div>
+
+              {previewArticle.image_url && (
+                <figure>
+                  <div className="bg-[#F3F1EC] border border-[#E5E2DC] flex items-center justify-center overflow-hidden">
+                    <img
+                      src={previewArticle.image_url}
+                      alt={previewArticle.image_caption || previewArticle.title}
+                      className="w-full h-auto max-h-[500px] object-contain"
+                    />
+                  </div>
+                  {(previewArticle.image_caption ||
+                    previewArticle.image_credit) && (
+                    <figcaption className="font-mono text-[11px] uppercase tracking-wider text-[#76726B] mt-2">
+                      {previewArticle.image_caption}{" "}
+                      {previewArticle.image_credit && (
+                        <span className="font-bold text-[#1A1A1A]">
+                          ({previewArticle.image_credit})
+                        </span>
                       )}
-                    </figure>
+                    </figcaption>
+                  )}
+                </figure>
+              )}
+
+              <div className="columns-1 md:columns-2 md:gap-10 md:[column-rule:1px_solid_#E5E2DC] font-sans text-[#2A2A2A] text-base leading-[1.75] space-y-4">
+                {previewBlocks.map((block, idx) => {
+                  if (block.type === "heading") {
+                    return (
+                      <h2
+                        key={idx}
+                        className="text-xl font-serif font-bold text-[#1A1A1A] pt-2 border-l-2 border-[#7A1324] pl-3 break-inside-avoid"
+                      >
+                        {block.text}
+                      </h2>
+                    );
+                  }
+                  if (block.type === "quote") {
+                    return (
+                      <blockquote
+                        key={idx}
+                        className="border-l-4 border-[#7A1324] pl-4 italic font-serif text-[#4A4742] break-inside-avoid"
+                      >
+                        {block.text}
+                      </blockquote>
+                    );
+                  }
+                  if (block.type === "bullet") {
+                    return (
+                      <li key={idx} className="ml-5 list-disc">
+                        {block.text}
+                      </li>
+                    );
+                  }
+                  if (block.type === "image") {
+                    return (
+                      <figure key={idx} className="my-4 break-inside-avoid">
+                        <SmartImage
+                          src={block.url}
+                          alt={block.alt || "Article visual"}
+                          mode="inline"
+                          fit="contain"
+                          containerClassName="border border-[#E5E2DC] bg-[#F3F1EC]"
+                          className="max-h-[420px]"
+                        />
+                        {block.alt && (
+                          <figcaption className="font-mono text-[10px] uppercase tracking-wider text-[#76726B] mt-1">
+                            {block.alt}
+                          </figcaption>
+                        )}
+                      </figure>
+                    );
+                  }
+                  return (
+                    <p
+                      key={idx}
+                      className={
+                        idx === firstParaIdx
+                          ? "first-letter:float-left first-letter:text-5xl first-letter:font-serif first-letter:font-black first-letter:leading-[0.82] first-letter:mr-3 first-letter:mt-1 first-letter:text-[#7A1324]"
+                          : ""
+                      }
+                    >
+                      {block.text}
+                    </p>
                   );
-                }
-                return <p key={idx}>{block.text}</p>;
-              })}
-            </div>
-          </>
-        )}
+                })}
+              </div>
+            </>
+          );
+        })()}
       </ResponsiveModal>
 
       {/* Media Picker Modal */}

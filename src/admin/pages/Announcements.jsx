@@ -6,7 +6,7 @@ import { logActivity } from "../../utils/cmsService";
 import SmartImage from "../../components/SmartImage";
 import ResponsiveModal from "../../components/ResponsiveModal";
 import { ACCEPTED_IMAGE_INPUT, validateImageFile } from "../../utils/imageUtils";
-import { Plus, Edit2, Trash2, Image as ImageIcon, Loader2 } from "lucide-react";
+import { Plus, Edit2, Trash2, Image as ImageIcon, Loader2, Eye } from "lucide-react";
 
 export default function AdminAnnouncements() {
   const { user, profile, role = "Staff Writer" } = useOutletContext() || {};
@@ -21,11 +21,16 @@ export default function AdminAnnouncements() {
   const [editing, setEditing] = useState(null);
   const [preview, setPreview] = useState(null);
   const [imageError, setImageError] = useState("");
+  const [previewNotice, setPreviewNotice] = useState(null);
 
   const [form, setForm] = useState({
     title: "",
     content: "",
     image: null,
+    priority: "Campus Notice",
+    pinned: false,
+    issuing_office: "AMA Computer College Lipa Campus",
+    reference_no: "",
   });
 
   const fileInputRef = useRef(null);
@@ -153,7 +158,15 @@ export default function AdminAnnouncements() {
     setModalOpen(false);
     setEditing(null);
     setPreview(null);
-    setForm({ title: "", content: "", image: null });
+    setForm({
+      title: "",
+      content: "",
+      image: null,
+      priority: "Campus Notice",
+      pinned: false,
+      issuing_office: "AMA Computer College Lipa Campus",
+      reference_no: "",
+    });
   };
 
   return (
@@ -195,16 +208,24 @@ export default function AdminAnnouncements() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           {announcements.map((a) => (
             <div key={a.id} className="glass-panel rounded-xl overflow-hidden flex flex-col group hover:border-[#7A1424] transition">
-              <div className="relative h-48 bg-[#F5F3EF] border-b border-gray-200">
+              <div className="relative h-48 bg-[#F3F1EC] dark:bg-[#141416] border-b border-[#E5E2DC] flex items-center justify-center overflow-hidden">
                 <SmartImage
                   src={a.image_url}
                   alt={a.title}
                   mode="card"
-                  fit="auto"
-                  containerClassName="h-48"
+                  fit="contain"
+                  containerClassName="h-48 w-full"
                   fallbackLabel="No Featured Image"
                 />
                 <div className="absolute top-3 right-3 flex gap-2 z-10">
+                  <button
+                    type="button"
+                    onClick={() => setPreviewNotice(a)}
+                    className="p-2.5 bg-white/95 border border-[#20232A] text-[#1A1A1A] hover:bg-[#7A1424] hover:text-white transition-colors min-w-[38px] min-h-[38px] flex items-center justify-center"
+                    aria-label="Preview Official Bulletin"
+                  >
+                    <Eye size={15} />
+                  </button>
                   <button onClick={() => handleEdit(a)} className="p-2.5 bg-white/95 border border-[#20232A] text-[#7A1424] hover:bg-[#7A1424] hover:text-white transition-colors min-w-[38px] min-h-[38px] flex items-center justify-center" aria-label="Edit announcement">
                     <Edit2 size={15} />
                   </button>
@@ -259,20 +280,62 @@ export default function AdminAnnouncements() {
             />
           </div>
 
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label className="block text-xs font-bold text-gray-500 uppercase mb-1">Priority Badge</label>
+              <select
+                value={form.priority}
+                onChange={(e) => setForm({ ...form, priority: e.target.value })}
+                className="w-full border border-gray-200 p-2.5 rounded-lg text-xs font-semibold outline-none bg-white"
+              >
+                <option value="Campus Notice">Campus Notice</option>
+                <option value="Urgent Advisory">Urgent Advisory</option>
+                <option value="Academic Notice">Academic Notice</option>
+                <option value="Org Update">Org Update</option>
+              </select>
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-gray-500 uppercase mb-1">Issuing Office</label>
+              <input
+                type="text"
+                value={form.issuing_office}
+                onChange={(e) => setForm({ ...form, issuing_office: e.target.value })}
+                className="w-full border border-gray-200 p-2.5 rounded-lg text-xs outline-none"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-gray-500 uppercase mb-1">Reference No.</label>
+              <input
+                type="text"
+                placeholder="MEMO-2026-01"
+                value={form.reference_no}
+                onChange={(e) => setForm({ ...form, reference_no: e.target.value })}
+                className="w-full border border-gray-200 p-2.5 rounded-lg text-xs font-mono outline-none"
+              />
+            </div>
+          </div>
+
+          <label className="inline-flex items-center gap-2 text-xs font-semibold text-gray-700 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={Boolean(form.pinned)}
+              onChange={(e) => setForm({ ...form, pinned: e.target.checked })}
+              className="rounded border-gray-300 text-[#7A1324] focus:ring-[#7A1324]"
+            />
+            Pin to Top Advisory Banner
+          </label>
+
           <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-1">Featured Image</label>
+            <label className="block text-sm font-semibold text-gray-700 mb-1">Memo / Graphic (Auto-Fit)</label>
             <div 
               onClick={() => fileInputRef.current.click()}
-              className="border-2 border-dashed border-gray-200 rounded-xl p-4 flex flex-col items-center justify-center cursor-pointer hover:border-[#7A1424]/40 hover:bg-slate-50 transition-all"
+              className="border border-[#E5E2DC] bg-[#F3F1EC] dark:bg-[#141416] p-4 flex flex-col items-center justify-center cursor-pointer hover:border-[#7A1324] transition-all"
             >
               {preview ? (
-                <SmartImage
+                <img
                   src={preview}
                   alt="Announcement visual preview"
-                  mode="preview"
-                  fit="contain"
-                  showDimensionsBadge
-                  containerClassName="h-44 w-full bg-gray-50"
+                  className="w-full h-auto max-h-64 object-contain"
                 />
               ) : (
                 <>
@@ -295,9 +358,16 @@ export default function AdminAnnouncements() {
             <button
               type="button"
               onClick={closeModal}
-              className="flex-1 px-4 py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg font-bold transition-all min-h-[44px]"
+              className="px-4 py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg font-bold transition-all min-h-[44px]"
             >
               Cancel
+            </button>
+            <button
+              type="button"
+              onClick={() => setPreviewNotice({ ...form, image_url: preview || editing?.image_url })}
+              className="px-4 py-3 border border-[#E2E8F0] bg-white hover:border-[#7A1324] text-[#1A1A1A] hover:text-[#7A1324] rounded-lg font-mono text-xs font-bold uppercase tracking-wider transition-all inline-flex items-center justify-center gap-2 min-h-[44px]"
+            >
+              <Eye size={15} /> Preview Official Bulletin
             </button>
             <button
               type="submit"
@@ -309,6 +379,71 @@ export default function AdminAnnouncements() {
             </button>
           </div>
         </form>
+      </ResponsiveModal>
+
+      {/* PREVIEW OFFICIAL BULLETIN MODAL */}
+      <ResponsiveModal
+        isOpen={Boolean(previewNotice)}
+        onClose={() => setPreviewNotice(null)}
+        title="Official Campus Bulletin Preview"
+        subtitle="Two-Column Document Layout"
+        maxWidthClass="max-w-5xl"
+        zIndexClass="z-[70]"
+        bodyClassName="bg-[#FAF9F6] text-[#1A1A1A] p-6 sm:p-8"
+      >
+        {previewNotice && (
+          <div className="border-t-4 border-t-[#7A1324] pt-5 space-y-6">
+            <div className="border-b border-[#E5E2DC] pb-5">
+              <div className="flex flex-wrap items-center gap-2 mb-3 font-mono text-[10px] font-bold uppercase tracking-wider">
+                <span className="text-[#7A1324]">Official Campus Bulletin</span>
+                <span className="text-[#76726B]">&bull;</span>
+                <span className="bg-[#7A1324] text-white px-2.5 py-0.5">
+                  {previewNotice.priority || "Campus Notice"}
+                </span>
+              </div>
+              <h2 className="text-2xl sm:text-3xl font-serif font-black tracking-tight text-[#1A1A1A]">
+                {previewNotice.title || "Untitled Official Notice"}
+              </h2>
+              <div className="mt-4 grid grid-cols-2 lg:grid-cols-4 gap-3 font-mono text-[11px] uppercase tracking-wider">
+                <div className="p-2.5 bg-white border border-[#E5E2DC]">
+                  <span className="block text-[10px] text-[#76726B]">Date Issued</span>
+                  <span className="font-bold">
+                    {previewNotice.created_at ? new Date(previewNotice.created_at).toLocaleDateString() : new Date().toLocaleDateString()}
+                  </span>
+                </div>
+                <div className="p-2.5 bg-white border border-[#E5E2DC]">
+                  <span className="block text-[10px] text-[#76726B]">Issuing Office</span>
+                  <span className="font-bold">{previewNotice.issuing_office || "AMA Computer College Lipa Campus"}</span>
+                </div>
+                <div className="p-2.5 bg-white border border-[#E5E2DC]">
+                  <span className="block text-[10px] text-[#76726B]">Reference No.</span>
+                  <span className="font-bold">{previewNotice.reference_no || "MEMO-DRAFT"}</span>
+                </div>
+                <div className="p-2.5 bg-white border border-[#E5E2DC]">
+                  <span className="block text-[10px] text-[#76726B]">Classification</span>
+                  <span className="font-bold">{previewNotice.priority || "Campus Notice"}</span>
+                </div>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
+              {previewNotice.image_url && (
+                <div className="md:col-span-5 bg-[#F3F1EC] border border-[#E5E2DC] flex items-center justify-center overflow-hidden p-2">
+                  <img
+                    src={previewNotice.image_url}
+                    alt={previewNotice.title}
+                    className="w-full h-auto max-h-[55vh] object-contain"
+                  />
+                </div>
+              )}
+              <div className={previewNotice.image_url ? "md:col-span-7 md:border-l md:border-[#E5E2DC] md:pl-8" : "md:col-span-12"}>
+                <p className="font-sans text-base leading-[1.75] text-[#2A2A2A] whitespace-pre-line first-letter:float-left first-letter:text-5xl first-letter:font-serif first-letter:font-black first-letter:leading-[0.82] first-letter:mr-3 first-letter:mt-1 first-letter:text-[#7A1324]">
+                  {previewNotice.content || "No notice body provided yet."}
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
       </ResponsiveModal>
     </div>
   );
