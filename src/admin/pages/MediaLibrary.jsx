@@ -483,11 +483,11 @@ export default function MediaLibrary() {
 
       {/* Media Grid */}
       {loading ? (
-        <div className="bg-white border border-slate-200 rounded-xl p-12 text-center text-xs text-slate-500">
+        <div className="glass-panel rounded-xl p-12 text-center text-xs text-slate-500">
           Scanning Supabase Storage &amp; media registry...
         </div>
       ) : filteredItems.length === 0 ? (
-        <div className="bg-white border border-slate-200 rounded-xl p-12 text-center text-xs text-slate-500">
+        <div className="glass-panel rounded-xl p-12 text-center text-xs text-slate-500">
           No media assets found in this folder.
         </div>
       ) : (
@@ -497,7 +497,7 @@ export default function MediaLibrary() {
             return (
               <div
                 key={item.id}
-                className="bg-white border border-slate-200 rounded-xl overflow-hidden flex flex-col group hover:border-blue-300 transition"
+                className="glass-panel rounded-xl overflow-hidden flex flex-col group hover:border-blue-300 transition"
               >
                 <div className="relative h-36 bg-slate-100">
                   <SmartImage

@@ -161,7 +161,7 @@ export default function AdminGallery() {
   return (
     <div className="space-y-6">
       {/* HEADER SECTION */}
-      <div className="bg-white border-2 border-[#20232A] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="glass-panel rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#7A1424]">
             Content &amp; Media &bull; Visual Exhibits
@@ -188,13 +188,13 @@ export default function AdminGallery() {
           {[1, 2, 3].map(i => <div key={i} className="h-64 bg-white animate-pulse border-2 border-[#20232A]" />)}
         </div>
       ) : events.length === 0 ? (
-        <div className="bg-white border-2 border-[#20232A] p-12 text-center font-serif italic text-gray-500">
+        <div className="glass-panel rounded-xl p-12 text-center font-serif italic text-gray-500">
           No photo albums created yet.
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
           {events.map((album) => (
-            <div key={album.id} className="bg-white border-2 border-[#20232A] overflow-hidden group hover:border-[#7A1424] transition">
+            <div key={album.id} className="glass-panel rounded-xl overflow-hidden group hover:border-[#7A1424] transition">
               {/* Thumbnail */}
               <div className="relative h-48 overflow-hidden bg-[#F5F3EF] border-b border-gray-200">
                 <SmartImage

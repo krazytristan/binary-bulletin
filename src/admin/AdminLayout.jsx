@@ -228,18 +228,18 @@ export default function AdminLayout() {
   }
 
   return (
-    <div className="min-h-screen flex bg-[#F5F3EF] font-sans text-[#20232A] selection:bg-[#7A1424] selection:text-white">
+    <div className="min-h-screen flex font-sans text-[#20232A] selection:bg-[#7A1424] selection:text-white">
       {/* MOBILE OVERLAY */}
       {sidebarOpen && (
         <div
-          className="fixed inset-0 bg-[#20232A]/60 backdrop-blur-sm z-30 md:hidden"
+          className="fixed inset-0 bg-[#20232A]/50 backdrop-blur-md z-30 md:hidden"
           onClick={() => setSidebarOpen(false)}
         />
       )}
 
       {/* SIDEBAR NAVIGATION */}
       <aside
-        className={`fixed top-0 left-0 z-40 h-full w-64 max-w-[85vw] bg-white transition-transform duration-300 ease-in-out ${
+        className={`fixed top-0 left-0 z-40 h-full w-64 max-w-[85vw] bg-white/85 backdrop-blur-xl transition-transform duration-300 ease-in-out ${
           sidebarOpen ? "translate-x-0" : "-translate-x-full"
         } md:translate-x-0`}
       >
@@ -249,7 +249,7 @@ export default function AdminLayout() {
       {/* MAIN CONTENT AREA */}
       <div className="flex-1 flex flex-col md:ml-64 min-w-0 min-h-screen">
         {/* HEADER / TOPBAR */}
-        <header className="bg-white sticky top-0 z-30 px-3 sm:px-6 h-14 sm:h-16 flex justify-between items-center gap-2 border-b-2 border-[#20232A] shrink-0">
+        <header className="bg-white/75 backdrop-blur-xl sticky top-0 z-30 px-3 sm:px-6 h-14 sm:h-16 flex justify-between items-center gap-2 border-b border-[#20232A]/15 shadow-sm shrink-0">
           <div className="flex items-center gap-2 sm:gap-4 min-w-0">
             <button
               type="button"
@@ -284,7 +284,7 @@ export default function AdminLayout() {
               </button>
 
               {notifOpen && (
-                <div className="fixed inset-x-3 top-16 sm:inset-x-auto sm:absolute sm:right-0 sm:top-full sm:mt-2 sm:w-96 bg-white border-2 border-[#20232A] shadow-[4px_4px_0px_0px_rgba(122,20,36,1)] sm:shadow-[6px_6px_0px_0px_rgba(122,20,36,1)] z-50 max-h-[75dvh] flex flex-col">
+                <div className="fixed inset-x-3 top-16 sm:inset-x-auto sm:absolute sm:right-0 sm:top-full sm:mt-2 sm:w-96 glass-panel rounded-xl shadow-[4px_4px_0px_0px_rgba(122,20,36,1)] sm:shadow-[6px_6px_0px_0px_rgba(122,20,36,1)] z-50 max-h-[75dvh] flex flex-col">
                   <div className="px-4 py-3 border-b border-gray-200 flex items-center justify-between gap-2 bg-gray-50 shrink-0">
                     <span className="text-xs font-bold uppercase tracking-widest text-[#7A1424] truncate">
                       Notifications ({unreadCount} unread)
@@ -383,7 +383,7 @@ export default function AdminLayout() {
               </button>
 
               {dropdownOpen && (
-                <div className="absolute right-0 mt-2 w-56 max-w-[calc(100vw-1.5rem)] bg-white border-2 border-[#20232A] shadow-[4px_4px_0px_0px_rgba(122,20,36,1)] overflow-hidden z-50">
+                <div className="absolute right-0 mt-2 w-56 max-w-[calc(100vw-1.5rem)] glass-panel rounded-xl shadow-[4px_4px_0px_0px_rgba(122,20,36,1)] overflow-hidden z-50">
                   <div className="px-4 py-2.5 bg-gray-50 border-b border-gray-200">
                     <p className="text-[10px] font-bold uppercase tracking-wider text-gray-500 truncate">
                       {profileData.email}

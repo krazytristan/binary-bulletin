@@ -49,7 +49,7 @@ export default function AuthorPortfolio() {
   }, [decodedName]);
 
   return (
-    <div className="min-h-screen bg-[#F5F3EF] text-[#20232A] font-sans flex flex-col">
+    <div className="min-h-screen bg-transparent text-[#20232A] font-sans flex flex-col">
       <Navbar />
 
       <main className="max-w-5xl mx-auto px-4 sm:px-6 py-10 flex-1 w-full space-y-8">
@@ -60,7 +60,7 @@ export default function AuthorPortfolio() {
           <ChevronLeft size={14} /> Editorial Board
         </Link>
 
-        <header className="bg-white border-2 border-[#20232A] p-6 sm:p-8 flex flex-col sm:flex-row items-center sm:items-start gap-6">
+        <header className="glass-panel rounded-xl p-6 sm:p-8 flex flex-col sm:flex-row items-center sm:items-start gap-6">
           {boardProfile?.photo_url ? (
             <SmartImage
               src={boardProfile.photo_url}
@@ -91,11 +91,11 @@ export default function AuthorPortfolio() {
         </header>
 
         {loading ? (
-          <div className="bg-white border-2 border-[#20232A] p-10 text-center font-serif italic text-gray-500">
+          <div className="glass-panel rounded-xl p-10 text-center font-serif italic text-gray-500">
             Loading contributor articles...
           </div>
         ) : articles.length === 0 ? (
-          <div className="bg-white border-2 border-[#20232A] p-10 text-center">
+          <div className="glass-panel rounded-xl p-10 text-center">
             <FileText size={32} className="mx-auto text-gray-300 mb-3" />
             <p className="font-serif text-gray-600">No published articles attributed to {decodedName} yet.</p>
           </div>
@@ -105,7 +105,7 @@ export default function AuthorPortfolio() {
               <Link
                 key={art.id}
                 to={`/article/${art.slug || art.id}`}
-                className="bg-white border-2 border-[#20232A] p-5 hover:border-[#7A1424] transition flex flex-col justify-between"
+                className="glass-panel rounded-xl p-5 hover:border-[#7A1424] transition flex flex-col justify-between"
               >
                 <div>
                   <span className="text-[10px] font-bold uppercase tracking-widest text-[#7A1424]">

@@ -408,7 +408,7 @@ export default function Assignments() {
       )}
 
       {/* HEADER & ACTION */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white border-2 border-[#20232A] p-5">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 glass-panel rounded-xl p-5">
         <div>
           <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#7A1424]">
             Newsroom Desk &bull; Story Tracking
@@ -495,11 +495,11 @@ export default function Assignments() {
 
       {/* ASSIGNMENTS LIST */}
       {loading ? (
-        <div className="bg-white border-2 border-[#20232A] p-10 text-center text-sm font-serif italic text-gray-500">
+        <div className="glass-panel rounded-xl p-10 text-center text-sm font-serif italic text-gray-500">
           Loading editorial assignments...
         </div>
       ) : filteredAssignments.length === 0 ? (
-        <div className="bg-white border-2 border-[#20232A] p-10 text-center">
+        <div className="glass-panel rounded-xl p-10 text-center">
           <ClipboardList size={32} className="mx-auto text-gray-300 mb-3" />
           <p className="font-serif font-bold text-[#20232A]">No assignments match the current filter.</p>
         </div>

@@ -258,7 +258,7 @@ export default function HomepageCMS() {
         {/* Editor Controls */}
         <form onSubmit={handleSave} className="xl:col-span-2 space-y-5 text-xs">
           {/* Breaking News Banner */}
-          <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-3">
+          <div className="glass-panel rounded-xl p-5 space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Flame className="w-4 h-4 text-red-600" />
@@ -305,7 +305,7 @@ export default function HomepageCMS() {
           </div>
 
           {/* Lead Story & Homepage Sections */}
-          <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-4">
+          <div className="glass-panel rounded-xl p-5 space-y-4">
             <div className="flex items-center gap-2">
               <Star className="w-4 h-4 text-amber-500" />
               <h2 className="text-xs font-black uppercase tracking-wider text-slate-900">
@@ -387,7 +387,7 @@ export default function HomepageCMS() {
           </div>
 
           {/* About Us & Editorial Board */}
-          <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-4">
+          <div className="glass-panel rounded-xl p-5 space-y-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <LayoutTemplate className="w-4 h-4 text-[#7A1424]" />
@@ -458,7 +458,7 @@ export default function HomepageCMS() {
           </div>
 
           {/* Footer Contact & Social Links */}
-          <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-3">
+          <div className="glass-panel rounded-xl p-5 space-y-3">
             <h2 className="text-xs font-black uppercase tracking-wider text-slate-900">
               Footer, Contact &amp; Social Media Links
             </h2>
@@ -525,7 +525,7 @@ export default function HomepageCMS() {
         </form>
 
         {/* Live Front-Page Preview Pane */}
-        <div className="bg-white border border-slate-200 rounded-xl p-5 h-fit sticky top-20 space-y-4">
+        <div className="glass-panel rounded-xl p-5 h-fit sticky top-20 space-y-4">
           <div className="flex items-center justify-between border-b border-slate-100 pb-3">
             <span className="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-[#7A1424]">
               <Eye className="w-4 h-4" /> Live Front-Page Preview

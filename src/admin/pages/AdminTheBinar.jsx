@@ -154,7 +154,7 @@ export default function AdminTheBinar() {
   return (
     <div className="space-y-6">
       {/* HEADER */}
-      <div className="bg-white border-2 border-[#20232A] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="glass-panel rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#7A1424]">
             Content &amp; Media &bull; Multimedia Broadcasts
@@ -177,18 +177,18 @@ export default function AdminTheBinar() {
 
       {/* LIST GRID */}
       {fetching ? (
-        <div className="bg-white border-2 border-[#20232A] p-12 flex justify-center">
+        <div className="glass-panel rounded-xl p-12 flex justify-center">
           <Loader2 className="animate-spin text-[#7A1424]" size={32} />
         </div>
       ) : videos.length === 0 ? (
-        <div className="bg-white border-2 border-[#20232A] p-12 text-center">
+        <div className="glass-panel rounded-xl p-12 text-center">
           <Video className="mx-auto text-gray-300 mb-3" size={40} />
           <p className="font-serif italic text-gray-500">No videos uploaded yet.</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           {videos.map((v) => (
-            <div key={v.id} className="bg-white border-2 border-[#20232A] overflow-hidden group hover:border-[#7A1424] transition">
+            <div key={v.id} className="glass-panel rounded-xl overflow-hidden group hover:border-[#7A1424] transition">
               <div className="aspect-video bg-[#20232A] relative border-b border-gray-200">
                 {isYouTube(v.video_url) ? (
                   <iframe

@@ -264,7 +264,7 @@ export default function PublicationCalendar() {
       )}
 
       {/* HEADER */}
-      <div className="bg-white border-2 border-[#20232A] p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="glass-panel rounded-xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#7A1424]">
             Editorial Planning &bull; Schedules &amp; Deadlines
@@ -333,11 +333,11 @@ export default function PublicationCalendar() {
 
       {/* CALENDAR VIEW */}
       {loading ? (
-        <div className="bg-white border-2 border-[#20232A] p-10 text-center text-sm font-serif italic text-gray-500">
+        <div className="glass-panel rounded-xl p-10 text-center text-sm font-serif italic text-gray-500">
           Loading publication schedule...
         </div>
       ) : viewMode === "monthly" ? (
-        <div className="bg-white border-2 border-[#20232A] overflow-x-auto">
+        <div className="glass-panel rounded-xl overflow-x-auto">
           <div className="min-w-[720px] grid grid-cols-7 border-b-2 border-[#20232A] bg-[#F5F3EF]">
             {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((d) => (
               <div key={d} className="p-2.5 text-center text-[11px] font-bold uppercase tracking-widest text-[#20232A]">
@@ -407,7 +407,7 @@ export default function PublicationCalendar() {
           {weekDays.map((wd) => {
             const dayItems = unifiedItems.filter((i) => i.date === wd.iso);
             return (
-              <div key={wd.iso} className="bg-white border-2 border-[#20232A] p-3 flex flex-col gap-2 min-h-[220px]">
+              <div key={wd.iso} className="glass-panel rounded-xl p-3 flex flex-col gap-2 min-h-[220px]">
                 <p className="text-[11px] font-bold uppercase tracking-wider text-[#7A1424] border-b border-gray-200 pb-2">
                   {wd.label}
                 </p>
@@ -429,7 +429,7 @@ export default function PublicationCalendar() {
           })}
         </div>
       ) : (
-        <div className="bg-white border-2 border-[#20232A] p-6 space-y-3">
+        <div className="glass-panel rounded-xl p-6 space-y-3">
           <h3 className="font-serif font-black text-lg text-[#20232A]">
             Schedule for {formatDate(selectedDayIso)}
           </h3>

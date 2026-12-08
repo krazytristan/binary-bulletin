@@ -236,7 +236,7 @@ export default function EditorialBoard() {
         </div>
       )}
 
-      <div className="bg-white border-2 border-[#20232A] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="glass-panel rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#7A1424]">
             Masthead &amp; Contributors
@@ -263,11 +263,11 @@ export default function EditorialBoard() {
       </div>
 
       {loading ? (
-        <div className="bg-white border-2 border-[#20232A] p-10 text-center text-sm font-serif italic text-gray-500">
+        <div className="glass-panel rounded-xl p-10 text-center text-sm font-serif italic text-gray-500">
           Loading editorial board...
         </div>
       ) : members.length === 0 ? (
-        <div className="bg-white border-2 border-[#20232A] p-10 text-center space-y-2">
+        <div className="glass-panel rounded-xl p-10 text-center space-y-2">
           <Award size={32} className="mx-auto text-gray-300" />
           <p className="font-serif font-bold text-[#20232A]">No verified editorial board appointments added yet.</p>
           <p className="text-xs text-gray-500">
@@ -277,7 +277,7 @@ export default function EditorialBoard() {
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
           {members.map((m) => (
-            <div key={m.id} className="bg-white border-2 border-[#20232A] p-5 flex flex-col justify-between gap-4">
+            <div key={m.id} className="glass-panel rounded-xl p-5 flex flex-col justify-between gap-4">
               <div className="flex items-start gap-4">
                 {m.photo_url ? (
                   <SmartImage

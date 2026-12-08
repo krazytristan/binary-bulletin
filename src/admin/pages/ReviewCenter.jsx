@@ -314,7 +314,7 @@ export default function ReviewCenter() {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         {/* LEFT QUEUE */}
-        <div className="lg:col-span-4 bg-white border-2 border-[#20232A] flex flex-col max-h-[78vh]">
+        <div className="lg:col-span-4 glass-panel rounded-xl flex flex-col max-h-[78vh]">
           <div className="p-4 border-b-2 border-[#20232A] bg-[#F5F3EF] flex items-center justify-between gap-2">
             <div>
               <h2 className="font-serif font-black text-base uppercase text-[#20232A]">
@@ -374,14 +374,14 @@ export default function ReviewCenter() {
         {/* RIGHT WORKSPACE */}
         <div className="lg:col-span-8 space-y-5">
           {!selectedArticle ? (
-            <div className="bg-white border-2 border-[#20232A] p-12 text-center">
+            <div className="glass-panel rounded-xl p-12 text-center">
               <FileText size={32} className="mx-auto text-gray-300 mb-3" />
               <p className="font-serif text-gray-600">Select an article from the review queue.</p>
             </div>
           ) : (
             <>
               {/* ARTICLE HEADER & TABS */}
-              <div className="bg-white border-2 border-[#20232A] p-5">
+              <div className="glass-panel rounded-xl p-5">
                 <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
                   <div className="flex items-center gap-2">
                     <span className="text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 bg-[#7A1424] text-white">
@@ -434,7 +434,7 @@ export default function ReviewCenter() {
               {/* TAB CONTENT */}
               {activeTab === "article" && (
                 <div className="grid grid-cols-1 xl:grid-cols-12 gap-5">
-                  <div className="xl:col-span-7 bg-white border-2 border-[#20232A] p-6 space-y-4">
+                  <div className="xl:col-span-7 glass-panel rounded-xl p-6 space-y-4">
                     {selectedArticle.image_url && (
                       <figure>
                         <SmartImage
@@ -479,7 +479,7 @@ export default function ReviewCenter() {
                   {/* CHECKLIST + FACT-CHECK + DECISION */}
                   <div className="xl:col-span-5 space-y-4">
                     {/* COMPLETENESS & GRAMMAR CHECKLIST */}
-                    <div className="bg-white border-2 border-[#20232A] p-4 space-y-3">
+                    <div className="glass-panel rounded-xl p-4 space-y-3">
                       <h3 className="text-xs font-bold uppercase tracking-widest text-[#7A1424] flex items-center gap-1.5">
                         <Sparkles size={14} /> Completeness &amp; Quality Checks
                       </h3>
@@ -515,7 +515,7 @@ export default function ReviewCenter() {
                     </div>
 
                     {/* FACT-CHECKING STATUS */}
-                    <div className="bg-white border-2 border-[#20232A] p-4 space-y-3">
+                    <div className="glass-panel rounded-xl p-4 space-y-3">
                       <h3 className="text-xs font-bold uppercase tracking-widest text-[#7A1424] flex items-center gap-1.5">
                         <ShieldCheck size={14} /> Fact-Checking Desk
                       </h3>
@@ -611,7 +611,7 @@ export default function ReviewCenter() {
               )}
 
               {activeTab === "comments" && (
-                <div className="bg-white border-2 border-[#20232A] p-6 space-y-4">
+                <div className="glass-panel rounded-xl p-6 space-y-4">
                   <form onSubmit={handleAddComment} className="flex gap-2">
                     <input
                       type="text"
@@ -650,7 +650,7 @@ export default function ReviewCenter() {
               )}
 
               {activeTab === "revisions" && (
-                <div className="bg-white border-2 border-[#20232A] p-6 divide-y divide-gray-200">
+                <div className="glass-panel rounded-xl p-6 divide-y divide-gray-200">
                   {revisions.length === 0 ? (
                     <p className="text-xs font-serif italic text-gray-500">No revision snapshots recorded yet.</p>
                   ) : (
@@ -671,7 +671,7 @@ export default function ReviewCenter() {
               )}
 
               {activeTab === "history" && (
-                <div className="bg-white border-2 border-[#20232A] p-6 divide-y divide-gray-200">
+                <div className="glass-panel rounded-xl p-6 divide-y divide-gray-200">
                   {history.length === 0 ? (
                     <p className="text-xs font-serif italic text-gray-500">No approval transitions recorded yet.</p>
                   ) : (

@@ -170,9 +170,9 @@ export default function Sidebar({ setSidebarOpen, role = "Staff Writer" }) {
   ];
 
   return (
-    <div className="w-full h-full bg-white flex flex-col border-r-2 border-[#20232A] font-sans">
+    <div className="w-full h-full bg-white/80 backdrop-blur-xl flex flex-col border-r border-[#20232A]/15 font-sans">
       {/* BRANDING SECTION */}
-      <div className="px-4 sm:px-6 py-4 sm:py-5 border-b-2 border-[#7A1424] bg-[#7A1424] text-white flex items-center justify-between gap-2">
+      <div className="px-4 sm:px-6 py-4 sm:py-5 border-b border-white/15 bg-[#7A1424]/95 backdrop-blur-xl text-white flex items-center justify-between gap-2">
         <div className="flex items-center gap-3 min-w-0">
           <img
             src="/binary-logo.png"
@@ -215,10 +215,10 @@ export default function Sidebar({ setSidebarOpen, role = "Staff Writer" }) {
                     to={link.path}
                     onClick={() => setSidebarOpen?.(false)}
                     className={({ isActive }) =>
-                      `flex items-center gap-3 px-3 min-h-[40px] py-2 text-[11px] font-bold uppercase tracking-wider transition-all ${
+                      `flex items-center gap-3 px-3 min-h-[40px] py-2 rounded-lg text-[11px] font-bold uppercase tracking-wider transition-all ${
                         isActive
-                          ? "bg-[#7A1424] text-white"
-                          : "text-[#20232A] hover:bg-[#F5F3EF] hover:text-[#7A1424]"
+                          ? "bg-[#7A1424] text-white shadow-md shadow-[#7A1424]/25"
+                          : "text-[#20232A] hover:bg-[#7A1424]/10 hover:text-[#7A1424]"
                       }`
                     }
                   >

@@ -225,7 +225,7 @@ export default function Events() {
   return (
     <div className="space-y-6">
       {/* HEADER SECTION */}
-      <div className="bg-white border-2 border-[#20232A] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="glass-panel rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#7A1424]">
             Newsroom Desk &bull; Campus Schedule
@@ -259,7 +259,7 @@ export default function Events() {
       </div>
 
       {/* TABLE/LIST (Mobile Cards + Desktop Table) */}
-      <div className="bg-white border-2 border-[#20232A] overflow-hidden">
+      <div className="glass-panel rounded-xl overflow-hidden">
         {loading ? (
           <div className="p-20 flex justify-center"><Loader2 className="animate-spin text-[#7A1424]" size={32} /></div>
         ) : filteredEvents.length === 0 ? (

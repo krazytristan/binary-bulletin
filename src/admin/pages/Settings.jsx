@@ -348,7 +348,7 @@ export default function Settings() {
       )}
 
       {/* Unified Newsroom Header */}
-      <div className="bg-white border-2 border-[#20232A] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="glass-panel rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#7A1424]">
             Account &amp; Newsroom Configuration
@@ -397,7 +397,7 @@ export default function Settings() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* LEFT: PROFILE OVERVIEW & ROLE PERMISSIONS */}
           <div className="lg:col-span-5 space-y-5">
-            <div className="bg-white border-2 border-[#20232A] overflow-hidden">
+            <div className="glass-panel rounded-xl overflow-hidden">
               <div className="bg-[#7A1424] px-5 py-4 text-white flex items-center justify-between">
                 <span className="text-[10px] font-bold uppercase tracking-[0.2em]">
                   Newsroom Identity
@@ -470,7 +470,7 @@ export default function Settings() {
             </div>
 
             {/* AUTHORIZED CAPABILITIES */}
-            <div className="bg-white border-2 border-[#20232A] p-5 space-y-3">
+            <div className="glass-panel rounded-xl p-5 space-y-3">
               <h3 className="text-xs font-black uppercase tracking-wider text-[#20232A] border-b border-gray-200 pb-2">
                 Authorized Permissions
               </h3>
@@ -508,7 +508,7 @@ export default function Settings() {
           <div className="lg:col-span-7 space-y-6">
             <form
               onSubmit={handleSaveProfile}
-              className="bg-white border-2 border-[#20232A] p-6 space-y-5 text-xs"
+              className="glass-panel rounded-xl p-6 space-y-5 text-xs"
             >
               <div className="border-b border-gray-200 pb-3">
                 <h3 className="font-serif font-black text-lg uppercase text-[#20232A]">
@@ -580,7 +580,7 @@ export default function Settings() {
             {/* SECURITY & PASSWORD */}
             <form
               onSubmit={handleChangePassword}
-              className="bg-white border-2 border-[#20232A] p-6 space-y-4 text-xs"
+              className="glass-panel rounded-xl p-6 space-y-4 text-xs"
             >
               <div className="border-b border-gray-200 pb-3 flex flex-wrap items-center justify-between gap-2">
                 <div>
@@ -675,7 +675,7 @@ export default function Settings() {
 
           <form onSubmit={handleSaveSystem} className="space-y-5 text-xs">
             {/* Publication Identity & Branding */}
-            <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-3.5">
+            <div className="glass-panel rounded-xl p-5 space-y-3.5">
               <h2 className="text-xs font-black uppercase tracking-wider text-slate-900">
                 Publication Identity &amp; Branding
               </h2>
@@ -779,7 +779,7 @@ export default function Settings() {
             </div>
 
             {/* Workflow, Comments & SEO Policies */}
-            <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-3.5">
+            <div className="glass-panel rounded-xl p-5 space-y-3.5">
               <h2 className="text-xs font-black uppercase tracking-wider text-slate-900">
                 Editorial Policy, Moderation &amp; SEO
               </h2>
@@ -906,7 +906,7 @@ export default function Settings() {
             </div>
 
             {/* Legal & Backup */}
-            <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-3.5">
+            <div className="glass-panel rounded-xl p-5 space-y-3.5">
               <h2 className="text-xs font-black uppercase tracking-wider text-slate-900">
                 Governance &amp; Database Backup
               </h2>

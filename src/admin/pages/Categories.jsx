@@ -307,7 +307,7 @@ export default function Categories() {
         </div>
       )}
 
-      <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+      <div className="glass-panel rounded-xl overflow-hidden">
         {loading ? (
           <div className="p-10 text-center text-xs text-slate-500">
             Loading sections...

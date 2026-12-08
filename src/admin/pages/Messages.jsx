@@ -115,7 +115,7 @@ export default function Messages() {
   return (
     <div className="space-y-6 flex flex-col lg:h-[calc(100vh-128px)]">
       {/* Header Area */}
-      <div className="bg-white border-2 border-[#20232A] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shrink-0">
+      <div className="glass-panel rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shrink-0">
         <div>
           <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#7A1424]">
             Engagement &amp; Standards &bull; Inbox
@@ -133,7 +133,7 @@ export default function Messages() {
       </div>
 
       {/* Main Interface Grid (Mobile Master-Detail Switch + Desktop Split) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-0 bg-white border-2 border-[#20232A] overflow-hidden flex-1 min-h-[420px]">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-0 glass-panel rounded-xl overflow-hidden flex-1 min-h-[420px]">
           
           {/* Message List Panel */}
           <div className={`lg:col-span-4 lg:border-r-2 border-[#20232A] flex-col bg-white ${selectedMessage ? "hidden lg:flex" : "flex"}`}>

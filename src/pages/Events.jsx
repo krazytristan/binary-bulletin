@@ -69,7 +69,7 @@ export default function Events() {
   }, [selectedItem]);
 
   return (
-    <div className="min-h-screen bg-[#F5F3EF] text-[#111827] font-sans antialiased selection:bg-[#7A1424] selection:text-white flex flex-col">
+    <div className="min-h-screen bg-transparent text-[#111827] font-sans antialiased selection:bg-[#7A1424] selection:text-white flex flex-col">
       <Navbar />
 
       <main className="max-w-7xl mx-auto px-6 py-12 flex-1 w-full flex flex-col relative">
@@ -102,7 +102,7 @@ export default function Events() {
                 return (
                   <article
                     key={item.id}
-                    className="bg-white border-2 border-[#20232A] shadow-[4px_4px_0px_0px_rgba(122,20,36,1)] hover:shadow-[6px_6px_0px_0px_rgba(122,20,36,1)] flex flex-col transition-all group overflow-hidden"
+                    className="glass-panel rounded-xl shadow-[4px_4px_0px_0px_rgba(122,20,36,1)] hover:shadow-[6px_6px_0px_0px_rgba(122,20,36,1)] flex flex-col transition-all group overflow-hidden"
                   >
                     {/* Image Top */}
                     {item.image_url ? (
@@ -184,7 +184,7 @@ export default function Events() {
                 <button
                   type="button"
                   onClick={() => setShowAll(!showAll)}
-                  className="px-8 py-3 bg-white border-2 border-[#20232A] text-[#7A1424] text-xs font-bold uppercase tracking-widest hover:bg-[#A52A36] hover:text-white hover:border-red-900 transition-all shadow-[4px_4px_0px_0px_rgba(122,20,36,1)] hover:shadow-[4px_4px_0px_0px_rgba(127,29,29,1)]"
+                  className="px-8 py-3 glass-panel rounded-xl text-[#7A1424] text-xs font-bold uppercase tracking-widest hover:bg-[#A52A36] hover:text-white hover:border-red-900 transition-all shadow-[4px_4px_0px_0px_rgba(122,20,36,1)] hover:shadow-[4px_4px_0px_0px_rgba(127,29,29,1)]"
                 >
                   {showAll ? "Show Fewer Events" : `View All ${events.length} Events`}
                 </button>
@@ -201,7 +201,7 @@ export default function Events() {
           onClick={() => setSelectedItem(null)}
         >
           <div
-            className="bg-[#F5F3EF] w-full max-w-4xl max-h-[94dvh] sm:max-h-[90dvh] overflow-y-auto shadow-2xl border-t-4 sm:border-4 border-[#20232A] relative flex flex-col custom-scrollbar"
+            className="bg-transparent w-full max-w-4xl max-h-[94dvh] sm:max-h-[90dvh] overflow-y-auto shadow-2xl border-t-4 sm:border-4 border-[#20232A] relative flex flex-col custom-scrollbar"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="sticky top-0 z-10 bg-white/95 backdrop-blur border-b border-gray-200 px-4 sm:px-6 py-3 flex items-center justify-between gap-3">

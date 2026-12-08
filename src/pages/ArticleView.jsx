@@ -407,7 +407,7 @@ export default function ArticleView() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#F5F3EF] flex flex-col">
+      <div className="min-h-screen bg-transparent flex flex-col">
         <Navbar />
         <div className="flex-1 flex items-center justify-center font-serif italic text-gray-500">
           Loading dispatch...
@@ -419,10 +419,10 @@ export default function ArticleView() {
 
   if (!article) {
     return (
-      <div className="min-h-screen bg-[#F5F3EF] flex flex-col">
+      <div className="min-h-screen bg-transparent flex flex-col">
         <Navbar />
         <main className="flex-1 flex items-center justify-center px-6 py-20">
-          <div className="bg-white border-2 border-[#20232A] p-8 text-center max-w-md">
+          <div className="glass-panel rounded-xl p-8 text-center max-w-md">
             <Newspaper size={36} className="mx-auto text-[#7A1424] mb-3" />
             <h1 className="font-serif font-black text-2xl uppercase text-[#20232A] mb-2">
               Article Not Available
@@ -449,7 +449,7 @@ export default function ArticleView() {
   const shareTitle = encodeURIComponent(cleanEditorialText(article.title));
 
   return (
-    <div className="min-h-screen bg-[#F5F3EF] text-[#20232A] font-sans flex flex-col">
+    <div className="min-h-screen bg-transparent text-[#20232A] font-sans flex flex-col">
       {/* READING PROGRESS INDICATOR */}
       <div className="fixed top-0 left-0 right-0 h-1 bg-transparent z-[60] pointer-events-none">
         <div
@@ -498,7 +498,7 @@ export default function ArticleView() {
                   className={`px-2.5 py-1.5 text-[11px] font-bold transition min-h-[36px] ${
                     fontScale === opt.id
                       ? "bg-[#7A1424] text-white"
-                      : "text-[#20232A] hover:bg-[#F5F3EF]"
+                      : "text-[#20232A] hover:bg-transparent"
                   }`}
                 >
                   {opt.label}
@@ -534,7 +534,7 @@ export default function ArticleView() {
         <div className={readingMode ? "max-w-[74ch] mx-auto" : "grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start"}>
           {/* MAIN ARTICLE COLUMN */}
           <div className={`${readingMode ? "w-full" : "lg:col-span-8"} space-y-8 min-w-0`}>
-            <article className="bg-white border-2 border-[#20232A] p-4 sm:p-8 lg:p-10 space-y-6 overflow-hidden">
+            <article className="glass-panel rounded-xl p-4 sm:p-8 lg:p-10 space-y-6 overflow-hidden">
               {/* CATEGORY, EDITORIAL APPROACH & FACT-CHECK */}
               <div className="flex flex-wrap items-center gap-2">
                 <Link
@@ -548,8 +548,8 @@ export default function ArticleView() {
                     isOpinion
                       ? "bg-amber-50 text-amber-900 border-amber-300"
                       : isLiterary
-                      ? "bg-[#F5F3EF] text-[#7A1424] border-[#7A1424]/30"
-                      : "bg-[#F5F3EF] text-[#20232A] border-gray-300"
+                      ? "bg-transparent text-[#7A1424] border-[#7A1424]/30"
+                      : "bg-transparent text-[#20232A] border-gray-300"
                   }`}
                 >
                   {isOpinion
@@ -643,14 +643,14 @@ export default function ArticleView() {
                 <figure className="space-y-2">
                   <div
                     onClick={() => setLightboxImage(article.image_url)}
-                    className="cursor-zoom-in bg-[#F5F3EF] border border-gray-200"
+                    className="cursor-zoom-in bg-transparent border border-gray-200"
                   >
                     <SmartImage
                       src={article.image_url}
                       alt={article.image_caption || cleanEditorialText(article.title)}
                       mode="article"
                       fit="contain"
-                      containerClassName="w-full max-h-[520px] bg-[#F5F3EF]"
+                      containerClassName="w-full max-h-[520px] bg-transparent"
                     />
                   </div>
                   {(article.image_caption || article.image_credit) && (
@@ -666,7 +666,7 @@ export default function ArticleView() {
 
               {/* PULL QUOTE */}
               {article.pull_quote && (
-                <blockquote className="my-6 bg-[#F5F3EF] border-l-4 border-[#7A1424] p-5 font-serif italic text-xl text-[#20232A] flex gap-3">
+                <blockquote className="my-6 bg-transparent border-l-4 border-[#7A1424] p-5 font-serif italic text-xl text-[#20232A] flex gap-3">
                   <Quote size={24} className="text-[#7A1424] shrink-0 mt-1" />
                   <span>&ldquo;{article.pull_quote}&rdquo;</span>
                 </blockquote>
@@ -682,7 +682,7 @@ export default function ArticleView() {
                 <div
                   className={`space-y-5 max-w-[68ch] break-words ${
                     isLiterary
-                      ? "font-serif italic text-base sm:text-xl leading-[2.0] text-[#20232A] whitespace-pre-line bg-[#F5F3EF]/60 p-4 sm:p-8 border-l-4 border-[#7A1424]"
+                      ? "font-serif italic text-base sm:text-xl leading-[2.0] text-[#20232A] whitespace-pre-line bg-transparent/60 p-4 sm:p-8 border-l-4 border-[#7A1424]"
                       : `font-sans ${fontSizeClass} text-[#20232A]`
                   }`}
                 >
@@ -698,7 +698,7 @@ export default function ArticleView() {
                       return (
                         <blockquote
                           key={idx}
-                          className="border-l-4 border-[#7A1424] pl-5 py-2 my-4 font-serif italic text-lg text-gray-700 bg-[#F5F3EF]"
+                          className="border-l-4 border-[#7A1424] pl-5 py-2 my-4 font-serif italic text-lg text-gray-700 bg-transparent"
                         >
                           {renderInlineMarkdown(block.text)}
                         </blockquote>
@@ -719,7 +719,7 @@ export default function ArticleView() {
                             alt={block.alt}
                             mode="article"
                             fit="contain"
-                            containerClassName="w-full max-h-[420px] bg-[#F5F3EF]"
+                            containerClassName="w-full max-h-[420px] bg-transparent"
                           />
                           {block.alt && <figcaption className="text-xs text-gray-500 mt-1 not-italic">{block.alt}</figcaption>}
                         </figure>
@@ -738,7 +738,7 @@ export default function ArticleView() {
 
               {/* AUTHOR PROFILE BOX */}
               {article.author_name && (
-                <div className="mt-8 p-5 bg-[#F5F3EF] border border-gray-300 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="mt-8 p-5 bg-transparent border border-gray-300 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div className="flex items-start gap-3">
                     {authorBio?.photo_url ? (
                       <SmartImage
@@ -786,7 +786,7 @@ export default function ArticleView() {
                       <Link
                         key={tag}
                         to={`/news?q=${encodeURIComponent(tag)}`}
-                        className="px-2.5 py-1 bg-[#F5F3EF] border border-gray-300 text-[11px] font-semibold text-[#20232A] hover:border-[#7A1424]"
+                        className="px-2.5 py-1 bg-transparent border border-gray-300 text-[11px] font-semibold text-[#20232A] hover:border-[#7A1424]"
                       >
                         #{tag}
                       </Link>
@@ -794,7 +794,7 @@ export default function ArticleView() {
                   </div>
                 )}
 
-                <div className="flex flex-wrap items-center justify-between gap-4 bg-[#F5F3EF] p-4 border border-gray-200">
+                <div className="flex flex-wrap items-center justify-between gap-4 bg-transparent p-4 border border-gray-200">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="text-[11px] font-bold uppercase tracking-wider text-gray-600 mr-1">
                       Reader Reaction:
@@ -836,7 +836,7 @@ export default function ArticleView() {
                 {prevArticle ? (
                   <Link
                     to={`/article/${prevArticle.slug || prevArticle.id}`}
-                    className="bg-white border-2 border-[#20232A] p-4 hover:border-[#7A1424] transition"
+                    className="glass-panel rounded-xl p-4 hover:border-[#7A1424] transition"
                   >
                     <span className="text-[10px] font-bold uppercase tracking-widest text-gray-500 flex items-center gap-1">
                       <ChevronLeft size={12} /> Previous Story
@@ -851,7 +851,7 @@ export default function ArticleView() {
                 {nextArticle && (
                   <Link
                     to={`/article/${nextArticle.slug || nextArticle.id}`}
-                    className="bg-white border-2 border-[#20232A] p-4 hover:border-[#7A1424] transition text-right"
+                    className="glass-panel rounded-xl p-4 hover:border-[#7A1424] transition text-right"
                   >
                     <span className="text-[10px] font-bold uppercase tracking-widest text-gray-500 inline-flex items-center gap-1">
                       Next Story <ChevronRight size={12} />
@@ -866,12 +866,12 @@ export default function ArticleView() {
 
             {/* COMMENTS SECTION */}
             {article.sourceType === "article" && (
-              <section className="bg-white border-2 border-[#20232A] p-6 sm:p-8 space-y-6">
+              <section className="glass-panel rounded-xl p-6 sm:p-8 space-y-6">
                 <h2 className="font-serif font-black text-xl uppercase text-[#20232A] flex items-center gap-2">
                   <MessageSquare size={18} className="text-[#7A1424]" /> Reader Discussion ({comments.length})
                 </h2>
 
-                <form onSubmit={handleCommentSubmit} className="space-y-3 bg-[#F5F3EF] p-4 border border-gray-200">
+                <form onSubmit={handleCommentSubmit} className="space-y-3 bg-transparent p-4 border border-gray-200">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <input
                       type="text"
@@ -931,7 +931,7 @@ export default function ArticleView() {
             <aside className="lg:col-span-4 space-y-6 lg:sticky lg:top-20 no-print">
             {/* RELATED STORIES */}
             {related.length > 0 && (
-              <div className="bg-white border-2 border-[#20232A] p-5">
+              <div className="glass-panel rounded-xl p-5">
                 <h2 className="font-serif font-black text-base uppercase tracking-wider text-[#20232A] border-b-2 border-[#7A1424] pb-2 mb-4 flex items-center gap-2">
                   <BookOpen size={15} className="text-[#7A1424]" /> Related in {article.category}
                 </h2>
@@ -956,7 +956,7 @@ export default function ArticleView() {
 
             {/* MORE FROM AUTHOR */}
             {moreByAuthor.length > 0 && (
-              <div className="bg-white border-2 border-[#20232A] p-5">
+              <div className="glass-panel rounded-xl p-5">
                 <h2 className="font-serif font-black text-base uppercase tracking-wider text-[#20232A] border-b-2 border-[#20232A] pb-2 mb-4">
                   More by {article.author_name}
                 </h2>
@@ -981,7 +981,7 @@ export default function ArticleView() {
 
             {/* MOST READ / TRENDING */}
             {trending.length > 0 && (
-              <div className="bg-[#20232A] text-white p-5 border-2 border-[#20232A]">
+              <div className="glass-dark text-white p-5 rounded-xl">
                 <h2 className="font-serif font-black text-base uppercase tracking-wider border-b border-white/15 pb-2 mb-4 flex items-center gap-2">
                   <TrendingUp size={15} className="text-[#A52A36]" /> Trending Campus Stories
                 </h2>

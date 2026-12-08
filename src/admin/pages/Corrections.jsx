@@ -153,7 +153,7 @@ export default function Corrections() {
         </div>
       )}
 
-      <div className="bg-white border-2 border-[#20232A] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="glass-panel rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#7A1424]">
             Journalistic Accountability
@@ -180,18 +180,18 @@ export default function Corrections() {
       </div>
 
       {loading ? (
-        <div className="bg-white border-2 border-[#20232A] p-10 text-center text-sm font-serif italic text-gray-500">
+        <div className="glass-panel rounded-xl p-10 text-center text-sm font-serif italic text-gray-500">
           Loading corrections...
         </div>
       ) : corrections.length === 0 ? (
-        <div className="bg-white border-2 border-[#20232A] p-10 text-center">
+        <div className="glass-panel rounded-xl p-10 text-center">
           <AlertOctagon size={32} className="mx-auto text-gray-300 mb-3" />
           <p className="font-serif font-bold text-[#20232A]">No correction notices logged.</p>
         </div>
       ) : (
         <div className="space-y-3">
           {corrections.map((c) => (
-            <div key={c.id} className="bg-white border-2 border-[#20232A] p-5 flex flex-col md:flex-row md:items-start justify-between gap-4">
+            <div key={c.id} className="glass-panel rounded-xl p-5 flex flex-col md:flex-row md:items-start justify-between gap-4">
               <div className="space-y-1.5">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="text-[10px] font-bold uppercase px-2 py-0.5 bg-[#7A1424] text-white">

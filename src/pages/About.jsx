@@ -89,7 +89,7 @@ export default function About() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#F5F3EF] text-[#111827] font-sans antialiased selection:bg-[#7A1424] selection:text-white flex flex-col">
+    <div className="min-h-screen bg-transparent text-[#111827] font-sans antialiased selection:bg-[#7A1424] selection:text-white flex flex-col">
       <Navbar />
 
       <main className="max-w-4xl mx-auto px-3.5 sm:px-6 py-8 sm:py-12 md:py-20 flex-1 w-full">
@@ -131,7 +131,7 @@ export default function About() {
                   {boardMembers.map((member, idx) => (
                     <div
                       key={idx}
-                      className="bg-white border border-gray-200 p-4 text-center"
+                      className="glass-card rounded-xl p-4 text-center"
                     >
                       <p className="font-serif font-bold text-[#7A1424] text-base">
                         {member.name}
@@ -195,7 +195,7 @@ export default function About() {
                 {standards.map((item) => (
                   <div
                     key={item.title}
-                    className="bg-white border-2 border-[#20232A] p-6 shadow-[4px_4px_0px_0px_rgba(122,20,36,1)]"
+                    className="glass-panel rounded-xl p-6 shadow-[4px_4px_0px_0px_rgba(122,20,36,1)]"
                   >
                     <div className="flex items-center gap-2.5 mb-3">
                       {item.icon}

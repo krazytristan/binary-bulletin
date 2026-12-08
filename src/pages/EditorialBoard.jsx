@@ -51,7 +51,7 @@ export default function EditorialBoardPage() {
   }, [members]);
 
   return (
-    <div className="min-h-screen bg-[#F5F3EF] text-[#20232A] font-sans flex flex-col">
+    <div className="min-h-screen bg-transparent text-[#20232A] font-sans flex flex-col">
       <Navbar />
 
       <main className="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-14 flex-1 w-full space-y-12">
@@ -68,11 +68,11 @@ export default function EditorialBoardPage() {
         </header>
 
         {loading ? (
-          <div className="bg-white border-2 border-[#20232A] p-12 text-center font-serif italic text-gray-500">
+          <div className="glass-panel rounded-xl p-12 text-center font-serif italic text-gray-500">
             Loading verified Editorial Board roster...
           </div>
         ) : members.length === 0 ? (
-          <div className="bg-white border-2 border-[#20232A] p-10 text-center space-y-4">
+          <div className="glass-panel rounded-xl p-10 text-center space-y-4">
             <Users size={36} className="mx-auto text-[#7A1424]" />
             <h2 className="font-serif font-bold text-2xl text-[#20232A]">
               Editorial Board Roster Pending Verification
@@ -86,7 +86,7 @@ export default function EditorialBoardPage() {
               </p>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
                 {EDITORIAL_BOARD_POSITIONS.map((pos) => (
-                  <div key={pos.title} className="p-2.5 bg-[#F5F3EF] border border-gray-200 font-semibold text-[#20232A]">
+                  <div key={pos.title} className="p-2.5 bg-transparent border border-gray-200 font-semibold text-[#20232A]">
                     {pos.title}
                   </div>
                 ))}
@@ -104,7 +104,7 @@ export default function EditorialBoardPage() {
                   </h2>
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
                     {group.members.map((m) => (
-                      <div key={m.id} className="bg-white border-2 border-[#20232A] p-5 flex flex-col justify-between gap-4">
+                      <div key={m.id} className="glass-panel rounded-xl p-5 flex flex-col justify-between gap-4">
                         <div className="flex items-start gap-4">
                           {m.photo_url ? (
                             <SmartImage
@@ -154,7 +154,7 @@ export default function EditorialBoardPage() {
           </div>
         )}
 
-        <section className="bg-[#20232A] text-white p-6 sm:p-8 border-2 border-[#20232A] flex flex-col sm:flex-row items-center justify-between gap-4">
+        <section className="glass-dark text-white p-6 sm:p-8 rounded-xl flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-start gap-3">
             <BookOpen size={24} className="text-[#A52A36] shrink-0 mt-1" />
             <div>

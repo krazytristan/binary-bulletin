@@ -40,11 +40,11 @@ export default function ResponsiveModal({
       aria-modal="true"
     >
       <div
-        className={`bg-white w-full ${maxWidthClass} max-h-[94dvh] sm:max-h-[92dvh] rounded-t-2xl sm:rounded-2xl flex flex-col shadow-2xl border border-slate-200 overflow-hidden`}
+        className={`bg-white/92 backdrop-blur-2xl w-full ${maxWidthClass} max-h-[94dvh] sm:max-h-[92dvh] rounded-t-2xl sm:rounded-2xl flex flex-col shadow-2xl border border-[#20232A]/20 overflow-hidden`}
         onClick={(e) => e.stopPropagation()}
       >
         {(title || subtitle || headerBadge || headerActions || onClose) && (
-          <div className="px-4 sm:px-6 py-3 sm:py-4 border-b border-slate-200 bg-slate-50 flex items-center justify-between gap-3 shrink-0">
+          <div className="px-4 sm:px-6 py-3 sm:py-4 border-b border-[#20232A]/10 bg-white/60 backdrop-blur-md flex items-center justify-between gap-3 shrink-0">
             <div className="min-w-0 flex-1">
               {(subtitle || headerBadge) && (
                 <div className="flex flex-wrap items-center gap-2 mb-0.5">

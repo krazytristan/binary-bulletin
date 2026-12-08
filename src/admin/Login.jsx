@@ -243,7 +243,7 @@ export default function Login() {
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.3 }}
-          className="w-full max-w-md bg-white border-2 border-[#20232A] p-6 sm:p-8 shadow-[6px_6px_0px_0px_rgba(122,20,36,1)]"
+          className="w-full max-w-md glass-panel rounded-xl p-6 sm:p-8 shadow-[6px_6px_0px_0px_rgba(122,20,36,1)]"
         >
           {/* MOBILE / TABLET BRAND HEADER */}
           <div className="lg:hidden flex items-center gap-3 pb-5 mb-5 border-b border-gray-200">

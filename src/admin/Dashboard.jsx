@@ -393,7 +393,7 @@ export default function Dashboard() {
             <Link
               key={card.label}
               to={card.to}
-              className="group bg-white border border-slate-200 rounded-xl p-4 hover:border-blue-300 hover:shadow-sm transition flex flex-col justify-between"
+              className="group glass-panel rounded-xl p-4 hover:border-blue-300 hover:shadow-sm transition flex flex-col justify-between"
             >
               <div className="flex items-center justify-between mb-3">
                 <span
@@ -420,7 +420,7 @@ export default function Dashboard() {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
         <Link
           to="/admin-panel/events"
-          className="bg-white border border-slate-200 rounded-xl px-4 py-3 flex items-center justify-between hover:border-slate-300 transition"
+          className="glass-panel rounded-xl px-4 py-3 flex items-center justify-between hover:border-slate-300 transition"
         >
           <div className="flex items-center gap-3">
             <Calendar className="w-4 h-4 text-[#7A1424]" />
@@ -435,7 +435,7 @@ export default function Dashboard() {
 
         <Link
           to="/admin-panel/announcements"
-          className="bg-white border border-slate-200 rounded-xl px-4 py-3 flex items-center justify-between hover:border-slate-300 transition"
+          className="glass-panel rounded-xl px-4 py-3 flex items-center justify-between hover:border-slate-300 transition"
         >
           <div className="flex items-center gap-3">
             <Megaphone className="w-4 h-4 text-amber-600" />
@@ -450,7 +450,7 @@ export default function Dashboard() {
 
         <Link
           to="/admin-panel/messages"
-          className="bg-white border border-slate-200 rounded-xl px-4 py-3 flex items-center justify-between hover:border-slate-300 transition"
+          className="glass-panel rounded-xl px-4 py-3 flex items-center justify-between hover:border-slate-300 transition"
         >
           <div className="flex items-center gap-3">
             <MessageSquare className="w-4 h-4 text-emerald-700" />
@@ -467,7 +467,7 @@ export default function Dashboard() {
       {/* Publication Charts Row */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         {/* Status Pipeline Chart */}
-        <div className="bg-white border border-slate-200 rounded-xl p-5">
+        <div className="glass-panel rounded-xl p-5">
           <div className="flex items-center justify-between mb-4">
             <div>
               <h2 className="text-sm font-black text-slate-900 uppercase tracking-wider">
@@ -509,7 +509,7 @@ export default function Dashboard() {
         </div>
 
         {/* Category Performance Chart */}
-        <div className="bg-white border border-slate-200 rounded-xl p-5">
+        <div className="glass-panel rounded-xl p-5">
           <div className="flex items-center justify-between mb-4">
             <div>
               <h2 className="text-sm font-black text-slate-900 uppercase tracking-wider">
@@ -567,7 +567,7 @@ export default function Dashboard() {
       {/* Main Queues Row: Pending Approval + Upcoming Scheduled + Most Viewed */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
         {/* Pending Approval Requests */}
-        <div className="bg-white border border-slate-200 rounded-xl p-5 flex flex-col">
+        <div className="glass-panel rounded-xl p-5 flex flex-col">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-sm font-black text-slate-900 uppercase tracking-wider">
               Approval Queue
@@ -615,7 +615,7 @@ export default function Dashboard() {
         </div>
 
         {/* Upcoming Scheduled Publications */}
-        <div className="bg-white border border-slate-200 rounded-xl p-5 flex flex-col">
+        <div className="glass-panel rounded-xl p-5 flex flex-col">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-sm font-black text-slate-900 uppercase tracking-wider">
               Scheduled Queue
@@ -651,7 +651,7 @@ export default function Dashboard() {
         </div>
 
         {/* Most Viewed Articles */}
-        <div className="bg-white border border-slate-200 rounded-xl p-5 flex flex-col">
+        <div className="glass-panel rounded-xl p-5 flex flex-col">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-sm font-black text-slate-900 uppercase tracking-wider">
               Most Viewed Articles
@@ -697,7 +697,7 @@ export default function Dashboard() {
       {/* Bottom Row: Recently Submitted + Latest Comments + Recent Activity Logs */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
         {/* Recently Submitted Articles */}
-        <div className="bg-white border border-slate-200 rounded-xl p-5">
+        <div className="glass-panel rounded-xl p-5">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-sm font-black text-slate-900 uppercase tracking-wider">
               Recent Articles
@@ -746,7 +746,7 @@ export default function Dashboard() {
         </div>
 
         {/* Latest Reader Comments */}
-        <div className="bg-white border border-slate-200 rounded-xl p-5">
+        <div className="glass-panel rounded-xl p-5">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-sm font-black text-slate-900 uppercase tracking-wider">
               Latest Reader Comments
@@ -786,7 +786,7 @@ export default function Dashboard() {
         </div>
 
         {/* Recent Editorial Activities */}
-        <div className="bg-white border border-slate-200 rounded-xl p-5">
+        <div className="glass-panel rounded-xl p-5">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-sm font-black text-slate-900 uppercase tracking-wider">
               Recent Editorial Activity

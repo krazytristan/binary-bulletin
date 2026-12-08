@@ -36,7 +36,7 @@ export default function Contact() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F5F3EF] text-[#111827] font-sans antialiased selection:bg-[#7A1424] selection:text-white flex flex-col">
+    <div className="min-h-screen bg-transparent text-[#111827] font-sans antialiased selection:bg-[#7A1424] selection:text-white flex flex-col">
       <Navbar />
 
       <main className="max-w-3xl mx-auto px-3.5 sm:px-6 py-8 sm:py-12 md:py-20 flex-1 w-full">
@@ -53,7 +53,7 @@ export default function Contact() {
         </header>
 
         {submitted ? (
-          <div className="text-center py-12 sm:py-16 bg-white border-2 border-[#20232A] p-6 sm:p-8 shadow-[4px_4px_0px_0px_rgba(122,20,36,1)] md:shadow-[8px_8px_0px_0px_rgba(122,20,36,1)]">
+          <div className="text-center py-12 sm:py-16 glass-panel rounded-xl p-6 sm:p-8 shadow-[4px_4px_0px_0px_rgba(122,20,36,1)] md:shadow-[8px_8px_0px_0px_rgba(122,20,36,1)]">
             <h2 className="text-2xl sm:text-3xl font-serif font-black uppercase mb-4 text-[#7A1424]">
               Correspondence Received
             </h2>
@@ -71,7 +71,7 @@ export default function Contact() {
         ) : (
           <form
             onSubmit={handleSubmit}
-            className="bg-white border-2 border-[#20232A] p-5 sm:p-8 md:p-12 space-y-6 sm:space-y-8 shadow-[4px_4px_0px_0px_rgba(122,20,36,1)] md:shadow-[8px_8px_0px_0px_rgba(122,20,36,1)]"
+            className="glass-panel rounded-xl p-5 sm:p-8 md:p-12 space-y-6 sm:space-y-8 shadow-[4px_4px_0px_0px_rgba(122,20,36,1)] md:shadow-[8px_8px_0px_0px_rgba(122,20,36,1)]"
           >
             <div className="grid md:grid-cols-2 gap-8">
               <div>
@@ -123,7 +123,7 @@ export default function Contact() {
                 name="message"
                 rows="6"
                 placeholder="Write your letter, news tip, or editorial inquiry here..."
-                className="w-full bg-[#F5F3EF] border border-gray-300 p-4 focus:border-red-900 font-serif outline-none transition-all resize-y"
+                className="w-full bg-transparent border border-gray-300 p-4 focus:border-red-900 font-serif outline-none transition-all resize-y"
                 disabled={loading}
               ></textarea>
             </div>

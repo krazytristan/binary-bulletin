@@ -983,7 +983,7 @@ export default function Articles() {
       </ResponsiveFilterBar>
 
       {/* Articles Listing (Mobile Cards + Desktop Table) */}
-      <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+      <div className="glass-panel rounded-xl overflow-hidden">
         {loading ? (
           <div className="p-12 text-center text-xs text-slate-500">
             Loading newsroom articles...

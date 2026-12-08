@@ -175,11 +175,11 @@ export default function ActivityCenter() {
       </div>
 
       {loading ? (
-        <div className="bg-white border border-slate-200 rounded-xl p-10 text-center text-xs text-slate-500">
+        <div className="glass-panel rounded-xl p-10 text-center text-xs text-slate-500">
           Loading newsroom timeline...
         </div>
       ) : tab === "notifications" ? (
-        <div className="bg-white border border-slate-200 rounded-xl divide-y divide-slate-100">
+        <div className="glass-panel rounded-xl divide-y divide-slate-100">
           {filteredNotifs.length === 0 ? (
             <div className="p-10 text-center text-xs text-slate-500">
               No notifications yet.
@@ -229,7 +229,7 @@ export default function ActivityCenter() {
           )}
         </div>
       ) : (
-        <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+        <div className="glass-panel rounded-xl overflow-hidden">
           {filteredLogs.length === 0 ? (
             <div className="p-10 text-center text-xs text-slate-500">
               No administrative actions recorded yet.

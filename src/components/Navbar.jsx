@@ -149,7 +149,7 @@ export default function Navbar() {
   return (
     <nav
       aria-label="Primary Navigation"
-      className={`sticky top-0 z-50 bg-[#7A1424] text-white font-sans border-b-4 border-[#20232A] shadow-sm transition-transform duration-300 ease-in-out ${
+      className={`sticky top-0 z-50 bg-[#7A1424]/92 backdrop-blur-xl text-white font-sans border-b border-white/15 shadow-lg transition-transform duration-300 ease-in-out ${
         navVisible ? "translate-y-0" : "-translate-y-full"
       }`}
     >

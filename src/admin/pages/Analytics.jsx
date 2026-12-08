@@ -529,7 +529,7 @@ export default function Analytics() {
   return (
     <div className="space-y-6 print:space-y-4">
       {/* Unified Header */}
-      <div className="bg-white border-2 border-[#20232A] p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4 print:pb-3">
+      <div className="glass-panel rounded-xl p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4 print:pb-3">
         <div>
           <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#7A1424]">
             Publication Intelligence &bull; Live Metrics
@@ -546,7 +546,7 @@ export default function Analytics() {
           <select
             value={range}
             onChange={(e) => setRange(e.target.value)}
-            className="px-3 py-2 text-xs bg-white border-2 border-[#20232A] font-bold text-[#20232A]"
+            className="px-3 py-2 text-xs glass-panel rounded-xl font-bold text-[#20232A]"
           >
             {DATE_RANGES.map((r) => (
               <option key={r.id} value={r.id}>
@@ -587,7 +587,7 @@ export default function Analytics() {
           { label: "Comments & Reactions", value: filteredComments.length + filteredReactions.length, sub: `${filteredComments.length} comments • ${filteredReactions.length} reactions`, icon: <Users className="w-4 h-4 text-indigo-700" /> },
           { label: "Avg Turnaround", value: avgTurnaroundHours !== null ? `${avgTurnaroundHours}h` : "N/A", sub: `Staff accounts: ${profiles.length}`, icon: <Clock className="w-4 h-4 text-amber-600" /> },
         ].map((kpi) => (
-          <div key={kpi.label} className="bg-white border-2 border-[#20232A] p-4">
+          <div key={kpi.label} className="glass-panel rounded-xl p-4">
             <div className="flex items-center justify-between text-gray-500 mb-2">
               <span className="text-[10px] font-bold uppercase tracking-wider">{kpi.label}</span>
               {kpi.icon}
@@ -602,7 +602,7 @@ export default function Analytics() {
 
       {/* PRIMARY GRAPHS ROW: LINE GRAPH + MONTHLY COLUMN CHART */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <div className="bg-white border-2 border-[#20232A] p-5">
+        <div className="glass-panel rounded-xl p-5">
           <div className="flex items-center justify-between mb-3 border-b border-gray-200 pb-2">
             <div>
               <h3 className="text-xs font-black uppercase tracking-wider text-[#20232A] flex items-center gap-1.5">
@@ -616,7 +616,7 @@ export default function Analytics() {
           <SvgLineChart data={readershipLineSeries} valueLabel="reads" stroke="#7A1424" />
         </div>
 
-        <div className="bg-white border-2 border-[#20232A] p-5">
+        <div className="glass-panel rounded-xl p-5">
           <div className="flex items-center justify-between mb-3 border-b border-gray-200 pb-2">
             <div>
               <h3 className="text-xs font-black uppercase tracking-wider text-[#20232A] flex items-center gap-1.5">
@@ -631,7 +631,7 @@ export default function Analytics() {
 
       {/* SECONDARY GRAPHS ROW: STATUS DONUT + SECTION BAR CHART */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <div className="bg-white border-2 border-[#20232A] p-5">
+        <div className="glass-panel rounded-xl p-5">
           <div className="flex items-center justify-between mb-4 border-b border-gray-200 pb-2">
             <h3 className="text-xs font-black uppercase tracking-wider text-[#20232A] flex items-center gap-1.5">
               <PieChart className="w-4 h-4 text-[#7A1424]" /> Editorial Workflow Distribution
@@ -640,7 +640,7 @@ export default function Analytics() {
           <SvgDonutChart segments={statusDonutSegments} />
         </div>
 
-        <div className="bg-white border-2 border-[#20232A] p-5">
+        <div className="glass-panel rounded-xl p-5">
           <div className="flex items-center justify-between mb-4 border-b border-gray-200 pb-2">
             <h3 className="text-xs font-black uppercase tracking-wider text-[#20232A] flex items-center gap-1.5">
               <BarChart3 className="w-4 h-4 text-[#7A1424]" /> Readership by Publication Section
@@ -676,7 +676,7 @@ export default function Analytics() {
 
       {/* TABLES: MOST-READ ARTICLES & CONTRIBUTOR PRODUCTIVITY */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <div className="bg-white border-2 border-[#20232A] overflow-hidden">
+        <div className="glass-panel rounded-xl overflow-hidden">
           <div className="px-5 py-3.5 border-b-2 border-[#20232A] bg-[#F5F3EF]">
             <h3 className="text-xs font-black uppercase tracking-wider text-[#20232A]">Most-Read Articles</h3>
           </div>
@@ -703,7 +703,7 @@ export default function Analytics() {
           </div>
         </div>
 
-        <div className="bg-white border-2 border-[#20232A] overflow-hidden">
+        <div className="glass-panel rounded-xl overflow-hidden">
           <div className="px-5 py-3.5 border-b-2 border-[#20232A] bg-[#F5F3EF]">
             <h3 className="text-xs font-black uppercase tracking-wider text-[#20232A]">Contributor Productivity</h3>
           </div>

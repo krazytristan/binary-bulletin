@@ -40,7 +40,7 @@ export default function CorrectionsPage() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-[#F5F3EF] text-[#20232A] font-sans flex flex-col">
+    <div className="min-h-screen bg-transparent text-[#20232A] font-sans flex flex-col">
       <Navbar />
 
       <main className="max-w-4xl mx-auto px-4 sm:px-6 py-10 sm:py-14 flex-1 w-full space-y-8">
@@ -57,11 +57,11 @@ export default function CorrectionsPage() {
         </header>
 
         {loading ? (
-          <div className="bg-white border-2 border-[#20232A] p-10 text-center font-serif italic text-gray-500">
+          <div className="glass-panel rounded-xl p-10 text-center font-serif italic text-gray-500">
             Loading published corrections...
           </div>
         ) : corrections.length === 0 ? (
-          <div className="bg-white border-2 border-[#20232A] p-10 text-center space-y-3">
+          <div className="glass-panel rounded-xl p-10 text-center space-y-3">
             <CheckCircle2 size={36} className="mx-auto text-emerald-700" />
             <h2 className="font-serif font-bold text-xl text-[#20232A]">
               No Active Correction Notices
@@ -77,7 +77,7 @@ export default function CorrectionsPage() {
         ) : (
           <div className="space-y-4">
             {corrections.map((c) => (
-              <article key={c.id} className="bg-white border-2 border-[#20232A] p-6 space-y-2">
+              <article key={c.id} className="glass-panel rounded-xl p-6 space-y-2">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest bg-[#7A1424] text-white px-2.5 py-0.5">
                     <AlertOctagon size={12} /> {c.correction_type.replace(/_/g, " ")}

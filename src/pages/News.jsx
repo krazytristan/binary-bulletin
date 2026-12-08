@@ -175,7 +175,7 @@ export default function News() {
   const isPhotoMode = catLower === "photojournalism";
 
   return (
-    <div className="min-h-screen bg-[#F5F3EF] text-[#20232A] font-sans antialiased selection:bg-[#7A1424] selection:text-white flex flex-col">
+    <div className="min-h-screen bg-transparent text-[#20232A] font-sans antialiased selection:bg-[#7A1424] selection:text-white flex flex-col">
       <Navbar />
 
       <main className="max-w-7xl mx-auto px-3.5 sm:px-6 py-6 sm:py-10 md:py-12 flex-1 w-full">
@@ -249,7 +249,7 @@ export default function News() {
         ) : isLiteraryMode ? (
           /* --- LITERARY MAGAZINE FOLIO LAYOUT --- */
           <div className="space-y-8">
-            <div className="bg-white border-2 border-[#20232A] p-6 sm:p-8 text-center">
+            <div className="glass-panel rounded-xl p-6 sm:p-8 text-center">
               <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#7A1424]">
                 The Binary Literary Folio
               </p>
@@ -261,7 +261,7 @@ export default function News() {
               {paginated.map((a) => (
                 <article
                   key={a.id}
-                  className="bg-white border-2 border-[#20232A] p-6 sm:p-8 hover:border-[#7A1424] transition flex flex-col justify-between"
+                  className="glass-panel rounded-xl p-6 sm:p-8 hover:border-[#7A1424] transition flex flex-col justify-between"
                 >
                   <div>
                     <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-widest text-[#7A1424] mb-3">
@@ -273,7 +273,7 @@ export default function News() {
                         {cleanEditorialText(a.title)}
                       </h2>
                     </Link>
-                    <p className="font-serif italic text-base text-gray-700 leading-relaxed whitespace-pre-line line-clamp-5 bg-[#F5F3EF] p-4 border-l-4 border-[#7A1424]">
+                    <p className="font-serif italic text-base text-gray-700 leading-relaxed whitespace-pre-line line-clamp-5 bg-transparent p-4 border-l-4 border-[#7A1424]">
                       {cleanEditorialText(a.content || getSummary(a))}
                     </p>
                   </div>
@@ -295,7 +295,7 @@ export default function News() {
         ) : isOpEdMode ? (
           /* --- EDITORIAL & OPINION COLUMN LAYOUT --- */
           <div className="space-y-6">
-            <div className="bg-[#20232A] text-white p-5 border-2 border-[#20232A] flex items-center gap-3">
+            <div className="glass-dark text-white p-5 rounded-xl flex items-center gap-3">
               <Quote size={20} className="text-[#A52A36] shrink-0" />
               <p className="text-xs sm:text-sm font-serif">
                 {catLower === "editorial"
@@ -307,7 +307,7 @@ export default function News() {
               {paginated.map((a) => (
                 <article
                   key={a.id}
-                  className="bg-white border-2 border-[#20232A] p-6 hover:border-[#7A1424] transition flex flex-col justify-between"
+                  className="glass-panel rounded-xl p-6 hover:border-[#7A1424] transition flex flex-col justify-between"
                 >
                   <div>
                     <div className="flex items-center gap-3 mb-3">
@@ -402,26 +402,26 @@ export default function News() {
                 return (
                   <article
                     key={a.id}
-                    className={`group flex flex-col bg-white border-2 border-[#20232A] p-4 hover:border-[#7A1424] transition ${
+                    className={`group flex flex-col glass-panel rounded-xl p-4 hover:border-[#7A1424] transition ${
                       isLeadDesktop ? "lg:hidden" : ""
                     }`}
                   >
                     <Link
                       to={`/article/${a.slug || a.id}`}
-                      className="block aspect-[4/3] overflow-hidden bg-[#F5F3EF] border border-gray-200 mb-4"
+                      className="block aspect-[4/3] overflow-hidden bg-transparent border border-gray-200 mb-4"
                     >
                       {a.image_url ? (
                         <SmartImage
                           src={a.image_url}
                           mode="card"
                           fit="contain"
-                          containerClassName="w-full h-full bg-[#F5F3EF]"
+                          containerClassName="w-full h-full bg-transparent"
                           className="group-hover:scale-105 transition-transform duration-700"
                           alt={a.title}
                           fallbackLabel={a.category}
                         />
                       ) : (
-                        <div className="w-full h-full flex flex-col items-center justify-center bg-[#F5F3EF] p-6 text-center">
+                        <div className="w-full h-full flex flex-col items-center justify-center bg-transparent p-6 text-center">
                           {isSportsMode ? (
                             <Trophy size={28} className="text-[#7A1424]/50 mb-2" />
                           ) : isPhotoMode ? (

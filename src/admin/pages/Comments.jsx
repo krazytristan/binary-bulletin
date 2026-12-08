@@ -237,11 +237,11 @@ export default function Comments() {
         {/* Comments List */}
         <div className="lg:col-span-3 space-y-3">
           {loading ? (
-            <div className="bg-white border border-slate-200 rounded-xl p-10 text-center text-xs text-slate-500">
+            <div className="glass-panel rounded-xl p-10 text-center text-xs text-slate-500">
               Loading reader comments...
             </div>
           ) : filtered.length === 0 ? (
-            <div className="bg-white border border-slate-200 rounded-xl p-10 text-center text-xs text-slate-500">
+            <div className="glass-panel rounded-xl p-10 text-center text-xs text-slate-500">
               No comments match the selected filter.
             </div>
           ) : (
@@ -250,7 +250,7 @@ export default function Comments() {
               return (
                 <div
                   key={c.id}
-                  className="bg-white border border-slate-200 rounded-xl p-4 space-y-2.5"
+                  className="glass-panel rounded-xl p-4 space-y-2.5"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
@@ -336,7 +336,7 @@ export default function Comments() {
         </div>
 
         {/* Most Discussed Summary */}
-        <div className="bg-white border border-slate-200 rounded-xl p-5 h-fit space-y-3">
+        <div className="glass-panel rounded-xl p-5 h-fit space-y-3">
           <div className="flex items-center gap-2">
             <MessageSquare className="w-4 h-4 text-[#7A1424]" />
             <h2 className="text-xs font-black uppercase tracking-wider text-slate-900">

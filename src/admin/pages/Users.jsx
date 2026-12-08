@@ -314,7 +314,7 @@ export default function Users() {
       </ResponsiveFilterBar>
 
       {/* Staff Directory (Mobile Cards + Desktop Table) */}
-      <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+      <div className="glass-panel rounded-xl overflow-hidden">
         {loading ? (
           <div className="p-10 text-center text-xs text-slate-500">
             Loading editorial staff...
@@ -589,7 +589,7 @@ export default function Users() {
       </div>
 
       {/* Role Permissions Reference */}
-      <div className="bg-white border border-slate-200 rounded-xl p-5">
+      <div className="glass-panel rounded-xl p-5">
         <div className="flex items-center gap-2 mb-3">
           <UsersIcon className="w-4 h-4 text-[#7A1424]" />
           <h2 className="text-xs font-black uppercase tracking-wider text-slate-900">

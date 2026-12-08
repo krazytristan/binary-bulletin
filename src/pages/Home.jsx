@@ -248,7 +248,7 @@ export default function Home() {
   const activeSlide = flashSlides[carouselIdx % Math.max(1, flashSlides.length)] || null;
 
   return (
-    <div className="min-h-screen bg-[#F5F3EF] text-[#20232A] font-sans antialiased selection:bg-[#7A1424] selection:text-white flex flex-col">
+    <div className="min-h-screen bg-transparent text-[#20232A] font-sans antialiased selection:bg-[#7A1424] selection:text-white flex flex-col">
       <Navbar />
 
       {/* MAINTENANCE BANNER IF ENABLED */}
@@ -328,7 +328,7 @@ export default function Home() {
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-12 flex-1 w-full">
         {loading ? (
-          <div className="bg-white border-2 border-[#20232A] p-16 text-center font-serif italic text-gray-500">
+          <div className="glass-panel rounded-xl p-16 text-center font-serif italic text-gray-500">
             Typesetting latest campus edition...
           </div>
         ) : (
@@ -339,7 +339,7 @@ export default function Home() {
                 aria-label="Flash Headlines Carousel"
                 onMouseEnter={() => setCarouselPaused(true)}
                 onMouseLeave={() => setCarouselPaused(false)}
-                className="bg-white border-2 border-[#20232A] overflow-hidden"
+                className="glass-panel rounded-xl overflow-hidden"
               >
                 <div className="bg-[#7A1424] text-white px-4 py-2 flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest">
@@ -427,7 +427,7 @@ export default function Home() {
                 </div>
 
                 {flashSlides.length > 1 && (
-                  <div className="px-5 py-2.5 bg-[#F5F3EF] border-t border-gray-200 flex items-center justify-center gap-2">
+                  <div className="px-5 py-2.5 bg-transparent border-t border-gray-200 flex items-center justify-center gap-2">
                     {flashSlides.map((s, idx) => (
                       <button
                         key={s.id}
@@ -448,7 +448,7 @@ export default function Home() {
             <section aria-label="Lead Story and Top Stories" className="grid grid-cols-1 lg:grid-cols-12 gap-8">
               <div className="lg:col-span-8">
                 {featuredStory ? (
-                  <article className="bg-white border-2 border-[#20232A] overflow-hidden group">
+                  <article className="glass-panel rounded-xl overflow-hidden group">
                     {featuredStory.image_url && (
                       <Link to={articleLink(featuredStory)} className="block bg-[#20232A]">
                         <SmartImage
@@ -503,7 +503,7 @@ export default function Home() {
                     </div>
                   </article>
                 ) : (
-                  <div className="bg-white border-2 border-[#20232A] p-12 text-center">
+                  <div className="glass-panel rounded-xl p-12 text-center">
                     <Newspaper size={36} className="mx-auto text-gray-300 mb-3" />
                     <p className="font-serif text-gray-600">No published stories yet. Visit the Newsroom CMS to publish the lead story.</p>
                   </div>
@@ -512,7 +512,7 @@ export default function Home() {
 
               {/* TOP STORIES & LATEST NEWS */}
               <div className="lg:col-span-4 space-y-4">
-                <div className="bg-white border-2 border-[#20232A] p-5">
+                <div className="glass-panel rounded-xl p-5">
                   <h2 className="font-serif font-black text-lg uppercase tracking-tight text-[#20232A] border-b-2 border-[#7A1424] pb-2 mb-4 flex items-center justify-between">
                     <span>Top &amp; Latest Stories</span>
                     <Link to="/news" className="text-[10px] font-sans font-bold uppercase tracking-widest text-[#7A1424] hover:underline">
@@ -543,7 +543,7 @@ export default function Home() {
                 </div>
 
                 {/* MOST READ */}
-                <div className="bg-[#20232A] text-white p-5 border-2 border-[#20232A]">
+                <div className="glass-dark text-white p-5 rounded-xl">
                   <h2 className="font-serif font-black text-base uppercase tracking-wider border-b border-white/15 pb-2 mb-4 flex items-center gap-2">
                     <TrendingUp size={16} className="text-[#A52A36]" /> Most-Read Articles
                   </h2>
@@ -584,15 +584,15 @@ export default function Home() {
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                       {campusNews.map((item) => (
-                        <article key={item.id} className="bg-white border border-gray-200 hover:border-[#7A1424] transition flex flex-col">
+                        <article key={item.id} className="glass-card rounded-xl hover:border-[#7A1424] transition flex flex-col">
                           {item.image_url && (
-                            <Link to={articleLink(item)} className="bg-[#F5F3EF] block">
+                            <Link to={articleLink(item)} className="bg-transparent block">
                               <SmartImage
                                 src={item.image_url}
                                 alt={cleanEditorialText(item.title)}
                                 mode="card"
                                 fit="contain"
-                                containerClassName="w-full h-44 bg-[#F5F3EF]"
+                                containerClassName="w-full h-44 bg-transparent"
                               />
                             </Link>
                           )}
@@ -626,9 +626,9 @@ export default function Home() {
                         Explore <ChevronRight size={14} />
                       </Link>
                     </div>
-                    <div className="bg-white border-2 border-[#20232A] divide-y divide-gray-200">
+                    <div className="glass-panel rounded-xl divide-y divide-gray-200">
                       {featuresAndSpecials.map((item) => (
-                        <article key={item.id} className="p-4 hover:bg-[#F5F3EF] transition">
+                        <article key={item.id} className="p-4 hover:bg-transparent transition">
                           <span className="text-[10px] font-bold uppercase tracking-widest text-[#A52A36]">
                             {item.category}
                           </span>
@@ -650,7 +650,7 @@ export default function Home() {
             {(opinionAndEditorial.length > 0 || sportsStories.length > 0) && (
               <section className="grid grid-cols-1 lg:grid-cols-12 gap-8">
                 {opinionAndEditorial.length > 0 && (
-                  <div className={`${sportsStories.length > 0 ? "lg:col-span-6" : "lg:col-span-12"} bg-white border-2 border-[#20232A] p-6`}>
+                  <div className={`${sportsStories.length > 0 ? "lg:col-span-6" : "lg:col-span-12"} glass-panel rounded-xl p-6`}>
                     <div className="flex items-center justify-between border-b-2 border-[#7A1424] pb-2 mb-4">
                       <h2 className="font-serif font-black text-xl uppercase text-[#20232A] flex items-center gap-2">
                         <Quote size={18} className="text-[#7A1424]" /> Editorial &amp; Opinion
@@ -681,7 +681,7 @@ export default function Home() {
                 )}
 
                 {sportsStories.length > 0 && (
-                  <div className={`${opinionAndEditorial.length > 0 ? "lg:col-span-6" : "lg:col-span-12"} bg-white border-2 border-[#20232A] p-6`}>
+                  <div className={`${opinionAndEditorial.length > 0 ? "lg:col-span-6" : "lg:col-span-12"} glass-panel rounded-xl p-6`}>
                     <div className="flex items-center justify-between border-b-2 border-[#20232A] pb-2 mb-4">
                       <h2 className="font-serif font-black text-xl uppercase text-[#20232A] flex items-center gap-2">
                         <Trophy size={18} className="text-[#7A1424]" /> Sports Coverage
@@ -709,7 +709,7 @@ export default function Home() {
 
             {/* LITERARY & CREATIVE WRITING */}
             {literaryWorks.length > 0 && (
-              <section className="bg-white border-2 border-[#20232A] p-6 sm:p-8">
+              <section className="glass-panel rounded-xl p-6 sm:p-8">
                 <div className="flex items-center justify-between border-b-2 border-[#7A1424] pb-2 mb-5">
                   <div>
                     <h2 className="font-serif font-black text-2xl uppercase text-[#20232A]">
@@ -730,7 +730,7 @@ export default function Home() {
                   {literaryWorks.map((item) => (
                     <article
                       key={item.id}
-                      className="bg-[#F5F3EF] border border-gray-200 hover:border-[#7A1424] p-4 flex flex-col justify-between transition"
+                      className="bg-transparent border border-gray-200 hover:border-[#7A1424] p-4 flex flex-col justify-between transition"
                     >
                       <div>
                         <span className="text-[10px] font-bold uppercase tracking-widest text-[#7A1424]">
@@ -766,12 +766,12 @@ export default function Home() {
                     View All
                   </Link>
                 </div>
-                <div className="bg-white border-2 border-[#20232A] divide-y divide-gray-200">
+                <div className="glass-panel rounded-xl divide-y divide-gray-200">
                   {announcements.map((ann) => (
                     <Link
                       key={ann.id}
                       to={`/announcements?id=${ann.id}`}
-                      className="block p-4 hover:bg-[#F5F3EF] transition"
+                      className="block p-4 hover:bg-transparent transition"
                     >
                       <p className="text-[10px] font-bold uppercase tracking-widest text-[#7A1424]">
                         Campus Advisory &bull; {formatDate(ann.created_at)}
@@ -793,14 +793,14 @@ export default function Home() {
                     Full Calendar
                   </Link>
                 </div>
-                <div className="bg-white border-2 border-[#20232A] divide-y divide-gray-200">
+                <div className="glass-panel rounded-xl divide-y divide-gray-200">
                   {events.map((ev) => {
                     const parts = formatEventDateParts(ev.event_date);
                     return (
                       <Link
                         key={ev.id}
                         to={`/events?id=${ev.id}`}
-                        className="flex items-center gap-4 p-4 hover:bg-[#F5F3EF] transition"
+                        className="flex items-center gap-4 p-4 hover:bg-transparent transition"
                       >
                         <div className="w-14 h-14 bg-[#7A1424] text-white flex flex-col items-center justify-center shrink-0">
                           <span className="text-[10px] font-bold uppercase">{parts.monthShort}</span>
@@ -839,7 +839,7 @@ export default function Home() {
                       <Link
                         key={album.id}
                         to="/gallery"
-                        className="bg-white border-2 border-[#20232A] overflow-hidden group"
+                        className="glass-panel rounded-xl overflow-hidden group"
                       >
                         {cover && (
                           <SmartImage
@@ -867,7 +867,7 @@ export default function Home() {
 
             {/* 6. PUBLICATION INFO, VERIFIED EDITORIAL BOARD & NEWSLETTER */}
             <section className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-              <div className="lg:col-span-7 bg-white border-2 border-[#20232A] p-6">
+              <div className="lg:col-span-7 glass-panel rounded-xl p-6">
                 <div className="flex items-center justify-between border-b-2 border-[#7A1424] pb-2 mb-4">
                   <h2 className="font-serif font-black text-xl uppercase text-[#20232A] flex items-center gap-2">
                     <Users size={18} className="text-[#7A1424]" /> Editorial Board &amp; Masthead
@@ -879,7 +879,7 @@ export default function Home() {
                 {boardMembers.length > 0 ? (
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     {boardMembers.map((m) => (
-                      <div key={m.id} className="p-3 border border-gray-200 bg-[#F5F3EF]">
+                      <div key={m.id} className="p-3 border border-gray-200 bg-transparent">
                         <p className="font-serif font-bold text-sm text-[#20232A]">{m.full_name}</p>
                         <p className="text-[10px] font-bold uppercase tracking-wider text-[#7A1424]">{m.position}</p>
                       </div>
@@ -896,7 +896,7 @@ export default function Home() {
                 )}
               </div>
 
-              <div className="lg:col-span-5 bg-[#7A1424] text-white p-6 border-2 border-[#20232A] flex flex-col justify-between">
+              <div className="lg:col-span-5 glass-maroon text-white p-6 rounded-xl flex flex-col justify-between">
                 <div>
                   <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/80 mb-1">
                     Campus Dispatch
