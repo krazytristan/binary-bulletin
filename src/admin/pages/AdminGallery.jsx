@@ -705,7 +705,7 @@ export default function AdminGallery() {
           onClick={() => setDrawerItem(null)}
         >
           <div
-            className="w-full max-w-md bg-white dark:bg-[#18181B] h-full overflow-y-auto border-l border-[#E2E8F0] dark:border-[#27272A] shadow-2xl flex flex-col"
+            className="w-full sm:max-w-lg bg-white dark:bg-[#18181B] h-full overflow-y-auto border-l border-[#E2E8F0] dark:border-[#27272A] shadow-2xl flex flex-col"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="sticky top-0 z-10 bg-white/95 dark:bg-[#18181B]/95 backdrop-blur border-b border-[#E2E8F0] dark:border-[#27272A] px-5 py-4 flex items-center justify-between">

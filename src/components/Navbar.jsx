@@ -175,7 +175,7 @@ export default function Navbar() {
     >
       {/* 1. CLEAN UTILITY STRIP */}
       <div className="border-b border-[#E5E2DC] dark:border-[#2A2A2A] bg-[#FAF9F6] dark:bg-[#121212]">
-        <div className="max-w-7xl mx-auto px-3 sm:px-6 h-11 flex items-center justify-between gap-3">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-11 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <span className="font-mono text-[10px] sm:text-xs uppercase tracking-wider text-[#55524C] dark:text-[#A3A3A3] truncate">
               {todayLabel}
@@ -307,7 +307,7 @@ export default function Navbar() {
       </div>
 
       {/* 2. CENTERED EDITORIAL MASTHEAD */}
-      <div className="max-w-7xl mx-auto px-3 sm:px-6 py-3 sm:py-4 flex items-center justify-center">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 sm:py-4 flex items-center justify-center">
         <Link to="/" className="flex items-center gap-3 group text-center">
           <img
             src="/binary-logo.png"
@@ -327,7 +327,7 @@ export default function Navbar() {
 
       {/* 3. STICKY CATEGORY NAVIGATION BAR SEPARATED BY 1PX HAIRLINE RULES */}
       <nav aria-label="Primary Navigation" className="hidden xl:block border-y border-[#E5E2DC] dark:border-[#2A2A2A] bg-[#FAF9F6] dark:bg-[#121212]">
-        <div className="max-w-7xl mx-auto px-6 flex items-center justify-center gap-7 font-mono text-xs uppercase tracking-wider">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-center gap-7 font-mono text-xs uppercase tracking-wider">
           {navLinks.map((link) => {
             const isActive =
               link.path === "/"

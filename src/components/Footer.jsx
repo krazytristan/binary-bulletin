@@ -35,7 +35,7 @@ export default function Footer() {
 
   return (
     <footer className="bg-[#121212] border-t-2 border-[#7A1424] text-[#EAEAEA] mt-16 font-sans">
-      <div className="max-w-7xl mx-auto px-6 py-14 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-10">
         {/* BRAND */}
         <div>
           <div className="flex items-center gap-3 mb-4">
@@ -164,7 +164,7 @@ export default function Footer() {
         </div>
       </div>
 
-      <div className="border-t border-white/10 py-5 px-6 text-center text-[11px] font-semibold uppercase tracking-widest text-gray-400">
+      <div className="border-t border-white/10 py-5 px-4 sm:px-6 lg:px-8 text-center text-[11px] font-semibold uppercase tracking-widest text-gray-400">
         &copy; {new Date().getFullYear()} {PUBLICATION.name} &bull; {PUBLICATION.institution}. All rights reserved.
       </div>
     </footer>

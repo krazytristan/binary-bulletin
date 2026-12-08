@@ -655,7 +655,7 @@ export default function Settings() {
       )}
 
       {tab === "system" && canManageSettings && (
-        <div className="space-y-6 max-w-4xl">
+        <div className="space-y-6 w-full">
           {!siteTableReady && (
             <div className="bg-amber-50 border border-amber-300 rounded-xl p-4 text-xs text-amber-900 flex items-start gap-3">
               <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0" />

@@ -285,7 +285,7 @@ export default function Home() {
 
       {/* COMPACT EDITION DATELINE STRIP */}
       <div className="border-b border-[#E5E2DC] dark:border-[#2A2A2A] bg-[#FAF9F6] dark:bg-[#121212]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] sm:text-xs uppercase tracking-wider text-[#55524C] dark:text-[#A3A3A3]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] sm:text-xs uppercase tracking-wider text-[#55524C] dark:text-[#A3A3A3]">
           <span>{todayFormatted}</span>
           <span className="text-[#7A1424] dark:text-[#E06C75] font-bold">Digital Campus Edition &bull; {PUBLICATION.location}</span>
           <div className="flex items-center gap-4">
