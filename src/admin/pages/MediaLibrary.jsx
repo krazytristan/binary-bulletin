@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from "react";
+import React, { useEffect, useState, useCallback, useMemo, useRef } from "react";
 import { useOutletContext } from "react-router-dom";
 import { supabase } from "../../lib/supabase";
 import { hasPermission } from "../../utils/rbac";
@@ -9,17 +9,21 @@ import {
   createThumbnailFile,
   formatFileSize,
 } from "../../utils/imageUtils";
-import ResponsiveModal from "../../components/ResponsiveModal";
+import {
+  AdminPageHeader,
+  AdminKpiCard,
+  AdminKpiGrid,
+  AdminPagination,
+  ADMIN_PRIMARY_BTN_CLASS,
+  ADMIN_SECONDARY_BTN_CLASS,
+} from "../components/AdminUI";
 import {
   Upload,
   Search,
   Trash2,
   Copy,
-  Edit3,
-  Folder,
   AlertTriangle,
   CheckCircle2,
-  Eye,
   RefreshCw,
   ExternalLink,
   Check,
@@ -27,15 +31,43 @@ import {
   Globe,
   Lock,
   Loader2,
+  Image as ImageIcon,
+  Star,
+  LayoutGrid,
+  List,
+  CheckSquare,
+  Square,
+  Sparkles,
+  CloudUpload,
 } from "lucide-react";
 
 const BUCKETS = ["articles", "events", "pubmats", "avatars"];
 
+const ALBUM_FILTERS = [
+  { id: "ALL", label: "ALL ASSETS" },
+  { id: "CAMPUS LIFE", label: "CAMPUS LIFE" },
+  { id: "EVENTS", label: "EVENTS" },
+  { id: "SPORTS", label: "SPORTS" },
+  { id: "PORTRAITS", label: "PORTRAITS" },
+  { id: "FEATURES", label: "FEATURES" },
+  { id: "GRAPHICS", label: "GRAPHICS" },
+];
+
+const CATEGORY_OPTIONS = [
+  "Campus Life",
+  "Events",
+  "Sports",
+  "Portraits",
+  "Features",
+  "Graphics",
+];
+
 function extractStorageLocation(item) {
   if (!item) return { bucket: null, path: null };
   const rawUrl = item.file_url || "";
-  // Match Supabase public or signed storage URLs: /storage/v1/object/<public|sign>/<bucket>/<path>
-  const match = rawUrl.match(/\/storage\/v1\/object\/(?:public|sign)\/([^/]+)\/(.+?)(?:\?|$)/);
+  const match = rawUrl.match(
+    /\/storage\/v1\/object\/(?:public|sign)\/([^/]+)\/(.+?)(?:\?|$)/
+  );
   if (match) {
     return {
       bucket: decodeURIComponent(match[1]),
@@ -55,28 +87,45 @@ export default function MediaLibrary() {
   const canManage = hasPermission(role, "manageMedia");
   const canDelete = hasPermission(role, "deleteMedia");
 
+  const fileInputRef = useRef(null);
+
   const [mediaRecords, setMediaRecords] = useState([]);
   const [bucketFiles, setBucketFiles] = useState([]);
   const [usageMap, setUsageMap] = useState({});
   const [loading, setLoading] = useState(true);
-  const [uploading, setUploading] = useState(false);
 
-  const [selectedFolder, setSelectedFolder] = useState("all");
+  // Upload dropzone state
+  const [dropzoneOpen, setDropzoneOpen] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState({ current: 0, total: 0 });
   const [uploadBucket, setUploadBucket] = useState("articles");
+
+  // Filters, view mode & pagination
+  const [kpiFilter, setKpiFilter] = useState("ALL"); // ALL | PUBLIC | FEATURED | INTERNAL
+  const [albumFilter, setAlbumFilter] = useState("ALL");
   const [searchQuery, setSearchQuery] = useState("");
-  const [previewItem, setPreviewItem] = useState(null);
-  const [editItem, setEditItem] = useState(null);
-  const [deleteTarget, setDeleteTarget] = useState(null);
-  const [deleting, setDeleting] = useState(false);
+  const [viewMode, setViewMode] = useState("grid"); // grid | list
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(12);
+
+  // Selection, inspector drawer & modals
   const [selectedIds, setSelectedIds] = useState([]);
   const [lastSelectedId, setLastSelectedId] = useState(null);
+  const [inspectorItem, setInspectorItem] = useState(null);
+  const [savingMeta, setSavingMeta] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState(null);
   const [bulkDeleteOpen, setBulkDeleteOpen] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const [bulkUpdating, setBulkUpdating] = useState(false);
+  const [copiedId, setCopiedId] = useState(null);
   const [toast, setToast] = useState(null);
 
   const showToast = (type, text) => {
     setToast({ type, text });
-    setTimeout(() => setToast(null), 4000);
+    setTimeout(() => {
+      setToast((prev) => (prev?.text === text ? null : prev));
+    }, 4000);
   };
 
   const loadMedia = useCallback(async () => {
@@ -137,6 +186,8 @@ export default function MediaLibrary() {
               file_name: f.name,
               file_url: publicUrl,
               folder: bucket,
+              is_public: false,
+              is_featured: false,
               created_at: f.created_at,
             });
           });
@@ -154,31 +205,86 @@ export default function MediaLibrary() {
     loadMedia();
   }, [loadMedia]);
 
+  // Merge DB media records + undiscovered bucket items
+  const combinedItems = useMemo(() => {
+    const dbUrls = new Set(mediaRecords.map((m) => m.file_url));
+    return [
+      ...mediaRecords.map((m) => ({
+        ...m,
+        folder: m.folder || "articles",
+        album_name: m.album_name || "",
+      })),
+      ...bucketFiles.filter((bf) => !dbUrls.has(bf.file_url)),
+    ];
+  }, [mediaRecords, bucketFiles]);
+
+  // KPI metrics
+  const kpiStats = useMemo(() => {
+    const total = combinedItems.length;
+    const publicCount = combinedItems.filter(
+      (it) => !it.isStorageOnly && it.is_public !== false
+    ).length;
+    const featuredCount = combinedItems.filter((it) =>
+      Boolean(it.is_featured)
+    ).length;
+    const internalCount = combinedItems.filter(
+      (it) =>
+        it.isStorageOnly ||
+        it.is_public === false ||
+        (usageMap[it.file_url]?.length || 0) === 0
+    ).length;
+    return { total, publicCount, featuredCount, internalCount };
+  }, [combinedItems, usageMap]);
+
+  // Filtered items
+  const filteredItems = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return combinedItems.filter((item) => {
+      if (kpiFilter === "PUBLIC" && (item.isStorageOnly || item.is_public === false)) {
+        return false;
+      }
+      if (kpiFilter === "FEATURED" && !item.is_featured) {
+        return false;
+      }
+      if (
+        kpiFilter === "INTERNAL" &&
+        !item.isStorageOnly &&
+        item.is_public !== false &&
+        (usageMap[item.file_url]?.length || 0) > 0
+      ) {
+        return false;
+      }
+
+      if (albumFilter !== "ALL") {
+        const albumMatch =
+          (item.album_name || "").toUpperCase() === albumFilter ||
+          (item.folder || "").toUpperCase() === albumFilter ||
+          (Array.isArray(item.tags) &&
+            item.tags.some((t) => String(t).toUpperCase() === albumFilter));
+        if (!albumMatch) return false;
+      }
+
+      if (q) {
+        const hay = `${item.title || ""} ${item.file_name || ""} ${
+          item.alt_text || ""
+        } ${item.caption || ""} ${item.credit || ""}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }, [combinedItems, kpiFilter, albumFilter, searchQuery, usageMap]);
+
+  // Reset pagination and selection when filters change
   useEffect(() => {
+    setCurrentPage(1);
     setSelectedIds([]);
     setLastSelectedId(null);
-  }, [selectedFolder, searchQuery]);
+  }, [kpiFilter, albumFilter, searchQuery, pageSize]);
 
-  // Merge DB media records + undiscovered bucket items
-  const dbUrls = new Set(mediaRecords.map((m) => m.file_url));
-  const combinedItems = [
-    ...mediaRecords.map((m) => ({
-      ...m,
-      folder: m.folder || "articles",
-    })),
-    ...bucketFiles.filter((bf) => !dbUrls.has(bf.file_url)),
-  ];
-
-  const filteredItems = combinedItems.filter((item) => {
-    if (selectedFolder !== "all" && item.folder !== selectedFolder)
-      return false;
-    if (searchQuery.trim()) {
-      const q = searchQuery.toLowerCase();
-      const hay = `${item.title || ""} ${item.file_name || ""} ${item.caption || ""} ${item.credit || ""}`.toLowerCase();
-      if (!hay.includes(q)) return false;
-    }
-    return true;
-  });
+  const paginatedItems = useMemo(() => {
+    const start = (currentPage - 1) * pageSize;
+    return filteredItems.slice(start, start + pageSize);
+  }, [filteredItems, currentPage, pageSize]);
 
   const computeFileHash = async (file) => {
     try {
@@ -193,38 +299,45 @@ export default function MediaLibrary() {
     }
   };
 
-  const handleMultiUpload = async (e) => {
-    const files = Array.from(e.target.files || []);
-    if (files.length === 0 || !canManage) return;
+  const processUploadFiles = async (files) => {
+    if (!files || files.length === 0 || !canManage) return;
 
     setUploading(true);
+    setUploadProgress({ current: 0, total: files.length });
     let successCount = 0;
     const rejectedMessages = [];
+
     try {
-      for (const file of files) {
+      for (let idx = 0; idx < files.length; idx += 1) {
+        const file = files[idx];
+        setUploadProgress({ current: idx + 1, total: files.length });
+
         const validation = await validateImageFile(file);
         if (!validation.valid) {
           rejectedMessages.push(`${file.name}: ${validation.error}`);
           continue;
         }
 
-        // Duplicate image detection via SHA-256 hash or matching filename & size
         const contentHash = await computeFileHash(file);
         const duplicate = mediaRecords.find(
           (m) =>
             (contentHash && m.content_hash === contentHash) ||
-            (m.file_name === file.name && Number(m.file_size) === Number(file.size))
+            (m.file_name === file.name &&
+              Number(m.file_size) === Number(file.size))
         );
         if (duplicate) {
-          rejectedMessages.push(`${file.name}: Duplicate image already exists in Media Library.`);
+          rejectedMessages.push(
+            `${file.name}: Duplicate image already exists in Media Library.`
+          );
           continue;
         }
 
         const ext = (file.name.split(".").pop() || "jpg").toLowerCase();
-        const baseId = `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+        const baseId = `${Date.now()}_${Math.random()
+          .toString(36)
+          .slice(2, 7)}`;
         const cleanName = `${baseId}.${ext}`;
 
-        // Preserve original file intact without altering dimensions or quality
         const { error: upErr } = await supabase.storage
           .from(uploadBucket)
           .upload(cleanName, file);
@@ -234,7 +347,6 @@ export default function MediaLibrary() {
           data: { publicUrl },
         } = supabase.storage.from(uploadBucket).getPublicUrl(cleanName);
 
-        // Generate a proportional thumbnail separately for faster grid loading
         let thumbnailUrl = null;
         const thumbFile = await createThumbnailFile(file, 480, 0.82);
         if (thumbFile) {
@@ -270,6 +382,7 @@ export default function MediaLibrary() {
           height: validation.height,
           orientation: validation.orientation,
           content_hash: contentHash || null,
+          album_name: albumFilter !== "ALL" ? albumFilter : null,
         };
 
         let { error: dbErr } = await supabase.from("media").insert(richPayload);
@@ -287,7 +400,7 @@ export default function MediaLibrary() {
 
       if (successCount > 0) {
         await logActivity({
-          action: `Uploaded ${successCount} original image(s) with thumbnails to "${uploadBucket}"`,
+          action: `Uploaded ${successCount} image(s) to "${uploadBucket}"`,
           userId: user?.id,
           userName: profile?.full_name,
           userRole: role,
@@ -300,12 +413,12 @@ export default function MediaLibrary() {
       } else if (rejectedMessages.length > 0) {
         showToast(
           "error",
-          `Uploaded ${successCount}; skipped ${rejectedMessages.length} invalid file(s).`
+          `Uploaded ${successCount}; skipped ${rejectedMessages.length} file(s).`
         );
       } else if (successCount > 0) {
         showToast(
           "success",
-          `Uploaded ${successCount} original image(s) with proportional thumbnails.`
+          `Uploaded ${successCount} asset(s) to ${uploadBucket}.`
         );
       }
       loadMedia();
@@ -313,60 +426,84 @@ export default function MediaLibrary() {
       showToast("error", err.message || "Media upload failed.");
     } finally {
       setUploading(false);
-      e.target.value = "";
+      setUploadProgress({ current: 0, total: 0 });
     }
+  };
+
+  const handleMultiUpload = async (e) => {
+    const files = Array.from(e.target.files || []);
+    await processUploadFiles(files);
+    e.target.value = "";
+  };
+
+  const handleDrop = async (e) => {
+    e.preventDefault();
+    setIsDragging(false);
+    if (!canManage) return;
+    const files = Array.from(e.dataTransfer.files || []);
+    await processUploadFiles(files);
   };
 
   const handleSaveMetadata = async (e) => {
     e.preventDefault();
-    if (!editItem) return;
+    if (!inspectorItem || !canManage) return;
+    setSavingMeta(true);
+
     try {
-      if (editItem.isStorageOnly) {
-        // Register into media table
+      if (inspectorItem.isStorageOnly) {
         const { error } = await supabase.from("media").insert({
-          file_name: editItem.file_name,
-          file_url: editItem.file_url,
+          file_name: inspectorItem.file_name,
+          file_url: inspectorItem.file_url,
           uploaded_by: user?.id || null,
-          title: editItem.title || editItem.file_name,
-          caption: editItem.caption || null,
-          credit: editItem.credit || null,
-          alt_text: editItem.alt_text || null,
-          folder: editItem.folder || "articles",
+          title: inspectorItem.title || inspectorItem.file_name,
+          caption: inspectorItem.caption || null,
+          credit: inspectorItem.credit || null,
+          alt_text: inspectorItem.alt_text || null,
+          folder: inspectorItem.folder || "articles",
+          album_name: inspectorItem.album_name || null,
+          is_public: inspectorItem.is_public !== false,
         });
         if (error) throw error;
       } else {
         const updatePayload = {
-          title: editItem.title || null,
-          caption: editItem.caption || null,
-          credit: editItem.credit || null,
-          alt_text: editItem.alt_text || null,
-          folder: editItem.folder || "articles",
-          is_public: editItem.is_public !== false,
+          title: inspectorItem.title || null,
+          caption: inspectorItem.caption || null,
+          credit: inspectorItem.credit || null,
+          alt_text: inspectorItem.alt_text || null,
+          folder: inspectorItem.folder || "articles",
+          album_name: inspectorItem.album_name || null,
+          is_public: inspectorItem.is_public !== false,
+          is_featured: Boolean(inspectorItem.is_featured),
         };
+
         let { error } = await supabase
           .from("media")
           .update(updatePayload)
-          .eq("id", editItem.id);
-        // Graceful fallback if is_public column has not been added to media table yet
-        if (error && /is_public/i.test(error.message || "")) {
-          const { is_public: _omit, ...fallbackPayload } = updatePayload;
+          .eq("id", inspectorItem.id);
+
+        if (error && /column .* does not exist/i.test(error.message || "")) {
+          const {
+            is_public: _pub,
+            is_featured: _feat,
+            album_name: _alb,
+            ...fallbackPayload
+          } = updatePayload;
           const retry = await supabase
             .from("media")
             .update(fallbackPayload)
-            .eq("id", editItem.id);
+            .eq("id", inspectorItem.id);
           error = retry.error;
         }
         if (error) throw error;
       }
-      showToast("success", "Media attribution & metadata saved.");
-      setEditItem(null);
+
+      showToast("success", "Media metadata & visibility saved.");
+      setInspectorItem(null);
       loadMedia();
     } catch (err) {
-      showToast(
-        "error",
-        err.message ||
-          "Extended metadata requires running 001_editorial_cms_upgrade.sql."
-      );
+      showToast("error", err.message || "Failed to save metadata.");
+    } finally {
+      setSavingMeta(false);
     }
   };
 
@@ -374,11 +511,11 @@ export default function MediaLibrary() {
     if (!deleteTarget || !canDelete || deleting) return;
     setDeleting(true);
     const target = deleteTarget;
+
     try {
       // 1. Delete physical file from Supabase Storage first
       const { bucket, path } = extractStorageLocation(target);
       if (bucket && path) {
-        console.info("[MediaLibrary] storage.remove:", [bucket, path]);
         const { data: storageData, error: storageErr } = await supabase.storage
           .from(bucket)
           .remove([path]);
@@ -389,20 +526,22 @@ export default function MediaLibrary() {
         }
         if (!storageData || storageData.length === 0) {
           throw new Error(
-            `Storage delete blocked by Supabase Storage RLS (${bucket}/${path}). Enable DELETE policy on storage.objects for bucket "${bucket}".`
+            `Storage delete blocked by Supabase Storage RLS (${bucket}/${path}).`
           );
         }
       }
 
-      // Also remove generated thumbnail if stored in the same bucket
+      // Remove generated thumbnail if stored
       if (target.thumbnail_url && target.thumbnail_url !== target.file_url) {
-        const thumbLoc = extractStorageLocation({ file_url: target.thumbnail_url });
+        const thumbLoc = extractStorageLocation({
+          file_url: target.thumbnail_url,
+        });
         if (thumbLoc.bucket && thumbLoc.path) {
           await supabase.storage.from(thumbLoc.bucket).remove([thumbLoc.path]);
         }
       }
 
-      // 2. Delete metadata record from the media table
+      // 2. Delete metadata record from the media table with .select() verification
       if (!target.isStorageOnly && target.id) {
         const { data: deletedRows, error: dbErr } = await supabase
           .from("media")
@@ -419,77 +558,69 @@ export default function MediaLibrary() {
         }
         if (!deletedRows || deletedRows.length === 0) {
           throw new Error(
-            "Database delete returned 0 rows. Ensure the media DELETE RLS policy is enabled in Supabase."
+            "Database delete returned 0 rows. Ensure the media DELETE RLS policy is enabled."
           );
         }
       }
 
-      // 3. Update local state immediately and close drawers/modals
-      setMediaRecords((prev) =>
-        prev.filter((m) => m.id !== target.id && m.file_url !== target.file_url)
-      );
-      setBucketFiles((prev) =>
-        prev.filter((b) => b.id !== target.id && b.file_url !== target.file_url)
-      );
-      setDeleteTarget(null);
-      if (previewItem?.id === target.id) setPreviewItem(null);
-      if (editItem?.id === target.id) setEditItem(null);
-
       await logActivity({
-        action: `Removed media file "${target.file_name || target.title}"`,
+        action: `Deleted media asset "${target.title || target.file_name}"`,
         userId: user?.id,
         userName: profile?.full_name,
         userRole: role,
         entityType: "media",
-        entityId: target.id,
+        entityId: target.id ? String(target.id) : null,
       });
 
-      showToast("success", "Media asset permanently deleted.");
-      // Background sync to ensure clean state
-      loadMedia();
+      // Update local state immediately
+      setMediaRecords((prev) => prev.filter((m) => m.id !== target.id));
+      setBucketFiles((prev) => prev.filter((b) => b.id !== target.id));
+      setSelectedIds((prev) => prev.filter((sid) => sid !== String(target.id)));
+      if (inspectorItem?.id === target.id) setInspectorItem(null);
+
+      setDeleteTarget(null);
+      showToast("success", "Media asset permanently deleted from storage and database.");
     } catch (err) {
-      showToast("error", err.message || "Could not remove asset.");
+      showToast("error", err.message || "Delete failed.");
     } finally {
       setDeleting(false);
     }
   };
 
-  const copyUrl = (url) => {
-    navigator.clipboard?.writeText(url);
-    showToast("success", "Image URL copied to clipboard.");
-  };
-
-  const toggleSelect = (rawId, shiftKey = false) => {
-    const id = String(rawId);
+  // Selection helpers
+  const toggleItemSelection = (id, shiftKey = false) => {
+    const idStr = String(id);
     if (shiftKey && lastSelectedId) {
-      const ids = filteredItems.map((it) => String(it.id));
-      const start = ids.indexOf(String(lastSelectedId));
-      const end = ids.indexOf(id);
-      if (start !== -1 && end !== -1) {
-        const [lo, hi] = start < end ? [start, end] : [end, start];
-        const rangeIds = ids.slice(lo, hi + 1);
+      const visibleIds = paginatedItems.map((it) => String(it.id));
+      const a = visibleIds.indexOf(String(lastSelectedId));
+      const b = visibleIds.indexOf(idStr);
+      if (a !== -1 && b !== -1) {
+        const [start, end] = a < b ? [a, b] : [b, a];
+        const rangeIds = visibleIds.slice(start, end + 1);
         setSelectedIds((prev) => Array.from(new Set([...prev, ...rangeIds])));
-        setLastSelectedId(id);
+        setLastSelectedId(idStr);
         return;
       }
     }
     setSelectedIds((prev) =>
-      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
+      prev.includes(idStr)
+        ? prev.filter((item) => item !== idStr)
+        : [...prev, idStr]
     );
-    setLastSelectedId(id);
+    setLastSelectedId(idStr);
   };
 
   const allVisibleSelected =
-    filteredItems.length > 0 &&
-    filteredItems.every((it) => selectedIds.includes(String(it.id)));
+    paginatedItems.length > 0 &&
+    paginatedItems.every((it) => selectedIds.includes(String(it.id)));
 
-  const selectAllVisible = () => {
+  const toggleSelectAll = () => {
     if (allVisibleSelected) {
       setSelectedIds([]);
-      setLastSelectedId(null);
     } else {
-      setSelectedIds(filteredItems.map((it) => String(it.id)));
+      setSelectedIds(paginatedItems.map((it) => String(it.id)));
     }
+    setLastSelectedId(null);
   };
 
   const clearSelection = () => {
@@ -506,9 +637,13 @@ export default function MediaLibrary() {
       .filter((it) => !it.isStorageOnly && it.id)
       .map((it) => it.id);
     if (dbIds.length === 0) {
-      showToast("error", "Selected items are storage-only and have no database metadata record.");
+      showToast(
+        "error",
+        "Selected items are storage-only and have no database metadata record."
+      );
       return;
     }
+
     setBulkUpdating(true);
     try {
       const { error } = await supabase
@@ -516,12 +651,17 @@ export default function MediaLibrary() {
         .update({ is_public: makePublic })
         .in("id", dbIds);
       if (error) throw error;
+
       setMediaRecords((prev) =>
-        prev.map((m) => (dbIds.includes(m.id) ? { ...m, is_public: makePublic } : m))
+        prev.map((m) =>
+          dbIds.includes(m.id) ? { ...m, is_public: makePublic } : m
+        )
       );
       showToast(
         "success",
-        `Updated ${dbIds.length} item${dbIds.length === 1 ? "" : "s"} to ${makePublic ? "Public" : "Private"}.`
+        `Updated ${dbIds.length} item(s) to ${
+          makePublic ? "Public Gallery" : "Private"
+        }.`
       );
       clearSelection();
     } catch (err) {
@@ -537,8 +677,8 @@ export default function MediaLibrary() {
     const selectedItems = combinedItems.filter((it) =>
       selectedIds.includes(String(it.id))
     );
+
     try {
-      // 1. Batch-remove physical files per Supabase Storage bucket
       const pathsByBucket = {};
       selectedItems.forEach((item) => {
         const loc = extractStorageLocation(item);
@@ -549,7 +689,8 @@ export default function MediaLibrary() {
         if (item.thumbnail_url && item.thumbnail_url !== item.file_url) {
           const tLoc = extractStorageLocation({ file_url: item.thumbnail_url });
           if (tLoc.bucket && tLoc.path) {
-            if (!pathsByBucket[tLoc.bucket]) pathsByBucket[tLoc.bucket] = new Set();
+            if (!pathsByBucket[tLoc.bucket])
+              pathsByBucket[tLoc.bucket] = new Set();
             pathsByBucket[tLoc.bucket].add(tLoc.path);
           }
         }
@@ -558,22 +699,22 @@ export default function MediaLibrary() {
       for (const [bucket, pathSet] of Object.entries(pathsByBucket)) {
         const paths = Array.from(pathSet);
         if (paths.length > 0) {
-          console.info("[MediaLibrary] storage.remove bulk:", [bucket, paths]);
           const { data: storageData, error: storageErr } = await supabase.storage
             .from(bucket)
             .remove(paths);
           if (storageErr) {
-            throw new Error(`Storage bulk delete failed (${bucket}): ${storageErr.message}`);
+            throw new Error(
+              `Storage bulk delete failed (${bucket}): ${storageErr.message}`
+            );
           }
           if (!storageData || storageData.length === 0) {
             throw new Error(
-              `Storage bulk delete blocked by Supabase Storage RLS on bucket "${bucket}". Enable DELETE policy on storage.objects.`
+              `Storage bulk delete blocked by RLS for bucket "${bucket}".`
             );
           }
         }
       }
 
-      // 2. Delete matching rows from the media table
       const dbIds = selectedItems
         .filter((it) => !it.isStorageOnly && it.id)
         .map((it) => it.id);
@@ -585,41 +726,37 @@ export default function MediaLibrary() {
           .select("id");
         if (dbErr) {
           if (dbErr.code === "23503") {
-            throw new Error("Some selected images are still referenced by another record.");
+            throw new Error(
+              "Some selected images are still referenced by another record."
+            );
           }
           throw dbErr;
         }
         if (!deletedRows || deletedRows.length === 0) {
           throw new Error(
-            "Database bulk delete returned 0 rows. Ensure the media DELETE RLS policy is enabled in Supabase."
+            "Database bulk delete returned 0 rows. Ensure the media DELETE RLS policy is enabled."
           );
         }
       }
 
-      // 3. Immediately filter out of local React state & reset selection
-      const deletedUrls = new Set(selectedItems.map((it) => it.file_url));
-      const deletedIdSet = new Set(selectedIds);
-      setMediaRecords((prev) =>
-        prev.filter((m) => !deletedIdSet.has(String(m.id)) && !deletedUrls.has(m.file_url))
-      );
-      setBucketFiles((prev) =>
-        prev.filter((b) => !deletedIdSet.has(String(b.id)) && !deletedUrls.has(b.file_url))
-      );
-      if (previewItem && deletedIdSet.has(String(previewItem.id))) setPreviewItem(null);
-      if (editItem && deletedIdSet.has(String(editItem.id))) setEditItem(null);
-
       await logActivity({
-        action: `Bulk deleted ${selectedItems.length} media assets`,
+        action: `Bulk deleted ${selectedItems.length} media asset(s)`,
         userId: user?.id,
         userName: profile?.full_name,
         userRole: role,
         entityType: "media",
       });
 
-      setBulkDeleteOpen(false);
+      const idSet = new Set(selectedIds);
+      setMediaRecords((prev) => prev.filter((m) => !idSet.has(String(m.id))));
+      setBucketFiles((prev) => prev.filter((b) => !idSet.has(String(b.id))));
+      if (inspectorItem && idSet.has(String(inspectorItem.id))) {
+        setInspectorItem(null);
+      }
+
       clearSelection();
-      showToast("success", `Permanently deleted ${selectedItems.length} media assets.`);
-      loadMedia();
+      setBulkDeleteOpen(false);
+      showToast("success", `Deleted ${selectedItems.length} asset(s).`);
     } catch (err) {
       showToast("error", err.message || "Bulk delete failed.");
     } finally {
@@ -627,582 +764,897 @@ export default function MediaLibrary() {
     }
   };
 
+  const copyUrl = (id, url) => {
+    navigator.clipboard.writeText(url);
+    setCopiedId(id);
+    showToast("success", "Public asset URL copied to clipboard.");
+    setTimeout(() => setCopiedId(null), 2000);
+  };
+
   return (
-    <div className="space-y-6">
+    <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6 pb-24">
+      {/* Toast Notification */}
       {toast && (
         <div
-          className={`fixed bottom-5 right-5 z-50 px-4 py-3 rounded-xl shadow-lg border text-xs font-bold flex items-center gap-2 ${
+          className={`fixed bottom-5 right-5 z-50 px-4 py-3 rounded-xl shadow-xl border backdrop-blur-md text-xs font-mono uppercase tracking-wider flex items-center gap-2.5 animate-in fade-in slide-in-from-bottom-2 ${
             toast.type === "error"
-              ? "bg-red-50 border-red-200 text-red-800"
-              : "bg-emerald-50 border-emerald-200 text-emerald-800"
+              ? "bg-red-950/95 border-red-700 text-red-100"
+              : "bg-[#18181B]/95 border-[#7A1324]/60 text-white"
           }`}
         >
           {toast.type === "error" ? (
-            <AlertTriangle className="w-4 h-4" />
+            <AlertTriangle className="w-4 h-4 text-red-400 shrink-0" />
           ) : (
-            <CheckCircle2 className="w-4 h-4" />
+            <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
           )}
           {toast.text}
         </div>
       )}
 
-      {/* Header */}
-      <div className="bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-lg px-6 py-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#7A1324]">
-            Media &amp; Issues &bull; Digital Assets
-          </p>
-          <h1 className="font-serif text-2xl sm:text-3xl font-bold uppercase tracking-tight text-[#1A1A1A] dark:text-white mt-1">
-            Centralized Media Library
-          </h1>
-          <p className="font-sans text-xs sm:text-sm text-neutral-500 dark:text-neutral-400 mt-1">
-            Upload optimized photos, manage captions &amp; photojournalist
-            credits, and verify usage before deletion.
-          </p>
-        </div>
-
-        {canManage && (
-          <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2 shrink-0">
-            <select
-              value={uploadBucket}
-              onChange={(e) => setUploadBucket(e.target.value)}
-              className="bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 text-[#1A1A1A] dark:text-neutral-200 font-mono text-xs font-bold uppercase tracking-wider px-3 py-2.5 rounded"
-            >
-              {BUCKETS.map((b) => (
-                <option key={b} value={b}>
-                  Folder: {b}
-                </option>
-              ))}
-            </select>
-
-            <label className="bg-[#7A1324] hover:bg-[#5E0E1B] text-white font-mono text-xs font-bold uppercase tracking-wider px-5 py-2.5 rounded inline-flex items-center justify-center gap-2 shrink-0 transition-colors cursor-pointer">
-              <Upload className="w-4 h-4" />
-              {uploading ? "Uploading..." : "+ Upload Media"}
-              <input
-                type="file"
-                multiple
-                accept={ACCEPTED_IMAGE_INPUT}
-                onChange={handleMultiUpload}
-                className="hidden"
-                disabled={uploading}
-              />
-            </label>
-          </div>
-        )}
-      </div>
-
-      {/* Filters */}
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 sm:pb-0">
-          <button
-            type="button"
-            onClick={() => setSelectedFolder("all")}
-            className={`px-3 py-2 rounded-lg text-xs font-bold whitespace-nowrap shrink-0 min-h-[38px] ${
-              selectedFolder === "all"
-                ? "bg-slate-900 text-white"
-                : "bg-white border border-slate-200 text-slate-600"
-            }`}
-          >
-            All ({combinedItems.length})
-          </button>
-          {BUCKETS.map((b) => (
+      {/* Standardized Top Page Header */}
+      <AdminPageHeader
+        section="MEDIA & ISSUES • DIGITAL ASSET VAULT"
+        title="MEDIA LIBRARY"
+        subtitle="Upload, organize, tag, and manage publication images, graphics, and visual assets across articles and the public Gallery."
+        actions={
+          <>
             <button
-              key={b}
               type="button"
-              onClick={() => setSelectedFolder(b)}
-              className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-bold capitalize whitespace-nowrap shrink-0 min-h-[38px] ${
-                selectedFolder === b
-                  ? "bg-[#7A1324] text-white"
-                  : "bg-white border border-slate-200 text-slate-600"
-              }`}
+              onClick={loadMedia}
+              disabled={loading}
+              className={ADMIN_SECONDARY_BTN_CLASS}
             >
-              <Folder className="w-3 h-3" />
-              {b}
+              <RefreshCw size={14} className={loading ? "animate-spin" : ""} />
+              SYNC BUCKET
             </button>
-          ))}
-        </div>
+            {canManage && (
+              <button
+                type="button"
+                onClick={() => setDropzoneOpen((v) => !v)}
+                className={ADMIN_PRIMARY_BTN_CLASS}
+              >
+                <Upload size={14} />
+                UPLOAD MEDIA
+              </button>
+            )}
+          </>
+        }
+      />
 
-        <div className="flex items-center gap-2">
-          {filteredItems.length > 0 && (
-            <button
-              type="button"
-              onClick={selectAllVisible}
-              className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border font-mono text-xs uppercase tracking-wider whitespace-nowrap min-h-[40px] transition-colors ${
-                allVisibleSelected
-                  ? "bg-[#7A1324] text-white border-[#7A1324] font-bold"
-                  : "bg-white border-slate-200 text-slate-700 hover:border-[#7A1324]"
-              }`}
-            >
-              <span
-                className={`w-4 h-4 rounded flex items-center justify-center border ${
-                  allVisibleSelected
-                    ? "bg-white text-[#7A1324] border-white"
-                    : "border-slate-300"
+      {/* 4-Card Glassmorphic KPI Strip */}
+      <AdminKpiGrid columns="grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <AdminKpiCard
+          index={0}
+          label="TOTAL ASSETS"
+          value={kpiStats.total}
+          sub="All vault & bucket files"
+          icon={ImageIcon}
+          active={kpiFilter === "ALL"}
+          onClick={() => setKpiFilter("ALL")}
+        />
+        <AdminKpiCard
+          index={1}
+          label="PUBLIC GALLERY"
+          value={kpiStats.publicCount}
+          sub="Synced to public Gallery"
+          icon={Globe}
+          active={kpiFilter === "PUBLIC"}
+          onClick={() => setKpiFilter("PUBLIC")}
+        />
+        <AdminKpiCard
+          index={2}
+          label="FEATURED SPOTLIGHT"
+          value={kpiStats.featuredCount}
+          sub="Highlighted visual picks"
+          icon={Star}
+          active={kpiFilter === "FEATURED"}
+          onClick={() => setKpiFilter("FEATURED")}
+        />
+        <AdminKpiCard
+          index={3}
+          label="INTERNAL / UNASSIGNED"
+          value={kpiStats.internalCount}
+          sub="Private or unlinked assets"
+          icon={Lock}
+          active={kpiFilter === "INTERNAL"}
+          onClick={() => setKpiFilter("INTERNAL")}
+        />
+      </AdminKpiGrid>
+
+      {/* Collapsible / Inline Drag-and-Drop Upload Dropzone */}
+      {canManage && (dropzoneOpen || uploading) && (
+        <div
+          onDragOver={(e) => {
+            e.preventDefault();
+            setIsDragging(true);
+          }}
+          onDragLeave={() => setIsDragging(false)}
+          onDrop={handleDrop}
+          className={`border-2 border-dashed rounded-xl p-6 text-center transition-colors ${
+            isDragging
+              ? "border-[#7A1324] bg-[#7A1324]/5 dark:bg-[#7A1324]/15"
+              : "border-[#CBD5E1] dark:border-neutral-700 hover:border-[#7A1324] bg-white/60 dark:bg-[#18181B]/60"
+          }`}
+        >
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept={ACCEPTED_IMAGE_INPUT}
+            multiple
+            onChange={handleMultiUpload}
+            className="hidden"
+          />
+
+          <div className="max-w-lg mx-auto space-y-3">
+            <div className="w-12 h-12 mx-auto rounded-2xl bg-[#7A1324]/10 text-[#7A1324] dark:text-rose-400 flex items-center justify-center">
+              {uploading ? (
+                <Loader2 size={22} className="animate-spin" />
+              ) : (
+                <CloudUpload size={22} />
+              )}
+            </div>
+
+            <div>
+              <p className="font-serif font-bold text-base text-neutral-900 dark:text-white">
+                {uploading
+                  ? `Uploading ${uploadProgress.current} of ${uploadProgress.total} asset(s)...`
+                  : "Drag & drop newsroom photos or graphics here"}
+              </p>
+              <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">
+                Preserves original resolution and generates proportional WebP thumbnails automatically.
+              </p>
+            </div>
+
+            {uploading && uploadProgress.total > 0 && (
+              <div className="w-full h-2 rounded-full bg-slate-200 dark:bg-neutral-800 overflow-hidden">
+                <div
+                  className="h-full bg-[#7A1324] transition-all duration-300"
+                  style={{
+                    width: `${Math.round(
+                      (uploadProgress.current / uploadProgress.total) * 100
+                    )}%`,
+                  }}
+                />
+              </div>
+            )}
+
+            <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
+              <div className="inline-flex items-center gap-2">
+                <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-neutral-500">
+                  TARGET BUCKET:
+                </span>
+                <select
+                  value={uploadBucket}
+                  onChange={(e) => setUploadBucket(e.target.value)}
+                  className="px-2.5 py-1.5 rounded-lg border border-[#E2E8F0] dark:border-neutral-700 bg-white dark:bg-neutral-900 font-mono text-[11px] font-bold uppercase text-neutral-800 dark:text-neutral-200 focus:outline-none focus:border-[#7A1324]"
+                >
+                  {BUCKETS.map((b) => (
+                    <option key={b} value={b}>
+                      {b}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <button
+                type="button"
+                disabled={uploading}
+                onClick={() => fileInputRef.current?.click()}
+                className={ADMIN_PRIMARY_BTN_CLASS}
+              >
+                <Upload size={13} />
+                BROWSE FILES
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Frosted Filter & Selection Toolbar */}
+      <div className="backdrop-blur-md bg-white/75 dark:bg-[#18181B]/70 border border-[#E2E8F0] dark:border-neutral-800 rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 shadow-[0_4px_20px_-4px_rgba(15,23,42,0.04)]">
+        {/* Category / Album Pills */}
+        <div className="flex flex-wrap items-center gap-1.5">
+          {ALBUM_FILTERS.map((pill) => {
+            const active = albumFilter === pill.id;
+            return (
+              <button
+                key={pill.id}
+                type="button"
+                onClick={() => setAlbumFilter(pill.id)}
+                className={`px-3 py-1.5 rounded-lg font-mono text-[11px] font-bold uppercase tracking-wider transition-all ${
+                  active
+                    ? "bg-[#7A1324] text-white shadow-sm"
+                    : "bg-slate-100/80 dark:bg-neutral-800/80 text-neutral-600 dark:text-neutral-300 hover:bg-slate-200/80 dark:hover:bg-neutral-700"
                 }`}
               >
-                {allVisibleSelected && <Check className="w-3 h-3 stroke-[3]" />}
-              </span>
-              Select All ({filteredItems.length})
-            </button>
-          )}
-          <div className="relative flex-1 sm:w-64">
-            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                {pill.label}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Search + Select All + View Switcher */}
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="relative w-full sm:w-64">
+            <Search
+              size={14}
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400"
+            />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search filename, caption, credit..."
-              className="w-full pl-8 pr-3 py-2 text-xs bg-white border border-slate-200 rounded-lg min-h-[40px]"
+              placeholder="Search title, alt text, credit..."
+              className="w-full pl-8 pr-3 py-2 text-xs bg-white dark:bg-neutral-900 border border-[#E2E8F0] dark:border-neutral-700 rounded-lg text-neutral-900 dark:text-neutral-100 placeholder:text-neutral-400 focus:outline-none focus:border-[#7A1324]"
             />
           </div>
+
           <button
             type="button"
-            onClick={loadMedia}
-            className="p-2 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 min-w-[40px] min-h-[40px] flex items-center justify-center shrink-0"
-            title="Refresh"
-            aria-label="Refresh media library"
+            onClick={toggleSelectAll}
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg font-mono text-[10px] font-bold uppercase tracking-wider border border-[#E2E8F0] dark:border-neutral-700 bg-white dark:bg-neutral-900 text-neutral-700 dark:text-neutral-200 hover:border-[#7A1324]/50 transition-colors"
           >
-            <RefreshCw className="w-3.5 h-3.5" />
+            {allVisibleSelected ? (
+              <CheckSquare size={14} className="text-[#7A1324]" />
+            ) : (
+              <Square size={14} className="text-neutral-400" />
+            )}
+            SELECT ALL
           </button>
+
+          <div className="inline-flex rounded-lg border border-[#E2E8F0] dark:border-neutral-700 bg-white dark:bg-neutral-900 p-0.5">
+            <button
+              type="button"
+              onClick={() => setViewMode("grid")}
+              title="Grid View"
+              className={`p-1.5 rounded-md transition-colors ${
+                viewMode === "grid"
+                  ? "bg-[#7A1324] text-white"
+                  : "text-neutral-500 hover:text-neutral-900 dark:hover:text-white"
+              }`}
+            >
+              <LayoutGrid size={14} />
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode("list")}
+              title="Compact List View"
+              className={`p-1.5 rounded-md transition-colors ${
+                viewMode === "list"
+                  ? "bg-[#7A1324] text-white"
+                  : "text-neutral-500 hover:text-neutral-900 dark:hover:text-white"
+              }`}
+            >
+              <List size={14} />
+            </button>
+          </div>
         </div>
       </div>
 
-      {/* Media Grid */}
+      {/* Media Vault Grid / List */}
       {loading ? (
-        <div className="bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-lg p-12 text-center text-xs text-slate-500">
-          Scanning Supabase Storage &amp; media registry...
+        <div className="bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-xl p-14 flex flex-col items-center justify-center gap-3">
+          <Loader2 className="w-6 h-6 animate-spin text-[#7A1324]" />
+          <span className="font-mono text-[11px] uppercase tracking-widest text-neutral-400">
+            Scanning media vault &amp; storage buckets...
+          </span>
         </div>
       ) : filteredItems.length === 0 ? (
-        <div className="bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-lg p-12 text-center text-xs text-slate-500">
-          No media assets found in this folder.
+        <div className="bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-xl p-14 text-center space-y-2">
+          <ImageIcon className="w-8 h-8 mx-auto text-neutral-300 dark:text-neutral-700" />
+          <p className="font-serif text-lg font-bold text-neutral-800 dark:text-neutral-200">
+            No media assets match your filter
+          </p>
+          <p className="text-xs text-neutral-500 dark:text-neutral-400">
+            Upload a new asset or reset the active KPI / album filter.
+          </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-          {filteredItems.map((item) => {
-            const refs = usageMap[item.file_url] || [];
-            const isSelected = selectedIds.includes(String(item.id));
-            const extLabel = (item.mime_type?.split("/")[1] || item.file_name?.split(".").pop() || "IMG").toUpperCase();
-            const dateLabel = item.created_at
-              ? new Date(item.created_at).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })
-              : "Stored";
+        <div className="space-y-4">
+          {viewMode === "grid" ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+              {paginatedItems.map((item) => {
+                const isSelected = selectedIds.includes(String(item.id));
+                const isFeatured = Boolean(item.is_featured);
+                const isPublic = !item.isStorageOnly && item.is_public !== false;
 
-            return (
-              <div
-                key={item.id}
-                className={`overflow-hidden flex flex-col group transition relative bg-white dark:bg-[#18181B] border ${
-                  isSelected
-                    ? "ring-2 ring-[#7A1324] border-[#7A1324]"
-                    : "border-[#E5E2DC] dark:border-neutral-800 hover:border-[#7A1324]/60"
-                }`}
-              >
-                <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#F3F1EC] dark:bg-[#141416]">
-                  <img
-                    src={item.thumbnail_url || item.file_url}
-                    alt={item.alt_text || item.file_name}
-                    onClick={() => setPreviewItem(item)}
-                    className="w-full h-full object-contain p-2 transition-transform duration-300 group-hover:scale-[1.03] cursor-pointer"
-                  />
-
-                  {isSelected && (
-                    <div className="absolute inset-0 bg-[#7A1324]/15 pointer-events-none" />
-                  )}
-
-                  {/* Multi-Select Checkbox */}
-                  <button
-                    type="button"
-                    aria-label={isSelected ? "Deselect media item" : "Select media item"}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      toggleSelect(item.id, e.shiftKey);
-                    }}
-                    className={`absolute top-2.5 left-2.5 z-10 w-5 h-5 rounded flex items-center justify-center border transition-opacity shadow-sm ${
+                return (
+                  <div
+                    key={item.id}
+                    onClick={() => setInspectorItem({ ...item })}
+                    className={`group bg-white dark:bg-[#18181B] border rounded-xl overflow-hidden transition-all duration-200 cursor-pointer flex flex-col ${
                       isSelected
-                        ? "opacity-100 bg-[#7A1324] border-[#7A1324] text-white"
-                        : selectedIds.length > 0
-                          ? "opacity-100 bg-white/95 border-slate-400 text-transparent hover:border-[#7A1324]"
-                          : "opacity-0 group-hover:opacity-100 bg-white/95 border-slate-400 text-transparent hover:border-[#7A1324]"
+                        ? "ring-2 ring-[#7A1324] border-[#7A1324]"
+                        : "border-[#E2E8F0] dark:border-neutral-800 hover:border-[#7A1324]/50"
                     }`}
                   >
-                    <Check className="w-3.5 h-3.5 stroke-[3]" />
-                  </button>
+                    {/* Fixed aspect-[4/3] matte container */}
+                    <div className="aspect-[4/3] w-full bg-[#F3F1EC] dark:bg-[#141416] border-b border-[#E2E8F0] dark:border-neutral-800 overflow-hidden relative">
+                      <img
+                        src={item.thumbnail_url || item.file_url}
+                        alt={item.alt_text || item.title || item.file_name}
+                        loading="lazy"
+                        className="w-full h-full object-contain p-2 transition-transform duration-300 group-hover:scale-[1.03]"
+                      />
 
-                  <span className="absolute bottom-2 right-2 text-[9px] font-mono font-bold uppercase px-1.5 py-0.5 bg-slate-900/80 text-white">
-                    {item.folder}
-                  </span>
-                  {item.width && item.height && (
-                    <span className="absolute bottom-2 left-2 text-[9px] font-mono px-1.5 py-0.5 bg-slate-900/80 text-white tabular-nums">
-                      {item.width}&times;{item.height}
-                    </span>
-                  )}
-                  {refs.length > 0 && (
-                    <span className="absolute top-2.5 right-2.5 text-[9px] font-mono font-bold uppercase px-1.5 py-0.5 bg-emerald-600 text-white">
-                      In Use ({refs.length})
-                    </span>
-                  )}
-                </div>
+                      {isSelected && (
+                        <div className="absolute inset-0 bg-[#7A1324]/10 pointer-events-none" />
+                      )}
 
-                <div className="p-3 border-t border-[#E5E2DC] dark:border-neutral-800 bg-white dark:bg-[#18181B] flex-1 flex flex-col justify-between gap-2">
-                  <div>
-                    <p className="truncate font-medium text-sm text-slate-900 dark:text-white">
-                      {item.title || item.file_name}
-                    </p>
-                    <p className="font-mono text-xs text-neutral-500 truncate mt-0.5 tabular-nums">
-                      {extLabel} &bull; {dateLabel}
-                    </p>
-                  </div>
-
-                  <div className="flex items-center justify-between pt-2 border-t border-slate-100">
-                    <div className="flex items-center gap-0.5">
+                      {/* Top-left multi-select checkbox */}
                       <button
                         type="button"
-                        onClick={() => setPreviewItem(item)}
-                        title="Preview"
-                        aria-label="Preview media"
-                        className="p-1.5 text-slate-500 hover:text-[#7A1324] min-w-[34px] min-h-[34px] flex items-center justify-center rounded-lg hover:bg-slate-50"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          toggleItemSelection(item.id, e.shiftKey);
+                        }}
+                        aria-label="Select asset"
+                        className={`absolute top-2.5 left-2.5 z-10 w-5 h-5 rounded flex items-center justify-center border transition-opacity shadow-sm ${
+                          isSelected
+                            ? "opacity-100 bg-[#7A1324] border-[#7A1324] text-white"
+                            : selectedIds.length > 0
+                              ? "opacity-100 bg-white/95 border-slate-400 text-transparent hover:border-[#7A1324]"
+                              : "opacity-0 group-hover:opacity-100 bg-white/95 border-slate-400 text-transparent hover:border-[#7A1324]"
+                        }`}
                       >
-                        <Eye className="w-3.5 h-3.5" />
+                        <Check className="w-3.5 h-3.5 stroke-[3]" />
                       </button>
-                      <button
-                        type="button"
-                        onClick={() => copyUrl(item.file_url)}
-                        title="Copy URL"
-                        aria-label="Copy URL"
-                        className="p-1.5 text-slate-500 hover:text-[#7A1324] min-w-[34px] min-h-[34px] flex items-center justify-center rounded-lg hover:bg-slate-50"
-                      >
-                        <Copy className="w-3.5 h-3.5" />
-                      </button>
-                      {canManage && (
+
+                      {/* Top-right Space Mono visibility badge */}
+                      <div className="absolute top-2.5 right-2.5 z-10">
+                        {isFeatured ? (
+                          <span className="px-2 py-0.5 rounded bg-[#7A1324] text-white font-mono text-[9px] font-bold uppercase tracking-wider shadow-sm">
+                            FEATURED
+                          </span>
+                        ) : isPublic ? (
+                          <span className="px-2 py-0.5 rounded bg-emerald-600 text-white font-mono text-[9px] font-bold uppercase tracking-wider shadow-sm">
+                            PUBLIC GALLERY
+                          </span>
+                        ) : (
+                          <span className="px-2 py-0.5 rounded bg-slate-700/90 text-white font-mono text-[9px] font-bold uppercase tracking-wider shadow-sm">
+                            PRIVATE
+                          </span>
+                        )}
+                      </div>
+
+                      {/* Quick hover COPY URL + DELETE icons */}
+                      <div className="absolute bottom-2.5 right-2.5 z-10 flex items-center gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity">
                         <button
                           type="button"
-                          onClick={() => setEditItem({ ...item })}
-                          title="Edit Attribution"
-                          aria-label="Edit attribution"
-                          className="p-1.5 text-slate-500 hover:text-[#7A1324] min-w-[34px] min-h-[34px] flex items-center justify-center rounded-lg hover:bg-slate-50"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            copyUrl(item.id, item.file_url);
+                          }}
+                          title="Copy Public URL"
+                          className="p-1.5 rounded-lg bg-white/95 dark:bg-[#18181B]/95 border border-[#E2E8F0] dark:border-neutral-700 text-neutral-700 dark:text-neutral-200 hover:text-[#7A1324] shadow-sm"
                         >
-                          <Edit3 className="w-3.5 h-3.5" />
+                          {copiedId === item.id ? (
+                            <Check size={13} className="text-emerald-600" />
+                          ) : (
+                            <Copy size={13} />
+                          )}
                         </button>
-                      )}
+                        {canDelete && (
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setDeleteTarget(item);
+                            }}
+                            title="Delete Asset"
+                            className="p-1.5 rounded-lg bg-white/95 dark:bg-[#18181B]/95 border border-[#E2E8F0] dark:border-neutral-700 text-red-600 hover:bg-red-50 shadow-sm"
+                          >
+                            <Trash2 size={13} />
+                          </button>
+                        )}
+                      </div>
                     </div>
 
+                    {/* Fixed-Height Footer */}
+                    <div className="p-3.5 space-y-1.5">
+                      <p className="font-medium text-sm text-neutral-900 dark:text-white truncate">
+                        {item.title || item.file_name || "Untitled Asset"}
+                      </p>
+                      <div className="flex items-center justify-between gap-2 text-[11px] text-neutral-500 dark:text-neutral-400 font-mono">
+                        <span className="truncate">
+                          {item.credit || "Staff Photo"} •{" "}
+                          {item.created_at
+                            ? new Date(item.created_at).toLocaleDateString()
+                            : "—"}
+                        </span>
+                        <span className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-neutral-800 text-[9px] font-bold uppercase shrink-0">
+                          {item.album_name || item.folder || "articles"}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            /* Compact List View */
+            <div className="bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-xl divide-y divide-[#E2E8F0] dark:divide-neutral-800 overflow-hidden">
+              {paginatedItems.map((item) => {
+                const isSelected = selectedIds.includes(String(item.id));
+                const isPublic = !item.isStorageOnly && item.is_public !== false;
+                return (
+                  <div
+                    key={item.id}
+                    onClick={() => setInspectorItem({ ...item })}
+                    className={`p-3 flex items-center gap-3.5 cursor-pointer hover:bg-slate-50 dark:hover:bg-neutral-800/40 ${
+                      isSelected ? "bg-[#7A1324]/5 dark:bg-[#7A1324]/15" : ""
+                    }`}
+                  >
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        toggleItemSelection(item.id, e.shiftKey);
+                      }}
+                      className="text-neutral-400 hover:text-[#7A1324] shrink-0"
+                    >
+                      {isSelected ? (
+                        <CheckSquare size={16} className="text-[#7A1324]" />
+                      ) : (
+                        <Square size={16} />
+                      )}
+                    </button>
+                    <div className="w-14 h-11 rounded-lg bg-[#F3F1EC] dark:bg-[#141416] border border-[#E2E8F0] dark:border-neutral-800 overflow-hidden shrink-0">
+                      <img
+                        src={item.thumbnail_url || item.file_url}
+                        alt={item.title || item.file_name}
+                        className="w-full h-full object-contain p-1"
+                      />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="font-medium text-sm text-neutral-900 dark:text-white truncate">
+                        {item.title || item.file_name}
+                      </p>
+                      <p className="font-mono text-[10px] text-neutral-500 truncate">
+                        {item.credit || "Staff Photo"} •{" "}
+                        {item.album_name || item.folder || "articles"}
+                        {item.file_size
+                          ? ` • ${formatFileSize(item.file_size)}`
+                          : ""}
+                      </p>
+                    </div>
+                    <span
+                      className={`px-2 py-0.5 rounded font-mono text-[9px] font-bold uppercase shrink-0 ${
+                        item.is_featured
+                          ? "bg-[#7A1324] text-white"
+                          : isPublic
+                            ? "bg-emerald-600 text-white"
+                            : "bg-slate-200 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300"
+                      }`}
+                    >
+                      {item.is_featured
+                        ? "FEATURED"
+                        : isPublic
+                          ? "PUBLIC"
+                          : "PRIVATE"}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        copyUrl(item.id, item.file_url);
+                      }}
+                      className="p-1.5 rounded-lg text-neutral-400 hover:text-[#7A1324]"
+                      title="Copy URL"
+                    >
+                      <Copy size={14} />
+                    </button>
                     {canDelete && (
                       <button
                         type="button"
-                        onClick={() => setDeleteTarget(item)}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setDeleteTarget(item);
+                        }}
+                        className="p-1.5 rounded-lg text-neutral-400 hover:text-red-600"
                         title="Delete"
-                        aria-label="Delete media"
-                        className="p-1.5 text-red-500 hover:text-red-700 min-w-[34px] min-h-[34px] flex items-center justify-center rounded-lg hover:bg-red-50"
                       >
-                        <Trash2 className="w-3.5 h-3.5" />
+                        <Trash2 size={14} />
                       </button>
                     )}
                   </div>
-                </div>
-              </div>
-            );
-          })}
+                );
+              })}
+            </div>
+          )}
+
+          {/* Reusable Pagination Bar */}
+          <div className="bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-xl overflow-hidden">
+            <AdminPagination
+              currentPage={currentPage}
+              totalItems={filteredItems.length}
+              pageSize={pageSize}
+              pageSizeOptions={[12, 24, 48]}
+              onPageChange={setCurrentPage}
+              onPageSizeChange={setPageSize}
+              itemLabel="ASSETS"
+              className="border-t-0"
+            />
+          </div>
         </div>
       )}
 
-      {/* Preview Modal */}
-      <ResponsiveModal
-        isOpen={Boolean(previewItem)}
-        onClose={() => setPreviewItem(null)}
-        title={previewItem?.title || previewItem?.file_name}
-        subtitle="Media Preview"
-        maxWidthClass="max-w-2xl"
-        headerActions={
-          previewItem && (
-            <a
-              href={previewItem.file_url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-[11px] font-bold text-[#7A1324] hover:underline whitespace-nowrap"
+      {/* Floating Dark Bulk Action Bar */}
+      {selectedIds.length > 0 && (
+        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 px-4 py-3 rounded-2xl bg-[#18181B]/95 text-white border border-white/15 shadow-2xl backdrop-blur-md flex flex-wrap items-center gap-2.5 animate-in fade-in slide-in-from-bottom-4">
+          <span className="font-mono text-[11px] font-bold uppercase tracking-wider px-2 text-rose-300">
+            {selectedIds.length} ITEMS SELECTED
+          </span>
+          <div className="h-4 w-px bg-white/15" />
+          <button
+            type="button"
+            disabled={bulkUpdating}
+            onClick={() => handleBulkTogglePublic(true)}
+            className="px-3 py-1.5 rounded-lg font-mono text-[10px] font-bold uppercase tracking-wider bg-emerald-600 hover:bg-emerald-700 text-white transition-colors disabled:opacity-50"
+          >
+            SET PUBLIC
+          </button>
+          <button
+            type="button"
+            disabled={bulkUpdating}
+            onClick={() => handleBulkTogglePublic(false)}
+            className="px-3 py-1.5 rounded-lg font-mono text-[10px] font-bold uppercase tracking-wider bg-white/10 hover:bg-white/20 transition-colors disabled:opacity-50"
+          >
+            SET PRIVATE
+          </button>
+          {canDelete && (
+            <button
+              type="button"
+              onClick={() => setBulkDeleteOpen(true)}
+              className="px-3 py-1.5 rounded-lg font-mono text-[10px] font-bold uppercase tracking-wider bg-red-600 hover:bg-red-700 text-white transition-colors"
             >
-              Open Original <ExternalLink className="w-3 h-3" />
-            </a>
-          )
-        }
-      >
-        {previewItem && (
-          <div className="space-y-3">
-            <div className="bg-[#F3F1EC] dark:bg-[#141416] border border-[#E5E2DC] dark:border-neutral-800 flex items-center justify-center overflow-hidden p-2">
-              <img
-                src={previewItem.file_url}
-                alt={previewItem.alt_text || previewItem.file_name}
-                className="max-h-[80vh] w-auto object-contain"
-              />
-            </div>
-            <div className="text-xs text-slate-600 space-y-1">
-              {previewItem.file_size && (
-                <p>
-                  <strong>Original Size:</strong> {formatFileSize(previewItem.file_size)}
-                  {previewItem.mime_type ? ` (${previewItem.mime_type})` : ""}
-                </p>
-              )}
-              {previewItem.caption && (
-                <p>
-                  <strong>Caption:</strong> {previewItem.caption}
-                </p>
-              )}
-              {previewItem.credit && (
-                <p>
-                  <strong>Credit:</strong> {previewItem.credit}
-                </p>
-              )}
-              {(usageMap[previewItem.file_url] || []).length > 0 && (
-                <p className="text-emerald-700 font-semibold">
-                  Referenced in: {usageMap[previewItem.file_url].join(", ")}
-                </p>
-              )}
-            </div>
-          </div>
-        )}
-      </ResponsiveModal>
+              DELETE SELECTED
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={clearSelection}
+            className="px-2.5 py-1.5 rounded-lg font-mono text-[10px] font-bold uppercase text-neutral-400 hover:text-white"
+          >
+            CLEAR
+          </button>
+        </div>
+      )}
 
-      {/* Edit Metadata Modal */}
-      <ResponsiveModal
-        isOpen={Boolean(editItem)}
-        onClose={() => setEditItem(null)}
-        title="Edit Image Metadata & Attribution"
-        subtitle="Media Library"
-        maxWidthClass="max-w-md"
-      >
-        {editItem && (
-          <form onSubmit={handleSaveMetadata} className="space-y-3 text-xs">
-            <div>
-              <label className="block font-bold text-slate-700 mb-1">
-                Title
-              </label>
-              <input
-                type="text"
-                value={editItem.title || ""}
-                onChange={(e) =>
-                  setEditItem((p) => ({ ...p, title: e.target.value }))
-                }
-                className="w-full px-3 py-2 border border-slate-200 rounded-lg"
-              />
-            </div>
-            <div>
-              <label className="block font-bold text-slate-700 mb-1">
-                Caption
-              </label>
-              <textarea
-                rows={2}
-                value={editItem.caption || ""}
-                onChange={(e) =>
-                  setEditItem((p) => ({ ...p, caption: e.target.value }))
-                }
-                className="w-full px-3 py-2 border border-slate-200 rounded-lg"
-              />
-            </div>
-            <div>
-              <label className="block font-bold text-slate-700 mb-1">
-                Credit / Copyright Attribution
-              </label>
-              <input
-                type="text"
-                value={editItem.credit || ""}
-                onChange={(e) =>
-                  setEditItem((p) => ({ ...p, credit: e.target.value }))
-                }
-                placeholder="Photo by [Name] / The Binary Bulletin"
-                className="w-full px-3 py-2 border border-slate-200 rounded-lg"
-              />
-            </div>
-            <div>
-              <label className="block font-bold text-slate-700 mb-1">
-                Alt Text (Accessibility)
-              </label>
-              <input
-                type="text"
-                value={editItem.alt_text || ""}
-                onChange={(e) =>
-                  setEditItem((p) => ({ ...p, alt_text: e.target.value }))
-                }
-                className="w-full px-3 py-2 border border-slate-200 rounded-lg"
-              />
-            </div>
-            <label className="flex items-center justify-between gap-3 p-3 rounded-lg border border-slate-200 bg-slate-50 cursor-pointer">
+      {/* Slide-Over Asset Inspector Drawer */}
+      {inspectorItem && (
+        <div className="fixed inset-0 z-50 flex justify-end bg-black/50 backdrop-blur-sm animate-in fade-in duration-200">
+          <div className="w-full max-w-lg h-full bg-white dark:bg-[#18181B] border-l border-[#E2E8F0] dark:border-neutral-800 shadow-2xl flex flex-col animate-in slide-in-from-right duration-300">
+            <div className="px-6 py-5 border-b border-[#E2E8F0] dark:border-neutral-800 flex items-center justify-between">
               <div>
-                <span className="block font-bold text-slate-800 text-xs">
-                  Show in Public Gallery
-                </span>
-                <span className="block text-[11px] text-slate-500">
-                  Allow this photo to appear in the public Photojournalism Gallery.
-                </span>
+                <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#7A1324] dark:text-rose-400">
+                  DIGITAL ASSET INSPECTOR
+                </p>
+                <h2 className="font-serif text-xl font-bold uppercase tracking-tight text-neutral-900 dark:text-white mt-0.5 truncate max-w-[340px]">
+                  {inspectorItem.title || inspectorItem.file_name}
+                </h2>
               </div>
-              <input
-                type="checkbox"
-                checked={editItem.is_public !== false}
-                onChange={(e) =>
-                  setEditItem((p) => ({ ...p, is_public: e.target.checked }))
-                }
-                className="w-4 h-4 accent-[#7A1324]"
-              />
-            </label>
-            <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-3 border-t border-slate-100">
               <button
                 type="button"
-                onClick={() => setEditItem(null)}
-                className="px-4 py-2.5 rounded-lg border border-slate-200 font-bold text-slate-600 min-h-[42px]"
+                onClick={() => setInspectorItem(null)}
+                className="p-2 rounded-lg text-neutral-400 hover:text-neutral-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-neutral-800"
               >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                className="px-4 py-2.5 rounded-lg bg-[#7A1324] text-white font-bold hover:bg-[#A52A36] min-h-[42px]"
-              >
-                Save Metadata
+                <X size={18} />
               </button>
             </div>
-          </form>
-        )}
-      </ResponsiveModal>
 
-      {/* Safe Delete Confirmation Modal */}
-      <ResponsiveModal
-        isOpen={Boolean(deleteTarget)}
-        onClose={() => setDeleteTarget(null)}
-        title="Delete Media File?"
-        subtitle="Confirm Removal"
-        maxWidthClass="max-w-md"
-      >
-        {deleteTarget && (
-          <>
-            {(usageMap[deleteTarget.file_url] || []).length > 0 ? (
-              <div className="bg-red-50 border border-red-200 rounded-xl p-3 text-xs text-[#7A1324] mb-4">
-                <p className="font-bold flex items-center gap-1.5 mb-1">
-                  <AlertTriangle className="w-4 h-4" /> Warning: Currently Used
-                  in Published/Saved Content
-                </p>
-                <ul className="list-disc ml-4 space-y-0.5">
-                  {usageMap[deleteTarget.file_url].map((ref, i) => (
-                    <li key={i}>{ref}</li>
-                  ))}
-                </ul>
+            <form
+              onSubmit={handleSaveMetadata}
+              className="flex-1 overflow-y-auto p-6 space-y-5"
+            >
+              {/* Large object-contain preview */}
+              <div className="aspect-[4/3] w-full rounded-xl bg-[#F3F1EC] dark:bg-[#141416] border border-[#E2E8F0] dark:border-neutral-800 overflow-hidden relative">
+                <img
+                  src={inspectorItem.file_url}
+                  alt={inspectorItem.alt_text || inspectorItem.title}
+                  className="w-full h-full object-contain p-3"
+                />
               </div>
-            ) : (
-              <p className="text-xs text-slate-600 mb-4">
-                This file is not currently linked to any article, event,
-                announcement, or gallery album.
-              </p>
-            )}
-            <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2">
+
+              {/* Technical specs + Copy URL */}
+              <div className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-slate-50 dark:bg-neutral-900/60 border border-[#E2E8F0] dark:border-neutral-800">
+                <div className="font-mono text-[10px] text-neutral-500 dark:text-neutral-400 space-x-2">
+                  <span>
+                    {inspectorItem.width && inspectorItem.height
+                      ? `${inspectorItem.width}×${inspectorItem.height}px`
+                      : "Original"}
+                  </span>
+                  {inspectorItem.file_size && (
+                    <span>• {formatFileSize(inspectorItem.file_size)}</span>
+                  )}
+                  <span>• {inspectorItem.folder || "articles"}</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      copyUrl(inspectorItem.id, inspectorItem.file_url)
+                    }
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg font-mono text-[10px] font-bold uppercase bg-white dark:bg-neutral-800 border border-[#E2E8F0] dark:border-neutral-700 text-neutral-700 dark:text-neutral-200 hover:border-[#7A1324]"
+                  >
+                    <Copy size={11} />
+                    COPY URL
+                  </button>
+                  <a
+                    href={inspectorItem.file_url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="p-1.5 rounded-lg bg-white dark:bg-neutral-800 border border-[#E2E8F0] dark:border-neutral-700 text-neutral-500 hover:text-[#7A1324]"
+                    title="Open original"
+                  >
+                    <ExternalLink size={12} />
+                  </a>
+                </div>
+              </div>
+
+              <div>
+                <label className="block font-mono text-[10px] font-bold uppercase tracking-wider text-neutral-500 mb-1.5">
+                  ASSET TITLE
+                </label>
+                <input
+                  type="text"
+                  value={inspectorItem.title || ""}
+                  onChange={(e) =>
+                    setInspectorItem((p) => ({ ...p, title: e.target.value }))
+                  }
+                  className="w-full px-3.5 py-2 text-sm bg-white dark:bg-neutral-900 border border-[#E2E8F0] dark:border-neutral-700 rounded-lg text-neutral-900 dark:text-white focus:outline-none focus:border-[#7A1324]"
+                />
+              </div>
+
+              <div>
+                <label className="block font-mono text-[10px] font-bold uppercase tracking-wider text-neutral-500 mb-1.5">
+                  ALT TEXT / CAPTION
+                </label>
+                <textarea
+                  rows={2}
+                  value={inspectorItem.alt_text || inspectorItem.caption || ""}
+                  onChange={(e) =>
+                    setInspectorItem((p) => ({
+                      ...p,
+                      alt_text: e.target.value,
+                      caption: e.target.value,
+                    }))
+                  }
+                  placeholder="Describe this image for accessibility and captions..."
+                  className="w-full px-3.5 py-2 text-sm bg-white dark:bg-neutral-900 border border-[#E2E8F0] dark:border-neutral-700 rounded-lg text-neutral-900 dark:text-white focus:outline-none focus:border-[#7A1324]"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block font-mono text-[10px] font-bold uppercase tracking-wider text-neutral-500 mb-1.5">
+                    PHOTOGRAPHER CREDIT
+                  </label>
+                  <input
+                    type="text"
+                    value={inspectorItem.credit || ""}
+                    onChange={(e) =>
+                      setInspectorItem((p) => ({ ...p, credit: e.target.value }))
+                    }
+                    placeholder="e.g. Juan Dela Cruz / Binary"
+                    className="w-full px-3.5 py-2 text-sm bg-white dark:bg-neutral-900 border border-[#E2E8F0] dark:border-neutral-700 rounded-lg text-neutral-900 dark:text-white focus:outline-none focus:border-[#7A1324]"
+                  />
+                </div>
+
+                <div>
+                  <label className="block font-mono text-[10px] font-bold uppercase tracking-wider text-neutral-500 mb-1.5">
+                    CATEGORY / ALBUM
+                  </label>
+                  <select
+                    value={inspectorItem.album_name || ""}
+                    onChange={(e) =>
+                      setInspectorItem((p) => ({
+                        ...p,
+                        album_name: e.target.value,
+                      }))
+                    }
+                    className="w-full px-3 py-2 text-sm bg-white dark:bg-neutral-900 border border-[#E2E8F0] dark:border-neutral-700 rounded-lg text-neutral-900 dark:text-white focus:outline-none focus:border-[#7A1324]"
+                  >
+                    <option value="">General Vault</option>
+                    {CATEGORY_OPTIONS.map((c) => (
+                      <option key={c} value={c}>
+                        {c}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              {/* Toggles */}
+              <div className="space-y-2.5 pt-2 border-t border-[#E2E8F0] dark:border-neutral-800">
+                <label className="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-neutral-900/60 border border-[#E2E8F0] dark:border-neutral-800 cursor-pointer">
+                  <div>
+                    <span className="block font-mono text-[11px] font-bold uppercase tracking-wider text-neutral-800 dark:text-neutral-200">
+                      Show in Public Gallery
+                    </span>
+                    <span className="text-xs text-neutral-500">
+                      Sync this asset to the public Gallery showcase
+                    </span>
+                  </div>
+                  <input
+                    type="checkbox"
+                    checked={inspectorItem.is_public !== false}
+                    onChange={(e) =>
+                      setInspectorItem((p) => ({
+                        ...p,
+                        is_public: e.target.checked,
+                      }))
+                    }
+                    className="h-4 w-4 accent-[#7A1324] rounded"
+                  />
+                </label>
+
+                <label className="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-neutral-900/60 border border-[#E2E8F0] dark:border-neutral-800 cursor-pointer">
+                  <div>
+                    <span className="flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase tracking-wider text-neutral-800 dark:text-neutral-200">
+                      <Sparkles size={12} className="text-[#7A1324]" />
+                      Featured Spotlight
+                    </span>
+                    <span className="text-xs text-neutral-500">
+                      Pin as a featured newsroom visual
+                    </span>
+                  </div>
+                  <input
+                    type="checkbox"
+                    checked={Boolean(inspectorItem.is_featured)}
+                    onChange={(e) =>
+                      setInspectorItem((p) => ({
+                        ...p,
+                        is_featured: e.target.checked,
+                      }))
+                    }
+                    className="h-4 w-4 accent-[#7A1324] rounded"
+                  />
+                </label>
+              </div>
+
+              {/* Usage References */}
+              {(usageMap[inspectorItem.file_url]?.length || 0) > 0 && (
+                <div className="p-3 rounded-xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/50 space-y-1">
+                  <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300">
+                    REFERENCED IN ({usageMap[inspectorItem.file_url].length})
+                  </span>
+                  <ul className="text-xs text-amber-900 dark:text-amber-200 list-disc list-inside space-y-0.5">
+                    {usageMap[inspectorItem.file_url].map((refLabel, i) => (
+                      <li key={i} className="truncate">
+                        {refLabel}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {/* Footer */}
+              <div className="pt-4 border-t border-[#E2E8F0] dark:border-neutral-800 flex items-center justify-between gap-2">
+                {canDelete ? (
+                  <button
+                    type="button"
+                    onClick={() => setDeleteTarget(inspectorItem)}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg font-mono text-[10px] font-bold uppercase tracking-wider text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30 border border-red-200 dark:border-red-900/50"
+                  >
+                    <Trash2 size={13} />
+                    DELETE ASSET
+                  </button>
+                ) : (
+                  <div />
+                )}
+
+                {canManage && (
+                  <button
+                    type="submit"
+                    disabled={savingMeta}
+                    className={ADMIN_PRIMARY_BTN_CLASS}
+                  >
+                    {savingMeta ? (
+                      <Loader2 size={14} className="animate-spin" />
+                    ) : (
+                      <CheckCircle2 size={14} />
+                    )}
+                    SAVE CHANGES
+                  </button>
+                )}
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Single Delete Confirmation Modal */}
+      {deleteTarget && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+          <div className="w-full max-w-md rounded-2xl bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 shadow-2xl p-6 space-y-4">
+            <div className="flex items-start gap-3">
+              <div className="p-2.5 rounded-xl bg-red-50 dark:bg-red-950/40 text-red-600 dark:text-red-400">
+                <AlertTriangle size={20} />
+              </div>
+              <div>
+                <h3 className="font-serif text-lg font-bold text-neutral-900 dark:text-white">
+                  Delete Media Asset?
+                </h3>
+                <p className="text-sm text-neutral-600 dark:text-neutral-400 mt-1">
+                  This will permanently remove{" "}
+                  <strong className="text-neutral-900 dark:text-white">
+                    {deleteTarget.title || deleteTarget.file_name}
+                  </strong>{" "}
+                  from Supabase Storage and the media database.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex justify-end gap-2.5 pt-2">
               <button
                 type="button"
                 onClick={() => setDeleteTarget(null)}
-                className="px-4 py-2.5 rounded-lg border border-slate-200 text-xs font-bold text-slate-700 min-h-[42px]"
+                className={ADMIN_SECONDARY_BTN_CLASS}
               >
-                Cancel
+                CANCEL
               </button>
               <button
                 type="button"
                 disabled={deleting}
                 onClick={handleConfirmDelete}
-                className="px-4 py-2.5 rounded-lg bg-red-600 text-white text-xs font-bold hover:bg-red-700 disabled:opacity-50 min-h-[42px]"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg font-mono text-[11px] font-bold uppercase tracking-wider bg-red-600 hover:bg-red-700 text-white transition-colors disabled:opacity-50"
               >
-                {deleting
-                  ? "Deleting..."
-                  : (usageMap[deleteTarget.file_url] || []).length > 0
-                    ? "Confirm Delete Anyway"
-                    : "Delete Media"}
+                {deleting ? (
+                  <Loader2 size={14} className="animate-spin" />
+                ) : (
+                  <Trash2 size={14} />
+                )}
+                CONFIRM DELETE
               </button>
             </div>
-          </>
-        )}
-      </ResponsiveModal>
-
-      {/* Floating Bulk Action Bar */}
-      {selectedIds.length > 0 && (
-        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 bg-[#18181B] text-white border border-neutral-700 shadow-xl px-5 py-3 flex flex-wrap items-center gap-3 sm:gap-4 max-w-[94vw]">
-          <span className="font-mono text-xs font-bold uppercase tracking-wider tabular-nums text-white whitespace-nowrap">
-            {selectedIds.length} {selectedIds.length === 1 ? "ITEM" : "ITEMS"} SELECTED
-          </span>
-
-          <div className="flex items-center gap-2">
-            {canManage && (
-              <>
-                <button
-                  type="button"
-                  disabled={bulkUpdating}
-                  onClick={() => handleBulkTogglePublic(true)}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 border border-neutral-700 hover:border-white text-[11px] font-mono uppercase tracking-wider transition-colors disabled:opacity-50"
-                >
-                  <Globe className="w-3.5 h-3.5" />
-                  <span className="hidden sm:inline">Set Public</span>
-                </button>
-                <button
-                  type="button"
-                  disabled={bulkUpdating}
-                  onClick={() => handleBulkTogglePublic(false)}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 border border-neutral-700 hover:border-white text-[11px] font-mono uppercase tracking-wider transition-colors disabled:opacity-50"
-                >
-                  <Lock className="w-3.5 h-3.5" />
-                  <span className="hidden sm:inline">Set Private</span>
-                </button>
-              </>
-            )}
-
-            {canDelete && (
-              <button
-                type="button"
-                onClick={() => setBulkDeleteOpen(true)}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-[#7A1324] hover:bg-[#A52A36] text-white text-xs font-mono font-bold uppercase tracking-wider transition-colors"
-              >
-                <Trash2 className="w-3.5 h-3.5" />
-                Delete Selected
-              </button>
-            )}
-
-            <button
-              type="button"
-              onClick={clearSelection}
-              aria-label="Clear selection"
-              title="Clear selection"
-              className="p-1.5 border border-neutral-700 hover:border-white text-neutral-300 hover:text-white transition-colors"
-            >
-              <X className="w-4 h-4" />
-            </button>
           </div>
         </div>
       )}
 
-      {/* Atomic Bulk Delete Confirmation Modal */}
-      <ResponsiveModal
-        isOpen={bulkDeleteOpen}
-        onClose={() => !deleting && setBulkDeleteOpen(false)}
-        title="Delete Selected Media?"
-        subtitle="Confirm Bulk Removal"
-        maxWidthClass="max-w-md"
-      >
-        <div className="space-y-4">
-          <p className="text-xs text-slate-700 leading-relaxed">
-            Permanently delete{" "}
-            <strong className="text-[#7A1324]">{selectedIds.length}</strong>{" "}
-            selected media file{selectedIds.length === 1 ? "" : "s"} from
-            storage and the database? This cannot be undone.
-          </p>
-          <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2">
-            <button
-              type="button"
-              disabled={deleting}
-              onClick={() => setBulkDeleteOpen(false)}
-              className="px-4 py-2.5 rounded-lg border border-slate-200 text-xs font-bold text-slate-700 min-h-[42px]"
-            >
-              Cancel
-            </button>
-            <button
-              type="button"
-              disabled={deleting}
-              onClick={handleBulkDelete}
-              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[#7A1324] text-white text-xs font-bold hover:bg-[#5E0E1B] disabled:opacity-50 min-h-[42px]"
-            >
-              {deleting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-              {deleting ? "Deleting..." : `Delete ${selectedIds.length} Selected`}
-            </button>
+      {/* Bulk Delete Confirmation Modal */}
+      {bulkDeleteOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+          <div className="w-full max-w-md rounded-2xl bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 shadow-2xl p-6 space-y-4">
+            <div className="flex items-start gap-3">
+              <div className="p-2.5 rounded-xl bg-red-50 dark:bg-red-950/40 text-red-600 dark:text-red-400">
+                <AlertTriangle size={20} />
+              </div>
+              <div>
+                <h3 className="font-serif text-lg font-bold text-neutral-900 dark:text-white">
+                  Delete {selectedIds.length} Selected Assets?
+                </h3>
+                <p className="text-sm text-neutral-600 dark:text-neutral-400 mt-1">
+                  This will permanently remove all selected files from Supabase Storage and the media database.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex justify-end gap-2.5 pt-2">
+              <button
+                type="button"
+                onClick={() => setBulkDeleteOpen(false)}
+                className={ADMIN_SECONDARY_BTN_CLASS}
+              >
+                CANCEL
+              </button>
+              <button
+                type="button"
+                disabled={deleting}
+                onClick={handleBulkDelete}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg font-mono text-[11px] font-bold uppercase tracking-wider bg-red-600 hover:bg-red-700 text-white transition-colors disabled:opacity-50"
+              >
+                {deleting ? (
+                  <Loader2 size={14} className="animate-spin" />
+                ) : (
+                  <Trash2 size={14} />
+                )}
+                DELETE ALL ({selectedIds.length})
+              </button>
+            </div>
           </div>
         </div>
-      </ResponsiveModal>
+      )}
     </div>
   );
 }
