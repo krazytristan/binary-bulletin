@@ -983,7 +983,7 @@ export default function Articles() {
       </ResponsiveFilterBar>
 
       {/* Articles Listing (Mobile Cards + Desktop Table) */}
-      <div className="glass-panel rounded-xl overflow-hidden">
+      <div className="bg-white dark:bg-[#18181B] border border-neutral-200 dark:border-neutral-800 rounded-xl overflow-hidden">
         {loading ? (
           <div className="p-12 text-center text-xs text-slate-500">
             Loading newsroom articles...
@@ -1133,7 +1133,7 @@ export default function Articles() {
             <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="bg-slate-50 border-b border-slate-200 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                <tr className="bg-neutral-50 dark:bg-neutral-900 border-b border-neutral-200 dark:border-neutral-800 font-mono text-[10px] font-medium uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
                   <th className="py-3 px-4">Article</th>
                   <th className="py-3 px-3">Section</th>
                   <th className="py-3 px-3">Author</th>
@@ -1143,7 +1143,7 @@ export default function Articles() {
                   <th className="py-3 px-4 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 text-xs">
+              <tbody className="divide-y divide-neutral-100 dark:divide-neutral-800 text-xs">
                 {paginatedArticles.map((art) => {
                   const st = getStatusMeta(art.status || "published");
                   const isOwn =
@@ -1152,7 +1152,7 @@ export default function Articles() {
                   return (
                     <tr
                       key={art.id}
-                      className="hover:bg-slate-50/70 transition-colors"
+                      className="group hover:bg-neutral-50/80 dark:hover:bg-neutral-800/40 transition-colors"
                     >
                       <td className="py-3 px-4 max-w-md">
                         <div className="flex items-center gap-3">
@@ -1162,59 +1162,59 @@ export default function Articles() {
                               alt={art.title}
                               mode="thumbnail"
                               fit="cover"
-                              containerClassName="w-12 h-9 rounded border border-slate-200 shrink-0"
+                              containerClassName="w-12 h-9 rounded-md border border-neutral-200 dark:border-neutral-700 shrink-0"
                               fallbackLabel=""
                             />
                           ) : (
-                            <div className="w-12 h-9 rounded bg-slate-100 border border-slate-200 flex items-center justify-center shrink-0">
-                              <ImageIcon className="w-4 h-4 text-slate-400" />
+                            <div className="w-12 h-9 rounded-md bg-neutral-100 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 flex items-center justify-center shrink-0">
+                              <ImageIcon className="w-4 h-4 text-neutral-400" />
                             </div>
                           )}
                           <div className="min-w-0">
                             <div className="flex items-center gap-1.5">
                               {art.is_breaking && (
-                                <span className="inline-flex items-center gap-0.5 text-[9px] font-black uppercase px-1.5 py-0.5 rounded bg-red-100 text-red-700">
+                                <span className="inline-flex items-center gap-0.5 font-mono text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-red-100 dark:bg-red-950/60 text-red-700 dark:text-red-300">
                                   <Flame className="w-2.5 h-2.5" /> Breaking
                                 </span>
                               )}
                               {art.is_featured && (
-                                <span className="inline-flex items-center gap-0.5 text-[9px] font-black uppercase px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">
+                                <span className="inline-flex items-center gap-0.5 font-mono text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300">
                                   <Star className="w-2.5 h-2.5" /> Featured
                                 </span>
                               )}
                             </div>
-                            <p className="font-bold text-slate-900 truncate">
+                            <p className="font-semibold text-neutral-900 dark:text-neutral-100 truncate">
                               {art.title}
                             </p>
-                            <p className="text-[11px] text-slate-400 truncate">
+                            <p className="font-mono text-[11px] text-neutral-400 truncate">
                               /{art.slug || art.id}
                             </p>
                           </div>
                         </div>
                       </td>
-                      <td className="py-3 px-3 text-slate-600 font-medium whitespace-nowrap">
+                      <td className="py-3 px-3 font-mono text-[11px] text-neutral-600 dark:text-neutral-300 whitespace-nowrap">
                         {art.category || "News"}
                       </td>
-                      <td className="py-3 px-3 text-slate-600 whitespace-nowrap">
+                      <td className="py-3 px-3 text-neutral-600 dark:text-neutral-300 whitespace-nowrap">
                         {art.author_name || "Staff Writer"}
                       </td>
                       <td className="py-3 px-3 whitespace-nowrap">
                         <span
-                          className={`inline-block text-[10px] font-bold px-2.5 py-0.5 rounded-full ${st.badge}`}
+                          className={`inline-block font-mono text-[10px] font-medium px-2.5 py-0.5 rounded-full ${st.badge}`}
                         >
                           {st.label}
                         </span>
                       </td>
-                      <td className="py-3 px-3 font-semibold text-slate-700">
+                      <td className="py-3 px-3 font-mono tabular-nums font-medium text-neutral-700 dark:text-neutral-300">
                         {(Number(art.views) || 0).toLocaleString()}
                       </td>
-                      <td className="py-3 px-3 text-slate-500 whitespace-nowrap">
+                      <td className="py-3 px-3 font-mono tabular-nums text-[11px] text-neutral-500 dark:text-neutral-400 whitespace-nowrap">
                         {formatDate(art.updated_at || art.created_at, {
                           short: true,
                         })}
                       </td>
                       <td className="py-3 px-4 text-right whitespace-nowrap">
-                        <div className="inline-flex items-center gap-1">
+                        <div className="inline-flex items-center gap-1 md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100 transition-opacity">
                           <button
                             type="button"
                             onClick={() => setPreviewArticle(art)}
@@ -1457,11 +1457,11 @@ export default function Articles() {
             {/* Modal Body */}
             <div className="flex-1 overflow-y-auto p-5">
               {editorTab === "content" && (
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                  {/* Main Writing Column */}
-                  <div className="lg:col-span-2 space-y-4">
+                <div className="grid grid-cols-1 lg:grid-cols-10 gap-6">
+                  {/* Distraction-Free Main Writing Canvas (~70% width) */}
+                  <div className="lg:col-span-7 space-y-5">
                     <div>
-                      <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">
+                      <label className="block font-mono text-[10px] font-medium uppercase tracking-wider text-neutral-500 mb-1.5">
                         Headline *
                       </label>
                       <input
@@ -1471,12 +1471,12 @@ export default function Articles() {
                           handleFieldChange("title", e.target.value)
                         }
                         placeholder="Enter concise, active-voice headline..."
-                        className="w-full px-3.5 py-2.5 text-base font-bold border border-slate-300 rounded-lg focus:outline-none focus:border-blue-600"
+                        className="w-full px-4 py-3 font-serif font-bold tracking-tight text-2xl sm:text-3xl text-neutral-900 border border-neutral-200 rounded-xl focus:outline-none focus:border-[#7A1424] focus:ring-2 focus:ring-[#7A1424]/15"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">
+                      <label className="block font-mono text-[10px] font-medium uppercase tracking-wider text-neutral-500 mb-1">
                         Subheadline / Deck
                       </label>
                       <input
@@ -1486,7 +1486,7 @@ export default function Articles() {
                           handleFieldChange("subheadline", e.target.value)
                         }
                         placeholder="Secondary summary sentence supporting the headline..."
-                        className="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:border-blue-600"
+                        className="w-full px-3.5 py-2.5 text-sm border border-neutral-200 rounded-lg focus:outline-none focus:border-[#7A1424]"
                       />
                     </div>
 
@@ -1537,12 +1537,12 @@ export default function Articles() {
                     </div>
                   </div>
 
-                  {/* Metadata & Workflow Sidebar */}
-                  <div className="space-y-4">
+                  {/* Publishing Inspector Drawer (~30% width) */}
+                  <div className="lg:col-span-3 space-y-4">
                     {/* Section & Assignment */}
-                    <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-3">
-                      <h3 className="text-xs font-black uppercase tracking-wider text-slate-800">
-                        Classification &amp; Bylines
+                    <div className="p-4 bg-neutral-50 rounded-xl border border-neutral-200 space-y-3">
+                      <h3 className="font-mono text-[11px] font-semibold uppercase tracking-wider text-neutral-700">
+                        Publishing Inspector
                       </h3>
 
                       <div>

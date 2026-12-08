@@ -304,21 +304,21 @@ export default function Dashboard() {
 
   return (
     <div className="space-y-6">
-      {/* Glassmorphic Newsroom Header */}
-      <div className="glass-panel rounded-xl p-5 sm:p-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      {/* Studio Newsroom Header */}
+      <div className="bg-white dark:bg-[#18181B] border border-neutral-200 dark:border-neutral-800 rounded-xl p-5 sm:p-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#7A1424] mb-1">
+          <p className="font-mono text-[11px] font-medium uppercase tracking-wider text-[#7A1424] dark:text-[#E06C75] mb-1">
             Newsroom Operations Center &bull; Live Database
           </p>
-          <h1 className="text-2xl md:text-3xl font-serif font-black text-[#20232A] uppercase tracking-tight">
+          <h1 className="text-xl md:text-2xl font-sans font-semibold text-neutral-900 dark:text-neutral-100 tracking-tight">
             Editorial Dashboard
           </h1>
-          <p className="text-xs sm:text-sm text-gray-600 mt-1">
+          <p className="text-xs sm:text-sm text-neutral-500 dark:text-neutral-400 mt-1">
             Signed in as{" "}
-            <span className="font-bold text-[#20232A]">
+            <span className="font-semibold text-neutral-900 dark:text-neutral-100">
               {profile?.full_name || "Editorial Staff"}
             </span>{" "}
-            <span className="inline-block px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-[#7A1424]/10 text-[#7A1424] rounded-md ml-1">
+            <span className="inline-block px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider bg-[#7A1424]/10 text-[#7A1424] dark:text-[#E06C75] rounded-md ml-1">
               {role}
             </span>
           </p>
@@ -329,7 +329,7 @@ export default function Dashboard() {
             type="button"
             onClick={() => loadDashboard(true)}
             disabled={refreshing}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-lg border border-[#20232A]/15 bg-white/80 text-[#20232A] text-xs font-bold hover:bg-white transition disabled:opacity-60"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#18181B] text-neutral-700 dark:text-neutral-200 text-xs font-medium hover:bg-neutral-50 dark:hover:bg-neutral-800 transition disabled:opacity-60"
           >
             <RefreshCw
               className={`w-3.5 h-3.5 ${refreshing ? "animate-spin" : ""}`}
@@ -340,7 +340,7 @@ export default function Dashboard() {
           <button
             type="button"
             onClick={() => setStyleGuideOpen(true)}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-lg border border-[#20232A]/15 bg-white/80 text-[#20232A] text-xs font-bold hover:bg-white transition"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#18181B] text-neutral-700 dark:text-neutral-200 text-xs font-medium hover:bg-neutral-50 dark:hover:bg-neutral-800 transition"
           >
             <BookOpen className="w-3.5 h-3.5 text-[#7A1424]" />
             Style Guide
@@ -349,7 +349,7 @@ export default function Dashboard() {
           {hasPermission(role, "createArticle") && (
             <Link
               to="/admin-panel/articles?action=new"
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg bg-[#7A1424] text-white text-xs font-bold uppercase tracking-wider hover:bg-[#A52A36] transition shadow-md shadow-[#7A1424]/20"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#7A1424] text-white text-xs font-semibold hover:bg-[#5B0E1A] transition"
             >
               <PenTool className="w-3.5 h-3.5" />
               New Article
@@ -407,7 +407,7 @@ export default function Dashboard() {
         </div>
       )}
 
-      {/* 10 Interactive Glassmorphic KPI Cards */}
+      {/* Compact Studio KPI Cards */}
       <div className="grid grid-cols-1 min-[360px]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5">
         {kpiCards.map((card) => {
           const Icon = card.icon;
@@ -415,26 +415,25 @@ export default function Dashboard() {
             <Link
               key={card.label}
               to={card.to}
-              className="group glass-card rounded-xl p-4 flex flex-col justify-between relative overflow-hidden"
+              className="group bg-white dark:bg-[#18181B] border border-neutral-200 dark:border-neutral-800 hover:border-[#7A1424] dark:hover:border-[#7A1424] rounded-xl p-4 flex flex-col justify-between transition-colors"
             >
               <div className="flex items-center justify-between mb-3">
                 <span
-                  className={`inline-flex items-center justify-center w-9 h-9 rounded-lg border ${card.tone}`}
+                  className={`inline-flex items-center justify-center w-8 h-8 rounded-lg border ${card.tone}`}
                 >
                   <Icon className="w-4 h-4" />
                 </span>
-                <ArrowUpRight className="w-4 h-4 text-gray-300 group-hover:text-[#7A1424] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
+                <ArrowUpRight className="w-4 h-4 text-neutral-300 dark:text-neutral-600 group-hover:text-[#7A1424] transition-colors" />
               </div>
               <div>
-                <p className="text-2xl sm:text-3xl font-serif font-black text-[#20232A] tracking-tight tabular-nums">
+                <p className="font-mono text-2xl sm:text-3xl font-bold text-neutral-900 dark:text-neutral-100 tracking-tight tabular-nums">
                   {loading ? "—" : card.value}
                 </p>
-                <p className="text-xs font-bold text-[#20232A] mt-0.5">
+                <p className="text-xs font-semibold text-neutral-800 dark:text-neutral-200 mt-1">
                   {card.label}
                 </p>
-                <p className="text-[10px] text-gray-500 mt-0.5">{card.sub}</p>
+                <p className="text-[11px] text-neutral-500 dark:text-neutral-400 mt-0.5">{card.sub}</p>
               </div>
-              <div className={`mt-3 h-1 w-full rounded-full opacity-25 group-hover:opacity-80 transition-opacity ${card.bar}`} />
             </Link>
           );
         })}

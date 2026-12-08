@@ -22,13 +22,27 @@ import {
   AlertOctagon,
   Award,
   X,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Sun,
+  Moon,
+  ExternalLink,
 } from "lucide-react";
 import { hasPermission } from "../utils/rbac";
 
-export default function Sidebar({ setSidebarOpen, role = "Staff Writer" }) {
+export default function Sidebar({
+  setSidebarOpen,
+  collapsed = false,
+  setCollapsed,
+  profile,
+  user,
+  role = "Staff Writer",
+  darkMode = false,
+  toggleDarkMode,
+}) {
   const groups = [
     {
-      title: "Newsroom",
+      title: "Editorial",
       items: [
         {
           name: "Dashboard",
@@ -37,25 +51,25 @@ export default function Sidebar({ setSidebarOpen, role = "Staff Writer" }) {
           perm: "viewDashboard",
         },
         {
-          name: "Articles & Workflow",
+          name: "Articles",
           path: "/admin-panel/articles",
           icon: <FileText size={15} />,
           perm: "viewDashboard",
         },
         {
-          name: "Editorial Assignments",
+          name: "Assignments",
           path: "/admin-panel/assignments",
           icon: <ClipboardList size={15} />,
           perm: "viewDashboard",
         },
         {
-          name: "Editorial Review Center",
+          name: "Review Center",
           path: "/admin-panel/review-center",
           icon: <CheckSquare size={15} />,
           perm: "reviewArticles",
         },
         {
-          name: "Publication Calendar",
+          name: "Calendar",
           path: "/admin-panel/calendar",
           icon: <CalendarDays size={15} />,
           perm: "viewDashboard",
@@ -67,7 +81,7 @@ export default function Sidebar({ setSidebarOpen, role = "Staff Writer" }) {
           perm: "createArticle",
         },
         {
-          name: "Campus Events",
+          name: "Events",
           path: "/admin-panel/events",
           icon: <Calendar size={15} />,
           perm: "createArticle",
@@ -75,7 +89,7 @@ export default function Sidebar({ setSidebarOpen, role = "Staff Writer" }) {
       ],
     },
     {
-      title: "Content & Media",
+      title: "Media & Issues",
       items: [
         {
           name: "Media Library",
@@ -84,7 +98,7 @@ export default function Sidebar({ setSidebarOpen, role = "Staff Writer" }) {
           perm: "manageMedia",
         },
         {
-          name: "Photo Gallery",
+          name: "Gallery",
           path: "/admin-panel/admingallery",
           icon: <ImageIcon size={15} />,
           perm: "manageMedia",
@@ -96,13 +110,13 @@ export default function Sidebar({ setSidebarOpen, role = "Staff Writer" }) {
           perm: "manageMedia",
         },
         {
-          name: "Categories & Sections",
+          name: "Sections",
           path: "/admin-panel/categories",
           icon: <FolderKanban size={15} />,
           perm: "manageCategories",
         },
         {
-          name: "Homepage & Content",
+          name: "Homepage CMS",
           path: "/admin-panel/homepage",
           icon: <LayoutTemplate size={15} />,
           perm: "manageHomepage",
@@ -113,13 +127,13 @@ export default function Sidebar({ setSidebarOpen, role = "Staff Writer" }) {
       title: "Engagement & Standards",
       items: [
         {
-          name: "Corrections Desk",
+          name: "Corrections",
           path: "/admin-panel/corrections",
           icon: <AlertOctagon size={15} />,
           perm: "manageCorrections",
         },
         {
-          name: "Comment Moderation",
+          name: "Comments",
           path: "/admin-panel/comments",
           icon: <MessageCircle size={15} />,
           perm: "moderateComments",
@@ -131,13 +145,13 @@ export default function Sidebar({ setSidebarOpen, role = "Staff Writer" }) {
           perm: "reviewArticles",
         },
         {
-          name: "Analytics & Reports",
+          name: "Analytics",
           path: "/admin-panel/analytics",
           icon: <BarChart3 size={15} />,
           perm: "viewAnalytics",
         },
         {
-          name: "Notifications & Logs",
+          name: "Activity Logs",
           path: "/admin-panel/activity",
           icon: <Activity size={15} />,
           perm: "viewDashboard",
@@ -145,7 +159,7 @@ export default function Sidebar({ setSidebarOpen, role = "Staff Writer" }) {
       ],
     },
     {
-      title: "Administration",
+      title: "System",
       items: [
         {
           name: "Editorial Board",
@@ -154,13 +168,13 @@ export default function Sidebar({ setSidebarOpen, role = "Staff Writer" }) {
           perm: "manageBoard",
         },
         {
-          name: "Users & Roles",
+          name: "Staff / Users",
           path: "/admin-panel/users",
           icon: <Users size={15} />,
           perm: "manageUsers",
         },
         {
-          name: "Settings & Backups",
+          name: "Settings",
           path: "/admin-panel/settings",
           icon: <Shield size={15} />,
           perm: "viewDashboard",
@@ -169,61 +183,81 @@ export default function Sidebar({ setSidebarOpen, role = "Staff Writer" }) {
     },
   ];
 
+  const displayName = profile?.full_name || user?.email || "Editorial Staff";
+
   return (
-    <div className="w-full h-full bg-white/80 backdrop-blur-xl flex flex-col border-r border-[#20232A]/15 font-sans">
+    <div className="w-full h-full bg-white dark:bg-[#18181B] flex flex-col border-r border-neutral-200 dark:border-neutral-800 font-sans">
       {/* BRANDING SECTION */}
-      <div className="px-4 sm:px-6 py-4 sm:py-5 border-b border-white/15 bg-[#7A1424]/95 backdrop-blur-xl text-white flex items-center justify-between gap-2">
-        <div className="flex items-center gap-3 min-w-0">
+      <div className={`px-3.5 py-3.5 border-b border-neutral-200 dark:border-neutral-800 flex items-center ${collapsed ? "justify-center" : "justify-between"} gap-2 shrink-0`}>
+        <div className="flex items-center gap-2.5 min-w-0">
           <img
             src="/binary-logo.png"
             alt="The Binary Bulletin"
-            className="h-9 w-9 object-contain rounded-full border border-white/40 p-0.5 bg-white shrink-0"
+            className="h-8 w-8 object-contain rounded-lg border border-neutral-200 dark:border-neutral-700 p-0.5 bg-white shrink-0"
           />
-          <div className="min-w-0">
-            <h2 className="text-base sm:text-lg font-serif font-black text-white tracking-tight uppercase leading-none truncate">
-              Newsroom CMS
-            </h2>
-            <p className="text-[10px] font-bold text-white/80 uppercase tracking-widest mt-1 truncate">
-              The Binary Bulletin
-            </p>
-          </div>
+          {!collapsed && (
+            <div className="min-w-0">
+              <h2 className="text-sm font-semibold text-neutral-900 dark:text-neutral-100 tracking-tight leading-none truncate">
+                Binary Newsroom
+              </h2>
+              <p className="font-mono text-[10px] text-neutral-500 dark:text-neutral-400 uppercase tracking-wider mt-1 truncate">
+                CMS Workspace
+              </p>
+            </div>
+          )}
         </div>
+
+        {setCollapsed && (
+          <button
+            type="button"
+            aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+            onClick={() => setCollapsed((prev) => !prev)}
+            className="hidden md:flex w-7 h-7 items-center justify-center rounded-md text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition shrink-0"
+            title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+          >
+            {collapsed ? <PanelLeftOpen size={15} /> : <PanelLeftClose size={15} />}
+          </button>
+        )}
+
         <button
           type="button"
           aria-label="Close navigation drawer"
           onClick={() => setSidebarOpen?.(false)}
-          className="md:hidden min-w-[40px] min-h-[40px] flex items-center justify-center text-white/80 hover:text-white hover:bg-white/10 transition shrink-0"
+          className="md:hidden min-w-[38px] min-h-[38px] flex items-center justify-center rounded-lg text-neutral-500 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800 transition shrink-0"
         >
-          <X size={20} />
+          <X size={18} />
         </button>
       </div>
 
       {/* NAVIGATION LINKS */}
-      <nav className="flex-1 overflow-y-auto custom-scrollbar py-4 px-3.5 space-y-5">
+      <nav className="flex-1 overflow-y-auto custom-scrollbar py-3 px-2.5 space-y-5">
         {groups.map((group) => {
           const visibleItems = group.items.filter((item) => hasPermission(role, item.perm));
           if (visibleItems.length === 0) return null;
           return (
             <div key={group.title}>
-              <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest px-3 mb-2">
-                {group.title}
-              </p>
+              {!collapsed && (
+                <p className="font-mono text-[10px] font-medium text-neutral-400 dark:text-neutral-500 uppercase tracking-wider px-2.5 mb-1.5">
+                  {group.title}
+                </p>
+              )}
               <div className="space-y-0.5">
                 {visibleItems.map((link) => (
                   <NavLink
                     key={link.path}
                     to={link.path}
+                    title={collapsed ? link.name : undefined}
                     onClick={() => setSidebarOpen?.(false)}
                     className={({ isActive }) =>
-                      `flex items-center gap-3 px-3 min-h-[40px] py-2 rounded-lg text-[11px] font-bold uppercase tracking-wider transition-all ${
+                      `flex items-center ${collapsed ? "justify-center px-0" : "gap-2.5 px-2.5"} min-h-[36px] py-1.5 rounded-lg text-xs font-medium transition-colors ${
                         isActive
-                          ? "bg-[#7A1424] text-white shadow-md shadow-[#7A1424]/25"
-                          : "text-[#20232A] hover:bg-[#7A1424]/10 hover:text-[#7A1424]"
+                          ? "bg-[#7A1424] text-white font-semibold"
+                          : "text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800/80 hover:text-neutral-900 dark:hover:text-neutral-100"
                       }`
                     }
                   >
                     <span className="shrink-0">{link.icon}</span>
-                    <span className="truncate">{link.name}</span>
+                    {!collapsed && <span className="truncate">{link.name}</span>}
                   </NavLink>
                 ))}
               </div>
@@ -232,15 +266,50 @@ export default function Sidebar({ setSidebarOpen, role = "Staff Writer" }) {
         })}
       </nav>
 
-      {/* FOOTER ACTION */}
-      <div className="p-4 border-t-2 border-[#20232A] bg-[#F5F3EF]">
-        <NavLink
-          to="/"
-          className="flex items-center justify-center gap-2.5 w-full py-2.5 border-2 border-[#20232A] bg-white text-[11px] font-bold uppercase tracking-widest text-[#20232A] hover:bg-[#7A1424] hover:border-[#7A1424] hover:text-white transition-colors"
-        >
-          <ArrowLeft size={14} />
-          View Live Publication
-        </NavLink>
+      {/* COMPACT USER PROFILE FOOTER + VIEW LIVE SITE + DARK MODE */}
+      <div className="p-2.5 border-t border-neutral-200 dark:border-neutral-800 bg-neutral-50/70 dark:bg-[#141417] space-y-2 shrink-0">
+        {!collapsed && (
+          <div className="flex items-center gap-2.5 px-1.5 py-1">
+            <div className="w-7 h-7 rounded-full bg-[#7A1424] text-white text-xs font-semibold flex items-center justify-center shrink-0">
+              {displayName.charAt(0).toUpperCase()}
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="text-xs font-semibold text-neutral-900 dark:text-neutral-100 truncate leading-tight">
+                {displayName}
+              </p>
+              <p className="font-mono text-[10px] text-neutral-500 dark:text-neutral-400 truncate">
+                {role}
+              </p>
+            </div>
+          </div>
+        )}
+
+        <div className={`flex items-center ${collapsed ? "flex-col gap-1.5" : "gap-1.5"}`}>
+          <NavLink
+            to="/"
+            title="View Live Site"
+            className={`flex items-center justify-center gap-1.5 ${collapsed ? "w-9 h-9" : "flex-1 py-1.5 px-2.5"} rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#18181B] text-xs font-medium text-neutral-700 dark:text-neutral-300 hover:border-[#7A1424] hover:text-[#7A1424] dark:hover:text-white transition-colors`}
+          >
+            {collapsed ? <ExternalLink size={14} /> : (
+              <>
+                <ArrowLeft size={13} />
+                <span>View Live Site</span>
+              </>
+            )}
+          </NavLink>
+
+          {toggleDarkMode && (
+            <button
+              type="button"
+              onClick={toggleDarkMode}
+              title={darkMode ? "Switch to Light Mode" : "Switch to Dark Mode"}
+              aria-label={darkMode ? "Switch to Light Mode" : "Switch to Dark Mode"}
+              className="w-9 h-8 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#18181B] text-neutral-600 dark:text-neutral-300 hover:border-[#7A1424] flex items-center justify-center transition-colors shrink-0"
+            >
+              {darkMode ? <Sun size={14} /> : <Moon size={14} />}
+            </button>
+          )}
+        </div>
       </div>
     </div>
   );

@@ -11,8 +11,10 @@ import {
   Bell,
   ShieldAlert,
   CheckCheck,
+  Plus,
+  ChevronRight,
 } from "lucide-react";
-import { normalizeRole } from "../utils/rbac";
+import { normalizeRole, hasPermission } from "../utils/rbac";
 import { logActivity } from "../utils/cmsService";
 import { formatDate } from "../utils/editorial";
 import SmartImage from "../components/SmartImage";
@@ -38,6 +40,21 @@ export default function AdminLayout() {
   const [notifications, setNotifications] = useState([]);
   const [loading, setLoading] = useState(true);
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [darkMode, setDarkMode] = useState(() =>
+    typeof document !== "undefined" && document.documentElement.classList.contains("dark")
+  );
+
+  const toggleDarkMode = () => {
+    const next = !darkMode;
+    setDarkMode(next);
+    if (typeof document !== "undefined") {
+      document.documentElement.classList.toggle("dark", next);
+    }
+    try {
+      localStorage.setItem("bb_theme", next ? "dark" : "light");
+    } catch (e) {}
+  };
 
   const fetchProfile = useCallback(async (authUser) => {
     if (!authUser?.id) return;
@@ -228,63 +245,89 @@ export default function AdminLayout() {
   }
 
   return (
-    <div className="min-h-screen flex font-sans text-[#20232A] selection:bg-[#7A1424] selection:text-white">
+    <div className="min-h-screen flex font-sans bg-[#F8FAFC] dark:bg-[#0F0F11] text-neutral-900 dark:text-neutral-100 selection:bg-[#7A1424] selection:text-white">
       {/* MOBILE OVERLAY */}
       {sidebarOpen && (
         <div
-          className="fixed inset-0 bg-[#20232A]/50 backdrop-blur-md z-30 md:hidden"
+          className="fixed inset-0 bg-neutral-950/50 backdrop-blur-sm z-30 md:hidden"
           onClick={() => setSidebarOpen(false)}
         />
       )}
 
       {/* SIDEBAR NAVIGATION */}
       <aside
-        className={`fixed top-0 left-0 z-40 h-full w-64 max-w-[85vw] bg-white/85 backdrop-blur-xl transition-transform duration-300 ease-in-out ${
+        className={`fixed top-0 left-0 z-40 h-full ${sidebarCollapsed ? "md:w-16" : "md:w-64"} w-64 max-w-[85vw] bg-white dark:bg-[#18181B] transition-all duration-200 ease-in-out ${
           sidebarOpen ? "translate-x-0" : "-translate-x-full"
         } md:translate-x-0`}
       >
-        <Sidebar setSidebarOpen={setSidebarOpen} role={profileData.role} />
+        <Sidebar
+          setSidebarOpen={setSidebarOpen}
+          collapsed={sidebarCollapsed}
+          setCollapsed={setSidebarCollapsed}
+          profile={profileData}
+          user={user}
+          role={profileData.role}
+          darkMode={darkMode}
+          toggleDarkMode={toggleDarkMode}
+        />
       </aside>
 
       {/* MAIN CONTENT AREA */}
-      <div className="flex-1 flex flex-col md:ml-64 min-w-0 min-h-screen">
-        {/* HEADER / TOPBAR */}
-        <header className="bg-white/75 backdrop-blur-xl sticky top-0 z-30 px-3 sm:px-6 h-14 sm:h-16 flex justify-between items-center gap-2 border-b border-[#20232A]/15 shadow-sm shrink-0">
-          <div className="flex items-center gap-2 sm:gap-4 min-w-0">
+      <div className={`flex-1 flex flex-col ${sidebarCollapsed ? "md:ml-16" : "md:ml-64"} min-w-0 min-h-screen transition-all duration-200`}>
+        {/* STICKY TOP ACTION BAR */}
+        <header className="bg-white/95 dark:bg-[#18181B]/95 backdrop-blur-md sticky top-0 z-30 px-4 sm:px-6 h-14 flex justify-between items-center gap-3 border-b border-neutral-200 dark:border-neutral-800 shrink-0">
+          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
             <button
               type="button"
               aria-label="Open navigation drawer"
               onClick={() => setSidebarOpen(true)}
-              className="md:hidden min-w-[44px] min-h-[44px] flex items-center justify-center hover:bg-[#F5F3EF] transition shrink-0"
+              className="md:hidden min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800 transition shrink-0"
             >
-              <Menu size={22} className="text-[#7A1424]" />
+              <Menu size={20} className="text-[#7A1424]" />
             </button>
-            <div className="min-w-0">
-              <h1 className="text-sm sm:text-lg md:text-xl font-serif font-black uppercase tracking-tight text-[#20232A] truncate">
+            <div className="min-w-0 flex items-center gap-2">
+              <Link
+                to="/admin-panel/dashboard"
+                className="hidden sm:inline font-mono text-xs text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200"
+              >
+                Newsroom
+              </Link>
+              <ChevronRight size={13} className="hidden sm:inline text-neutral-400 shrink-0" />
+              <h1 className="text-sm sm:text-base font-semibold tracking-tight text-neutral-900 dark:text-neutral-100 truncate">
                 {pageTitle}
               </h1>
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5 sm:gap-4 shrink-0">
+          <div className="flex items-center gap-2 shrink-0">
+            {hasPermission(profileData.role, "createArticle") && (
+              <Link
+                to="/admin-panel/articles?action=new"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#7A1424] hover:bg-[#5B0E1A] text-white text-xs font-semibold transition-colors whitespace-nowrap"
+              >
+                <Plus size={14} />
+                <span className="hidden xs:inline">New Article</span>
+              </Link>
+            )}
+
             {/* NOTIFICATIONS */}
             <div className="relative" ref={notifRef}>
               <button
                 type="button"
                 aria-label="Notifications"
                 onClick={() => setNotifOpen(!notifOpen)}
-                className="relative min-w-[42px] min-h-[42px] flex items-center justify-center text-gray-500 hover:text-[#7A1424] hover:bg-gray-100 transition"
+                className="relative w-9 h-9 rounded-lg flex items-center justify-center text-neutral-500 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800 transition"
               >
-                <Bell size={20} />
+                <Bell size={18} />
                 {unreadCount > 0 && (
-                  <span className="absolute top-1.5 right-1.5 min-w-[16px] h-4 px-1 bg-[#A52A36] text-white text-[9px] font-bold flex items-center justify-center rounded-full">
+                  <span className="absolute top-1 right-1 min-w-[15px] h-3.5 px-1 bg-[#7A1424] text-white font-mono text-[9px] font-bold flex items-center justify-center rounded-full">
                     {unreadCount > 9 ? "9+" : unreadCount}
                   </span>
                 )}
               </button>
 
               {notifOpen && (
-                <div className="fixed inset-x-3 top-16 sm:inset-x-auto sm:absolute sm:right-0 sm:top-full sm:mt-2 sm:w-96 glass-panel rounded-xl shadow-[4px_4px_0px_0px_rgba(122,20,36,1)] sm:shadow-[6px_6px_0px_0px_rgba(122,20,36,1)] z-50 max-h-[75dvh] flex flex-col">
+                <div className="fixed inset-x-3 top-16 sm:inset-x-auto sm:absolute sm:right-0 sm:top-full sm:mt-2 sm:w-96 bg-white dark:bg-[#18181B] border border-neutral-200 dark:border-neutral-800 rounded-xl shadow-lg z-50 max-h-[75dvh] flex flex-col overflow-hidden">
                   <div className="px-4 py-3 border-b border-gray-200 flex items-center justify-between gap-2 bg-gray-50 shrink-0">
                     <span className="text-xs font-bold uppercase tracking-widest text-[#7A1424] truncate">
                       Notifications ({unreadCount} unread)
