@@ -38,6 +38,7 @@ export default function Navbar() {
   };
 
   const todayLabel = new Date().toLocaleDateString("en-US", {
+    timeZone: "Asia/Manila",
     weekday: "long",
     month: "long",
     day: "numeric",
@@ -177,8 +178,11 @@ export default function Navbar() {
       <div className="border-b border-[#E5E2DC] dark:border-[#2A2A2A] bg-[#FAF9F6] dark:bg-[#121212]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-11 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
+            <span className="px-2 py-0.5 bg-[#7A1324] text-white font-mono text-[9px] font-bold uppercase tracking-widest shrink-0">
+              VOL. XII &bull; ISSUE 04
+            </span>
             <span className="font-mono text-[10px] sm:text-xs uppercase tracking-wider text-[#55524C] dark:text-[#A3A3A3] truncate">
-              {todayLabel}
+              PH &bull; {todayLabel}
             </span>
             <span className="hidden md:inline text-[#E5E2DC] dark:text-[#2A2A2A]">|</span>
             <span className="hidden md:inline font-mono text-[10px] uppercase tracking-wider text-[#7A1424] dark:text-[#E06C75]">
@@ -345,8 +349,8 @@ export default function Navbar() {
                   {link.name}
                 </span>
                 <span
-                  className={`absolute left-0 bottom-0 h-[2px] bg-[#7A1424] dark:bg-[#E06C75] transition-all duration-200 ${
-                    isActive ? "w-full" : "w-0 group-hover:w-full"
+                  className={`absolute left-0 bottom-0 h-[2px] bg-[#7A1324] dark:bg-[#E06C75] transition-transform duration-300 origin-left ${
+                    isActive ? "w-full scale-x-100" : "w-full scale-x-0 group-hover:scale-x-100"
                   }`}
                 />
               </Link>

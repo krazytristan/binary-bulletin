@@ -1,5 +1,6 @@
-import React, { useEffect, useState, useCallback } from "react";
+import React, { useEffect, useState, useCallback, useMemo } from "react";
 import { Link, useOutletContext } from "react-router-dom";
+import { motion } from "framer-motion";
 import { supabase } from "../lib/supabase";
 import { formatDate } from "../utils/editorial";
 import {
@@ -258,8 +259,97 @@ export default function Dashboard() {
     return found ? found.title : `Article #${articleId || "—"}`;
   };
 
+  // Section Beat Coverage readiness across active beats
+  const beatCoverage = useMemo(() => {
+    const map = {};
+    articles.forEach((a) => {
+      const sec = (a.category || "Campus News").trim();
+      if (!map[sec]) map[sec] = { name: sec, published: 0, drafts: 0, total: 0 };
+      map[sec].total += 1;
+      if ((a.status || "published") === "published") map[sec].published += 1;
+      else map[sec].drafts += 1;
+    });
+    return Object.values(map)
+      .sort((a, b) => b.total - a.total)
+      .slice(0, 6);
+  }, [articles]);
+
+  const pipelineStages = [
+    {
+      label: "ASSIGNED",
+      count: activeAssignmentsCount,
+      sub: overdueAssignmentsCount > 0 ? `${overdueAssignmentsCount} overdue` : "Active beats",
+      to: "/admin-panel/assignments",
+    },
+    {
+      label: "DRAFTING",
+      count: totalDrafts,
+      sub: "In progress",
+      to: "/admin-panel/articles?status=draft",
+    },
+    {
+      label: "IN REVIEW",
+      count: totalPendingReview,
+      sub: "Copy & fact check",
+      to: "/admin-panel/review-center",
+    },
+    {
+      label: "PUBLISHED",
+      count: totalPublished,
+      sub: "Live on site",
+      to: "/admin-panel/articles?status=published",
+    },
+  ];
+
+  const containerVariants = {
+    hidden: { opacity: 0 },
+    visible: {
+      opacity: 1,
+      transition: { staggerChildren: 0.05 },
+    },
+  };
+
+  const itemVariants = {
+    hidden: { opacity: 0, y: 10 },
+    visible: { opacity: 1, y: 0, transition: { duration: 0.28 } },
+  };
+
   return (
-    <div className="space-y-6">
+    <motion.div
+      variants={containerVariants}
+      initial="hidden"
+      animate="visible"
+      className="space-y-6"
+    >
+      {/* Live Newsroom Pulse Ticker */}
+      <motion.div
+        variants={itemVariants}
+        className="backdrop-blur-md bg-[#FAF9F6]/90 dark:bg-[#141416]/90 border border-[#E5E2DC] dark:border-neutral-800 rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 font-mono text-[10px] font-bold uppercase tracking-wider"
+      >
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-neutral-700 dark:text-neutral-300">
+          <span className="inline-flex items-center gap-1.5 text-[#7A1324] dark:text-rose-400">
+            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+            PRESS-ROOM PULSE
+          </span>
+          <span>&bull;</span>
+          <span>{totalPublished} PUBLISHED</span>
+          <span>&bull;</span>
+          <span>{totalPendingReview} IN REVIEW</span>
+          <span>&bull;</span>
+          <span>{activeAssignmentsCount} ACTIVE ASSIGNMENTS</span>
+          {overdueAssignmentsCount > 0 && (
+            <>
+              <span>&bull;</span>
+              <span className="text-red-600 dark:text-red-400">
+                {overdueAssignmentsCount} OVERDUE
+              </span>
+            </>
+          )}
+        </div>
+        <span className="text-neutral-400">
+          PRESS CTRL+K FOR COMMAND PALETTE
+        </span>
+      </motion.div>
       {/* Studio Newsroom Header */}
       <div className="bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-lg px-6 py-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
@@ -388,6 +478,109 @@ export default function Dashboard() {
         eventsCount={eventsCount}
         videosCount={videosCount}
       />
+
+      {/* 4-Stage Editorial Pipeline & Section Beat Coverage */}
+      <motion.div
+        variants={itemVariants}
+        className="grid grid-cols-1 lg:grid-cols-12 gap-6"
+      >
+        {/* 4-Stage Editorial Pipeline */}
+        <div className="lg:col-span-7 backdrop-blur-md bg-white/80 dark:bg-[#18181B]/80 border border-[#E2E8F0] dark:border-neutral-800 hover:border-[#7A1324]/40 transition-colors rounded-xl p-5 space-y-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#7A1324]">
+                NEWSROOM WORKFLOW
+              </p>
+              <h2 className="font-serif text-lg font-bold uppercase tracking-tight text-neutral-900 dark:text-white">
+                4-Stage Editorial Pipeline
+              </h2>
+            </div>
+            <Link
+              to="/admin-panel/review-center"
+              className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#7A1324] hover:underline"
+            >
+              OPEN REVIEW CENTER →
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            {pipelineStages.map((st, idx) => (
+              <Link
+                key={st.label}
+                to={st.to}
+                className="group p-3.5 rounded-xl bg-slate-50/90 dark:bg-neutral-900/60 border border-[#E2E8F0] dark:border-neutral-800 hover:border-[#7A1324] transition-all"
+              >
+                <div className="flex items-center justify-between font-mono text-[9px] font-bold uppercase tracking-wider text-neutral-400">
+                  <span>0{idx + 1}</span>
+                  <span className="text-[#7A1324] opacity-0 group-hover:opacity-100 transition-opacity">
+                    →
+                  </span>
+                </div>
+                <p className="font-serif text-2xl font-bold text-neutral-900 dark:text-white mt-1 tabular-nums">
+                  {st.count}
+                </p>
+                <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#7A1324] dark:text-rose-400 mt-0.5">
+                  {st.label}
+                </p>
+                <p className="text-[11px] text-neutral-500 dark:text-neutral-400 truncate">
+                  {st.sub}
+                </p>
+              </Link>
+            ))}
+          </div>
+        </div>
+
+        {/* Section Beat Coverage Card */}
+        <div className="lg:col-span-5 backdrop-blur-md bg-white/80 dark:bg-[#18181B]/80 border border-[#E2E8F0] dark:border-neutral-800 hover:border-[#7A1324]/40 transition-colors rounded-xl p-5 space-y-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#7A1324]">
+                SECTION READINESS
+              </p>
+              <h2 className="font-serif text-lg font-bold uppercase tracking-tight text-neutral-900 dark:text-white">
+                Beat Coverage
+              </h2>
+            </div>
+            <Link
+              to="/admin-panel/categories"
+              className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#7A1324] hover:underline"
+            >
+              SECTIONS →
+            </Link>
+          </div>
+
+          <div className="space-y-3">
+            {beatCoverage.length === 0 ? (
+              <p className="text-xs text-neutral-400 italic">
+                No section coverage recorded yet.
+              </p>
+            ) : (
+              beatCoverage.map((b) => {
+                const pct =
+                  b.total > 0 ? Math.round((b.published / b.total) * 100) : 0;
+                return (
+                  <div key={b.name} className="space-y-1">
+                    <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-wider">
+                      <span className="font-bold text-neutral-800 dark:text-neutral-200 truncate">
+                        {b.name}
+                      </span>
+                      <span className="text-neutral-500 tabular-nums">
+                        {b.published} PUB • {b.drafts} DRAFT
+                      </span>
+                    </div>
+                    <div className="h-1.5 w-full rounded-full bg-slate-100 dark:bg-neutral-800 overflow-hidden">
+                      <div
+                        className="h-full bg-[#7A1324] rounded-full transition-all duration-500"
+                        style={{ width: `${pct}%` }}
+                      />
+                    </div>
+                  </div>
+                );
+              })
+            )}
+          </div>
+        </div>
+      </motion.div>
 
       {/* Full-Width Editorial Articles & Workflow Table */}
       <div className="bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-lg overflow-hidden">
@@ -754,6 +947,6 @@ export default function Dashboard() {
           </div>
         </div>
       </ResponsiveModal>
-    </div>
+    </motion.div>
   );
 }

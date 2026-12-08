@@ -120,6 +120,17 @@ export default function ArticleView() {
     setFontScale(scale);
     localStorage.setItem("bb_reader_font", scale);
   };
+  const [readerLayout, setReaderLayout] = useState(
+    () => localStorage.getItem("bb_reader_layout") || "spread"
+  );
+  const toggleReaderLayout = (mode) => {
+    setReaderLayout(mode);
+    localStorage.setItem("bb_reader_layout", mode);
+  };
+  const spreadColumnClass =
+    readerLayout === "single"
+      ? "columns-1 max-w-3xl"
+      : "columns-1 md:columns-2 lg:columns-3 md:gap-10 lg:gap-12 md:[column-rule:1px_solid_#E5E2DC] dark:md:[column-rule:1px_solid_#27272A]";
   const bodySizeClass =
     fontScale === "sm"
       ? "text-base sm:text-[17px] leading-[1.7]"
@@ -552,6 +563,27 @@ export default function ArticleView() {
               </div>
 
               <div className="flex flex-wrap items-center gap-2.5">
+                {/* LAYOUT SWITCHER (WEB / SPREAD) */}
+                <div className="inline-flex border border-[#E5E2DC] dark:border-neutral-800 bg-white dark:bg-[#1E1E1E]">
+                  {[
+                    { id: "single", label: "WEB" },
+                    { id: "spread", label: "SPREAD" },
+                  ].map((opt) => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => toggleReaderLayout(opt.id)}
+                      className={`px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-wider transition-colors ${
+                        readerLayout === opt.id
+                          ? "bg-[#7A1324] text-white"
+                          : "text-[#1A1A1A] dark:text-[#EAEAEA] hover:bg-[#FAF9F6] dark:hover:bg-[#262626]"
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+
                 {/* FONT SIZE SWITCHER (A- / A / A+) */}
                 <div className="inline-flex border border-[#E5E2DC] dark:border-neutral-800 bg-white dark:bg-[#1E1E1E]">
                   {[
@@ -652,15 +684,15 @@ export default function ArticleView() {
             </blockquote>
           )}
 
-          {/* MULTI-COLUMN NEWSPAPER ARTICLE BODY (columns-1 md:columns-2) */}
+          {/* MULTI-COLUMN NEWSPAPER ARTICLE BODY (Single-Column Web vs Broadsheet Spread) */}
           {contentIsHtml ? (
             <div
-              className={`prose-editorial columns-1 md:columns-2 md:gap-10 lg:gap-14 md:[column-rule:1px_solid_#E5E2DC] dark:md:[column-rule:1px_solid_#27272A] font-sans ${bodySizeClass} text-[#1A1A1A] dark:text-[#EAEAEA] break-words [&_p]:mb-5 [&_p:first-of-type]:first-letter:text-5xl [&_p:first-of-type]:first-letter:font-serif [&_p:first-of-type]:first-letter:font-black [&_p:first-of-type]:first-letter:text-[#7A1324] [&_p:first-of-type]:first-letter:float-left [&_p:first-of-type]:first-letter:mr-3 [&_p:first-of-type]:first-letter:leading-none [&_h2]:font-serif [&_h2]:font-black [&_h2]:text-2xl [&_h2]:tracking-tight [&_h2]:text-[#7A1324] dark:[&_h2]:text-[#E06C75] [&_h2]:pt-4 [&_h2]:mb-3 [&_h2]:break-after-avoid [&_h3]:font-serif [&_h3]:font-bold [&_h3]:text-lg [&_h3]:break-after-avoid [&_h3]:mb-2 [&_blockquote]:border-l-4 [&_blockquote]:border-[#7A1324] [&_blockquote]:pl-4 [&_blockquote]:my-6 [&_blockquote]:italic [&_blockquote]:font-serif [&_blockquote]:text-xl [&_blockquote]:break-inside-avoid [&_ul]:list-disc [&_ul]:ml-5 [&_ul]:mb-5 [&_ul]:break-inside-avoid [&_ol]:list-decimal [&_ol]:ml-5 [&_ol]:mb-5 [&_ol]:break-inside-avoid [&_figure]:break-inside-avoid [&_figure]:my-5 [&_a]:text-[#7A1324] dark:[&_a]:text-[#E06C75] [&_a]:underline [&_a]:underline-offset-4 [&_img]:max-w-full [&_img]:h-auto [&_img]:object-contain`}
+              className={`prose-editorial ${spreadColumnClass} font-sans ${bodySizeClass} text-[#1A1A1A] dark:text-[#EAEAEA] break-words [&_p]:mb-5 [&_p:first-of-type]:first-letter:text-5xl [&_p:first-of-type]:first-letter:font-serif [&_p:first-of-type]:first-letter:font-black [&_p:first-of-type]:first-letter:text-[#7A1324] [&_p:first-of-type]:first-letter:float-left [&_p:first-of-type]:first-letter:mr-3 [&_p:first-of-type]:first-letter:leading-none [&_h2]:font-serif [&_h2]:font-black [&_h2]:text-2xl [&_h2]:tracking-tight [&_h2]:text-[#7A1324] dark:[&_h2]:text-[#E06C75] [&_h2]:pt-4 [&_h2]:mb-3 [&_h2]:break-after-avoid [&_h3]:font-serif [&_h3]:font-bold [&_h3]:text-lg [&_h3]:break-after-avoid [&_h3]:mb-2 [&_blockquote]:border-l-4 [&_blockquote]:border-[#7A1324] [&_blockquote]:pl-4 [&_blockquote]:my-6 [&_blockquote]:italic [&_blockquote]:font-serif [&_blockquote]:text-xl [&_blockquote]:break-inside-avoid [&_ul]:list-disc [&_ul]:ml-5 [&_ul]:mb-5 [&_ul]:break-inside-avoid [&_ol]:list-decimal [&_ol]:ml-5 [&_ol]:mb-5 [&_ol]:break-inside-avoid [&_figure]:break-inside-avoid [&_figure]:my-5 [&_a]:text-[#7A1324] dark:[&_a]:text-[#E06C75] [&_a]:underline [&_a]:underline-offset-4 [&_img]:max-w-full [&_img]:h-auto [&_img]:object-contain`}
               dangerouslySetInnerHTML={{ __html: sanitizedHtml }}
             />
           ) : (
             <div
-              className={`columns-1 md:columns-2 md:gap-10 lg:gap-14 md:[column-rule:1px_solid_#E5E2DC] dark:md:[column-rule:1px_solid_#27272A] break-words ${
+              className={`${spreadColumnClass} break-words ${
                 isLiterary
                   ? "font-serif italic text-lg sm:text-xl leading-[2.0] text-[#1A1A1A] dark:text-[#EAEAEA] whitespace-pre-line bg-[#FAF9F6] dark:bg-[#18181B] p-5 sm:p-8 border-l-4 border-[#7A1324]"
                   : `font-sans ${bodySizeClass} text-[#1A1A1A] dark:text-[#EAEAEA]`

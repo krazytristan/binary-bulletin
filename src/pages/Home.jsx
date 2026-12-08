@@ -1,4 +1,5 @@
 import { useEffect, useState, useCallback, useMemo } from "react";
+import { motion } from "framer-motion";
 import { supabase } from "../lib/supabase";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
@@ -418,15 +419,19 @@ export default function Home() {
             )}
 
             {/* 1. ASYMMETRIC 'FRONT PAGE' 12-COLUMN EDITORIAL GRID */}
-            <section
-              aria-label="Front Page Lead Story, Latest Updates, and Trending"
+            <motion.section
+              initial={{ opacity: 0, y: 14 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-40px" }}
+              transition={{ duration: 0.35 }}
+              aria-label="Front Page Lead Story, Campus Briefs, and Trending"
               className="grid grid-cols-1 lg:grid-cols-12 lg:divide-x divide-[#E5E2DC] dark:divide-[#2A2A2A] border-y border-[#E5E2DC] dark:border-[#2A2A2A] py-6 sm:py-8 gap-8 lg:gap-0"
             >
-              {/* LEFT COLUMN (3 COLS): LATEST UPDATES CHRONOLOGICAL FEED */}
+              {/* LEFT COLUMN (3 COLS): CAMPUS BRIEFS CHRONOLOGICAL FEED */}
               <div className="lg:col-span-3 lg:pr-6 order-2 lg:order-1 space-y-4">
                 <div className="flex items-center justify-between border-b border-[#1A1A1A] dark:border-[#EAEAEA] pb-2">
                   <h2 className="font-mono text-xs font-bold uppercase tracking-wider text-[#1A1A1A] dark:text-[#EAEAEA]">
-                    Latest Updates
+                    Campus Briefs
                   </h2>
                   <Link to="/news" className="font-mono text-[11px] uppercase tracking-wider text-[#7A1424] dark:text-[#E06C75] hover:underline underline-offset-4">
                     All &rarr;
@@ -461,14 +466,14 @@ export default function Home() {
                 {featuredStory ? (
                   <article className="group space-y-4">
                     {featuredStory.image_url && (
-                      <Link to={articleLink(featuredStory)} className="block bg-[#1A1A1A] aspect-[16/10] w-full overflow-hidden border border-[#E5E2DC] dark:border-[#2A2A2A]">
+                      <Link to={articleLink(featuredStory)} className="block bg-[#F3F1EC] dark:bg-[#18181B] aspect-[4/3] w-full overflow-hidden border border-[#E5E2DC] dark:border-[#2A2A2A] p-2">
                         <SmartImage
                           src={featuredStory.image_url}
                           alt={cleanEditorialText(featuredStory.title)}
                           mode="hero"
-                          fit="cover"
-                          containerClassName="w-full h-full bg-[#1A1A1A]"
-                          className="w-full h-full object-cover object-center group-hover:scale-[1.02] transition-transform duration-300"
+                          fit="contain"
+                          containerClassName="w-full h-full bg-[#F3F1EC] dark:bg-[#18181B]"
+                          className="w-full h-full object-contain group-hover:scale-[1.02] transition-transform duration-300"
                         />
                       </Link>
                     )}
@@ -551,7 +556,7 @@ export default function Home() {
                   ))}
                 </ol>
               </div>
-            </section>
+            </motion.section>
 
             {/* 2. CAMPUS NEWS & FEATURES / SPECIAL REPORTS */}
             {(campusNews.length > 0 || featuresAndSpecials.length > 0) && (

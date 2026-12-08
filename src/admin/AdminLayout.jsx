@@ -13,7 +13,9 @@ import {
   CheckCheck,
   Plus,
   ChevronRight,
+  Search,
 } from "lucide-react";
+import AdminCommandPalette from "./components/AdminCommandPalette";
 import { normalizeRole, hasPermission, canAccessPage } from "../utils/rbac";
 import { logActivity } from "../utils/cmsService";
 import { formatDate } from "../utils/editorial";
@@ -42,6 +44,18 @@ export default function AdminLayout() {
   const [loading, setLoading] = useState(true);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [cmdOpen, setCmdOpen] = useState(false);
+
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setCmdOpen((v) => !v);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
   const [darkMode, setDarkMode] = useState(() =>
     typeof document !== "undefined" && document.documentElement.classList.contains("dark")
   );
@@ -320,6 +334,19 @@ export default function AdminLayout() {
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => setCmdOpen(true)}
+              className="hidden sm:inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-900 text-xs text-neutral-500 hover:border-[#7A1324]/50 hover:text-neutral-800 dark:hover:text-white transition-colors"
+              title="Open Command Palette (Ctrl+K)"
+            >
+              <Search size={13} />
+              <span className="font-mono text-[10px] uppercase tracking-wider">Quick Jump</span>
+              <kbd className="px-1.5 py-0.5 rounded bg-white dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 font-mono text-[9px] font-bold">
+                Ctrl+K
+              </kbd>
+            </button>
+
             {hasPermission(profileData.role, "createArticle") && (
               <Link
                 to="/admin-panel/articles?action=new"
@@ -490,6 +517,12 @@ export default function AdminLayout() {
           </div>
         </main>
       </div>
+
+      <AdminCommandPalette
+        isOpen={cmdOpen}
+        onClose={() => setCmdOpen(false)}
+        role={profileData.role}
+      />
     </div>
   );
 }
