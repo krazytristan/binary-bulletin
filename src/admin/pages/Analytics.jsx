@@ -529,15 +529,15 @@ export default function Analytics() {
   return (
     <div className="space-y-6 print:space-y-4">
       {/* Unified Header */}
-      <div className="bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-lg p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4 print:pb-3">
+      <div className="bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-lg px-6 py-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 print:pb-3">
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#7A1324]">
-            Publication Intelligence &bull; Live Metrics
+          <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#7A1324]">
+            Engagement &amp; Standards &bull; Live Metrics
           </p>
-          <h2 className="font-serif font-black text-2xl text-[#20232A] uppercase">
+          <h1 className="font-serif text-2xl sm:text-3xl font-bold uppercase tracking-tight text-[#1A1A1A] dark:text-white mt-1">
             Analytics &amp; Editorial Reports
-          </h2>
-          <p className="text-xs text-gray-600 mt-1">
+          </h1>
+          <p className="font-sans text-xs sm:text-sm text-neutral-500 dark:text-neutral-400 mt-1">
             Visual readership trends, publication output, workflow distribution, and contributor metrics from Supabase.
           </p>
         </div>

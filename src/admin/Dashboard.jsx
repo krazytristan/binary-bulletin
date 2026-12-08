@@ -305,20 +305,20 @@ export default function Dashboard() {
   return (
     <div className="space-y-6">
       {/* Studio Newsroom Header */}
-      <div className="bg-white dark:bg-[#18181B] border border-neutral-200 dark:border-neutral-800 rounded-xl p-5 sm:p-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div className="bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-lg px-6 py-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <p className="font-mono text-[11px] font-medium uppercase tracking-wider text-[#7A1324] dark:text-[#E06C75] mb-1">
-            Newsroom Operations Center &bull; Live Database
+          <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#7A1324]">
+            Newsroom Desk &bull; Live Overview
           </p>
-          <h1 className="font-sans text-2xl sm:text-3xl font-semibold tracking-tight text-slate-900 dark:text-white">
+          <h1 className="font-serif text-2xl sm:text-3xl font-bold uppercase tracking-tight text-[#1A1A1A] dark:text-white mt-1">
             Editorial Dashboard
           </h1>
-          <p className="text-xs sm:text-sm text-neutral-500 dark:text-neutral-400 mt-1">
+          <p className="font-sans text-xs sm:text-sm text-neutral-500 dark:text-neutral-400 mt-1">
             Signed in as{" "}
-            <span className="font-semibold text-neutral-900 dark:text-neutral-100">
+            <span className="font-semibold text-[#1A1A1A] dark:text-neutral-100">
               {profile?.full_name || "Editorial Staff"}
             </span>{" "}
-            <span className="inline-block px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider bg-[#7A1324]/10 text-[#7A1324] dark:text-[#E06C75] rounded-md ml-1">
+            <span className="inline-block px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider bg-[#7A1324]/10 text-[#7A1324] rounded ml-1">
               {role}
             </span>
           </p>
@@ -329,7 +329,7 @@ export default function Dashboard() {
             type="button"
             onClick={() => loadDashboard(true)}
             disabled={refreshing}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#18181B] text-neutral-700 dark:text-neutral-200 text-xs font-medium hover:bg-neutral-50 dark:hover:bg-neutral-800 transition disabled:opacity-60"
+            className="bg-white dark:bg-[#18181B] hover:bg-neutral-50 dark:hover:bg-neutral-800 border border-[#E2E8F0] dark:border-neutral-800 text-[#1A1A1A] dark:text-neutral-200 font-mono text-xs font-bold uppercase tracking-wider px-4 py-2.5 rounded inline-flex items-center justify-center gap-2 shrink-0 transition-colors disabled:opacity-60"
           >
             <RefreshCw
               className={`w-3.5 h-3.5 ${refreshing ? "animate-spin" : ""}`}
@@ -340,7 +340,7 @@ export default function Dashboard() {
           <button
             type="button"
             onClick={() => setStyleGuideOpen(true)}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#18181B] text-neutral-700 dark:text-neutral-200 text-xs font-medium hover:bg-neutral-50 dark:hover:bg-neutral-800 transition"
+            className="bg-white dark:bg-[#18181B] hover:bg-neutral-50 dark:hover:bg-neutral-800 border border-[#E2E8F0] dark:border-neutral-800 text-[#1A1A1A] dark:text-neutral-200 font-mono text-xs font-bold uppercase tracking-wider px-4 py-2.5 rounded inline-flex items-center justify-center gap-2 shrink-0 transition-colors"
           >
             <BookOpen className="w-3.5 h-3.5 text-[#7A1324]" />
             Style Guide
@@ -349,10 +349,10 @@ export default function Dashboard() {
           {hasPermission(role, "createArticle") && (
             <Link
               to="/admin-panel/articles?action=new"
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#7A1324] text-white text-xs font-semibold hover:bg-[#5B0E1A] transition"
+              className="bg-[#7A1324] hover:bg-[#5E0E1B] text-white font-mono text-xs font-bold uppercase tracking-wider px-5 py-2.5 rounded inline-flex items-center justify-center gap-2 shrink-0 transition-colors"
             >
               <PenTool className="w-3.5 h-3.5" />
-              New Article
+              + New Article
             </Link>
           )}
         </div>

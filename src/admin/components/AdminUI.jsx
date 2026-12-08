@@ -5,10 +5,10 @@ export const ADMIN_CARD_CLASS =
   "bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-lg";
 
 export const ADMIN_PRIMARY_BTN_CLASS =
-  "inline-flex items-center justify-center gap-2 bg-[#7A1324] hover:bg-[#5E0E1B] text-white px-4 py-2 rounded-lg font-mono text-xs font-bold uppercase tracking-wider transition-colors shrink-0 disabled:opacity-50";
+  "bg-[#7A1324] hover:bg-[#5E0E1B] text-white font-mono text-xs font-bold uppercase tracking-wider px-5 py-2.5 rounded inline-flex items-center justify-center gap-2 shrink-0 transition-colors disabled:opacity-50";
 
 export const ADMIN_SECONDARY_BTN_CLASS =
-  "inline-flex items-center justify-center gap-2 bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 text-slate-700 dark:text-neutral-200 hover:border-[#7A1324] hover:text-[#7A1324] px-4 py-2 rounded-lg font-mono text-xs font-bold uppercase tracking-wider transition-colors shrink-0 disabled:opacity-50";
+  "bg-white dark:bg-[#18181B] hover:bg-neutral-50 dark:hover:bg-neutral-800 border border-[#E2E8F0] dark:border-neutral-800 text-[#1A1A1A] dark:text-neutral-200 font-mono text-xs font-bold uppercase tracking-wider px-4 py-2.5 rounded inline-flex items-center justify-center gap-2 shrink-0 transition-colors disabled:opacity-50";
 
 export const ADMIN_TABLE_WRAPPER_CLASS =
   "bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-lg overflow-hidden";
@@ -33,23 +33,23 @@ export function AdminPageHeader({
   badge,
 }) {
   return (
-    <header className="bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-lg p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <header className="bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-lg px-6 py-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
       <div className="min-w-0">
-        <div className="flex flex-wrap items-center gap-2.5 mb-1">
-          <span className="font-mono text-xs font-bold uppercase tracking-wider text-[#7A1324] dark:text-[#E06C75]">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#7A1324]">
             {section}
           </span>
           {badge && (
-            <span className="font-mono text-[11px] font-bold uppercase tracking-wider tabular-nums px-2 py-0.5 rounded bg-[#F8FAFC] dark:bg-[#141416] border border-[#E2E8F0] dark:border-neutral-800 text-slate-600 dark:text-neutral-300">
+            <span className="font-mono text-[10px] font-bold uppercase tracking-wider tabular-nums px-2 py-0.5 rounded bg-[#F8FAFC] dark:bg-[#141416] border border-[#E2E8F0] dark:border-neutral-800 text-neutral-600 dark:text-neutral-300">
               {badge}
             </span>
           )}
         </div>
-        <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-slate-900 dark:text-white truncate">
+        <h1 className="font-serif text-2xl sm:text-3xl font-bold uppercase tracking-tight text-[#1A1A1A] dark:text-white mt-1 truncate">
           {title}
         </h1>
         {subtitle && (
-          <p className="mt-1 text-sm text-slate-500 dark:text-neutral-400">
+          <p className="font-sans text-xs sm:text-sm text-neutral-500 dark:text-neutral-400 mt-1">
             {subtitle}
           </p>
         )}
@@ -65,35 +65,47 @@ export function AdminPageHeader({
 }
 
 /**
+ * Standardized KPI Stat Card matching Assignments.jsx.
+ */
+export function AdminStatCard({ label, value, icon, hint, highlight = false }) {
+  return (
+    <div
+      className={`rounded-lg border p-4 transition-colors ${
+        highlight
+          ? "border-[#7A1324] bg-red-50/50 dark:bg-red-950/20"
+          : "bg-white dark:bg-[#18181B] border-[#E2E8F0] dark:border-neutral-800"
+      }`}
+    >
+      <div className="flex items-center justify-between text-neutral-500 dark:text-neutral-400">
+        <span className="text-[10px] font-mono uppercase tracking-wider text-neutral-500 dark:text-neutral-400 truncate">
+          {label}
+        </span>
+        {icon && (
+          <span className={highlight ? "text-[#7A1324]" : "text-neutral-400 shrink-0"}>
+            {icon}
+          </span>
+        )}
+      </div>
+      <p className="font-mono text-2xl font-bold tabular-nums text-[#1A1A1A] dark:text-white mt-2">
+        {value}
+      </p>
+      {hint && (
+        <p className="mt-1 font-mono text-[10px] uppercase tracking-wider text-neutral-400 truncate">
+          {hint}
+        </p>
+      )}
+    </div>
+  );
+}
+
+/**
  * Standardized 4-column KPI / summary card strip.
  */
 export function AdminKpiGrid({ items = [] }) {
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
       {items.map((item) => (
-        <div
-          key={item.label}
-          className="bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-lg p-4 sm:p-5 flex items-start justify-between gap-3"
-        >
-          <div className="min-w-0">
-            <p className="font-mono text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-neutral-400 truncate">
-              {item.label}
-            </p>
-            <p className="mt-2 text-2xl sm:text-3xl font-semibold tracking-tight tabular-nums text-slate-900 dark:text-white">
-              {item.value}
-            </p>
-            {item.hint && (
-              <p className="mt-1 font-mono text-[11px] uppercase tracking-wider text-slate-400 dark:text-neutral-500 truncate">
-                {item.hint}
-              </p>
-            )}
-          </div>
-          {item.icon && (
-            <div className="p-2 rounded-lg bg-[#F8FAFC] dark:bg-[#141416] border border-[#E2E8F0] dark:border-neutral-800 text-[#7A1324] dark:text-[#E06C75] shrink-0">
-              {item.icon}
-            </div>
-          )}
-        </div>
+        <AdminStatCard key={item.label} {...item} />
       ))}
     </div>
   );

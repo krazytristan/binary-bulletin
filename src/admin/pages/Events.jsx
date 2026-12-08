@@ -241,24 +241,24 @@ export default function Events() {
   return (
     <div className="space-y-6">
       {/* HEADER SECTION */}
-      <div className="bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-lg p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-lg px-6 py-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#7A1324]">
+          <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#7A1324]">
             Newsroom Desk &bull; Campus Schedule
           </p>
-          <h2 className="font-serif font-black text-2xl text-[#20232A] uppercase">
+          <h1 className="font-serif text-2xl sm:text-3xl font-bold uppercase tracking-tight text-[#1A1A1A] dark:text-white mt-1">
             Campus Events
-          </h2>
-          <p className="text-xs text-gray-600 mt-1">
+          </h1>
+          <p className="font-sans text-xs sm:text-sm text-neutral-500 dark:text-neutral-400 mt-1">
             Manage and publish verified campus engagements, schedules, and venues.
           </p>
         </div>
         <button 
           type="button"
           onClick={() => { resetForm(); setModalOpen(true); }}
-          className="inline-flex items-center justify-center gap-2 bg-[#7A1324] text-white px-5 py-3 text-xs font-bold uppercase tracking-widest hover:bg-[#A52A36] transition shrink-0"
+          className="bg-[#7A1324] hover:bg-[#5E0E1B] text-white font-mono text-xs font-bold uppercase tracking-wider px-5 py-2.5 rounded inline-flex items-center justify-center gap-2 shrink-0 transition-colors"
         >
-          <Plus size={16} /> New Event
+          <Plus size={16} /> + New Event
         </button>
       </div>
 

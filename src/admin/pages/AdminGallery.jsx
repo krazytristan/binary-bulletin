@@ -464,26 +464,29 @@ export default function AdminGallery() {
       )}
 
       {/* TOP STUDIO WORKSPACE HEADER */}
-      <div className="bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-[#27272A] p-5 sm:p-6 space-y-5">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-lg px-6 py-5 space-y-5">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
-            <div className="flex flex-wrap items-center gap-2.5 mb-1.5">
-              <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#7A1324]">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#7A1324]">
                 Media &amp; Issues &bull; Visual Archives
               </span>
-              <span className="font-mono text-[10px] font-bold uppercase tracking-wider tabular-nums px-2 py-0.5 bg-[#F8FAFC] dark:bg-[#0F0F11] border border-[#E2E8F0] dark:border-[#27272A] text-slate-600 dark:text-neutral-300">
+              <span className="font-mono text-[10px] font-bold uppercase tracking-wider tabular-nums px-2 py-0.5 rounded bg-[#F8FAFC] dark:bg-[#0F0F11] border border-[#E2E8F0] dark:border-neutral-800 text-neutral-600 dark:text-neutral-300">
                 {totalPhotosCount} Published Photos
               </span>
             </div>
-            <h2 className="font-serif font-black text-2xl sm:text-3xl text-[#1A1A1A] dark:text-white tracking-tight">
+            <h1 className="font-serif text-2xl sm:text-3xl font-bold uppercase tracking-tight text-[#1A1A1A] dark:text-white mt-1">
               Gallery &amp; Photojournalism
-            </h2>
+            </h1>
+            <p className="font-sans text-xs sm:text-sm text-neutral-500 dark:text-neutral-400 mt-1">
+              Curate photo essays, visual dispatches, and public gallery exhibits.
+            </p>
           </div>
 
           <button
             type="button"
             onClick={() => setModalOpen(true)}
-            className="inline-flex items-center justify-center gap-2 bg-[#7A1324] hover:bg-[#5E0E1B] text-white px-5 py-2.5 font-mono text-xs font-bold uppercase tracking-wider transition shrink-0"
+            className="bg-[#7A1324] hover:bg-[#5E0E1B] text-white font-mono text-xs font-bold uppercase tracking-wider px-5 py-2.5 rounded inline-flex items-center justify-center gap-2 shrink-0 transition-colors"
           >
             <PlusCircle size={15} /> + Add to Gallery
           </button>

@@ -236,15 +236,15 @@ export default function EditorialBoard() {
         </div>
       )}
 
-      <div className="bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-lg p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-lg px-6 py-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#7A1324]">
-            Masthead &amp; Contributors
+          <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#7A1324]">
+            System &bull; Masthead &amp; Contributors
           </p>
-          <h2 className="font-serif font-black text-2xl text-[#20232A] uppercase">
+          <h1 className="font-serif text-2xl sm:text-3xl font-bold uppercase tracking-tight text-[#1A1A1A] dark:text-white mt-1">
             Editorial Board Directory
-          </h2>
-          <p className="text-xs text-gray-600 mt-1">
+          </h1>
+          <p className="font-sans text-xs sm:text-sm text-neutral-500 dark:text-neutral-400 mt-1">
             Only verified and active appointments appear on the public Editorial Board page. Positions are never auto-assigned.
           </p>
         </div>
@@ -255,9 +255,9 @@ export default function EditorialBoard() {
               setForm(EMPTY_MEMBER);
               setModalOpen(true);
             }}
-            className="inline-flex items-center gap-2 bg-[#7A1324] text-white px-5 py-3 text-xs font-bold uppercase tracking-widest hover:bg-[#A52A36] shrink-0"
+            className="bg-[#7A1324] hover:bg-[#5E0E1B] text-white font-mono text-xs font-bold uppercase tracking-wider px-5 py-2.5 rounded inline-flex items-center justify-center gap-2 shrink-0 transition-colors"
           >
-            <Plus size={16} /> Add Verified Member
+            <Plus size={16} /> + Add Verified Member
           </button>
         )}
       </div>

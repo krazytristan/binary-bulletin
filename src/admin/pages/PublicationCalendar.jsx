@@ -264,14 +264,17 @@ export default function PublicationCalendar() {
       )}
 
       {/* HEADER */}
-      <div className="bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-lg p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-lg px-6 py-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#7A1324]">
+          <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#7A1324]">
             Editorial Planning &bull; Schedules &amp; Deadlines
           </p>
-          <h2 className="font-serif font-black text-2xl text-[#20232A] uppercase">
+          <h1 className="font-serif text-2xl sm:text-3xl font-bold uppercase tracking-tight text-[#1A1A1A] dark:text-white mt-1">
             Publication Calendar
-          </h2>
+          </h1>
+          <p className="font-sans text-xs sm:text-sm text-neutral-500 dark:text-neutral-400 mt-1">
+            Track upcoming issue deadlines, scheduled releases, and campus events.
+          </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">

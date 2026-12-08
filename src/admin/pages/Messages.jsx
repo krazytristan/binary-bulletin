@@ -115,19 +115,19 @@ export default function Messages() {
   return (
     <div className="space-y-6 flex flex-col lg:h-[calc(100vh-128px)]">
       {/* Header Area */}
-      <div className="bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-[#27272A] rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shrink-0">
+      <div className="bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-lg px-6 py-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 shrink-0">
         <div>
-          <p className="font-mono text-[11px] font-medium uppercase tracking-wider text-[#7A1324] dark:text-[#E06C75]">
+          <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#7A1324]">
             Engagement &amp; Standards &bull; Inbox
           </p>
-          <h2 className="font-sans font-semibold tracking-tight text-xl text-neutral-900 dark:text-neutral-100">
+          <h1 className="font-serif text-2xl sm:text-3xl font-bold uppercase tracking-tight text-[#1A1A1A] dark:text-white mt-1">
             Reader Letters &amp; Inquiries
-          </h2>
-          <p className="text-xs text-gray-600 mt-1">
+          </h1>
+          <p className="font-sans text-xs sm:text-sm text-neutral-500 dark:text-neutral-400 mt-1">
             Review and manage inbound letters to the editor, tips, and campus feedback.
           </p>
         </div>
-        <div className="bg-[#F5F3EF] border-2 border-[#20232A] px-4 py-2 text-xs font-bold uppercase tracking-wider text-[#20232A] shrink-0">
+        <div className="bg-[#F8FAFC] dark:bg-[#141416] border border-[#E2E8F0] dark:border-neutral-800 rounded px-4 py-2 font-mono text-xs font-bold uppercase tracking-wider tabular-nums text-[#1A1A1A] dark:text-white shrink-0">
           <span className="text-[#7A1324]">{messages.filter(m => !m.is_read).length}</span> Unread
         </div>
       </div>

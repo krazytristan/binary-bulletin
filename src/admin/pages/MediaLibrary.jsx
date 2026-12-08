@@ -647,26 +647,26 @@ export default function MediaLibrary() {
       )}
 
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-slate-200 pb-5">
+      <div className="bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-lg px-6 py-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#7A1324] mb-1">
-            Digital Asset Management
+          <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#7A1324]">
+            Media &amp; Issues &bull; Digital Assets
           </p>
-          <h1 className="font-sans text-2xl sm:text-3xl font-semibold tracking-tight text-slate-900 dark:text-white">
+          <h1 className="font-serif text-2xl sm:text-3xl font-bold uppercase tracking-tight text-[#1A1A1A] dark:text-white mt-1">
             Centralized Media Library
           </h1>
-          <p className="text-xs text-slate-500 mt-1">
+          <p className="font-sans text-xs sm:text-sm text-neutral-500 dark:text-neutral-400 mt-1">
             Upload optimized photos, manage captions &amp; photojournalist
             credits, and verify usage before deletion.
           </p>
         </div>
 
         {canManage && (
-          <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2">
+          <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2 shrink-0">
             <select
               value={uploadBucket}
               onChange={(e) => setUploadBucket(e.target.value)}
-              className="px-3 py-2 text-xs bg-white border border-slate-200 rounded-lg font-semibold min-h-[42px]"
+              className="bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 text-[#1A1A1A] dark:text-neutral-200 font-mono text-xs font-bold uppercase tracking-wider px-3 py-2.5 rounded"
             >
               {BUCKETS.map((b) => (
                 <option key={b} value={b}>
@@ -675,9 +675,9 @@ export default function MediaLibrary() {
               ))}
             </select>
 
-            <label className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-[#7A1324] text-white text-xs font-bold hover:bg-[#A52A36] cursor-pointer transition shadow-sm min-h-[42px]">
+            <label className="bg-[#7A1324] hover:bg-[#5E0E1B] text-white font-mono text-xs font-bold uppercase tracking-wider px-5 py-2.5 rounded inline-flex items-center justify-center gap-2 shrink-0 transition-colors cursor-pointer">
               <Upload className="w-4 h-4" />
-              {uploading ? "Validating & Uploading..." : "Upload Images"}
+              {uploading ? "Uploading..." : "+ Upload Media"}
               <input
                 type="file"
                 multiple

@@ -190,14 +190,14 @@ export default function Comments() {
       )}
 
       {/* Header */}
-      <div className="border-b border-slate-200 pb-5">
-        <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#7A1324] mb-1">
-          Reader Engagement
+      <div className="bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-lg px-6 py-5">
+        <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#7A1324]">
+          Engagement &amp; Standards &bull; Moderation
         </p>
-        <h1 className="font-sans text-2xl sm:text-3xl font-semibold tracking-tight text-slate-900 dark:text-white">
+        <h1 className="font-serif text-2xl sm:text-3xl font-bold uppercase tracking-tight text-[#1A1A1A] dark:text-white mt-1">
           Comments &amp; Moderation
         </h1>
-        <p className="text-xs text-slate-500 mt-1">
+        <p className="font-sans text-xs sm:text-sm text-neutral-500 dark:text-neutral-400 mt-1">
           Approve reader discussions, review flagged comments, hide
           inappropriate remarks, and remove spam.
         </p>

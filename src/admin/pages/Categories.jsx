@@ -274,15 +274,15 @@ export default function Categories() {
         </div>
       )}
 
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-200 pb-5">
+      <div className="bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-lg px-6 py-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#7A1324] mb-1">
-            Editorial Structure
+          <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#7A1324]">
+            Media &amp; Issues &bull; Editorial Structure
           </p>
-          <h1 className="font-sans text-2xl sm:text-3xl font-semibold tracking-tight text-slate-900 dark:text-white">
+          <h1 className="font-serif text-2xl sm:text-3xl font-bold uppercase tracking-tight text-[#1A1A1A] dark:text-white mt-1">
             Categories &amp; Sections
           </h1>
-          <p className="text-xs text-slate-500 mt-1">
+          <p className="font-sans text-xs sm:text-sm text-neutral-500 dark:text-neutral-400 mt-1">
             Configure newsroom desks, ordering, section editors, and comment
             policies.
           </p>
@@ -292,10 +292,10 @@ export default function Categories() {
           <button
             type="button"
             onClick={openCreate}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#7A1324] text-white text-xs font-bold hover:bg-[#A52A36] transition shadow-sm self-start sm:self-auto"
+            className="bg-[#7A1324] hover:bg-[#5E0E1B] text-white font-mono text-xs font-bold uppercase tracking-wider px-5 py-2.5 rounded inline-flex items-center justify-center gap-2 shrink-0 transition-colors"
           >
             <Plus className="w-4 h-4" />
-            Add Section
+            + Add Section
           </button>
         )}
       </div>

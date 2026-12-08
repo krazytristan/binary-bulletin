@@ -269,21 +269,21 @@ export default function Users() {
       )}
 
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-slate-200 pb-5">
+      <div className="bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-lg px-6 py-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#7A1324] mb-1">
-            Role-Based Access Control
+          <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#7A1324]">
+            System &bull; Governance &amp; Roles
           </p>
-          <h1 className="font-sans text-2xl sm:text-3xl font-semibold tracking-tight text-slate-900 dark:text-white">
+          <h1 className="font-serif text-2xl sm:text-3xl font-bold uppercase tracking-tight text-[#1A1A1A] dark:text-white mt-1">
             Editorial Staff &amp; User Accounts
           </h1>
-          <p className="text-xs text-slate-500 mt-1">
+          <p className="font-sans text-xs sm:text-sm text-neutral-500 dark:text-neutral-400 mt-1">
             Assign newsroom roles, monitor contributor productivity, manage
             section assignments, and control account status.
           </p>
         </div>
 
-        <div className="bg-blue-50 border border-blue-200 rounded-xl px-4 py-2.5 text-[11px] text-[#7A1324] max-w-md">
+        <div className="bg-[#F8FAFC] dark:bg-[#141416] border border-[#E2E8F0] dark:border-neutral-800 rounded px-4 py-2.5 text-[11px] text-[#7A1324] max-w-md">
           <strong>Adding New Staff Accounts:</strong> Invite new members via
           Supabase Auth &rarr; Users, then assign their editorial role and
           section here.
