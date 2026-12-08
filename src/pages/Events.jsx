@@ -18,6 +18,7 @@ export default function Events() {
   const [viewerImage, setViewerImage] = useState(null);
   const [selectedItem, setSelectedItem] = useState(null);
   const [showAll, setShowAll] = useState(false);
+  const [eventFilter, setEventFilter] = useState("all");
   const [searchParams, setSearchParams] = useSearchParams();
 
   useEffect(() => {
@@ -61,7 +62,19 @@ export default function Events() {
     }
   }, [searchParams, events, setSearchParams]);
 
-  const visibleItems = showAll ? events : events.slice(0, 6);
+  const filteredEvents = useMemo(() => {
+    const todayStart = new Date();
+    todayStart.setHours(0, 0, 0, 0);
+    if (eventFilter === "upcoming") {
+      return events.filter((e) => !e.event_date || new Date(e.event_date) >= todayStart);
+    }
+    if (eventFilter === "past") {
+      return events.filter((e) => e.event_date && new Date(e.event_date) < todayStart);
+    }
+    return events;
+  }, [events, eventFilter]);
+
+  const visibleItems = showAll ? filteredEvents : filteredEvents.slice(0, 6);
 
   const selectedBlocks = useMemo(() => {
     if (!selectedItem) return [];
@@ -69,29 +82,55 @@ export default function Events() {
   }, [selectedItem]);
 
   return (
-    <div className="min-h-screen bg-transparent text-[#111827] font-sans antialiased selection:bg-[#7A1424] selection:text-white flex flex-col">
+    <div className="min-h-screen bg-[#FAF9F6] dark:bg-[#121212] text-[#1A1A1A] dark:text-[#EAEAEA] font-sans antialiased selection:bg-[#7A1324] selection:text-white flex flex-col">
       <Navbar />
 
-      <main className="max-w-7xl mx-auto px-6 py-12 flex-1 w-full flex flex-col relative">
-        <header className="mb-12 border-b-[3px] border-[#20232A] pb-8 text-center shrink-0">
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#7A1424] mb-3">
-            {PUBLICATION.institution} &bull; Official Calendar
-          </p>
-          <h1 className="text-4xl md:text-7xl font-serif font-black uppercase tracking-tighter text-[#7A1424]">
-            Campus Events
-          </h1>
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 py-10 sm:py-12 flex-1 w-full flex flex-col relative">
+        <header className="mb-10 border-b border-[#1A1A1A] dark:border-[#EAEAEA] pb-6 sm:pb-8 flex flex-col md:flex-row md:items-end justify-between gap-4 shrink-0">
+          <div>
+            <p className="font-mono text-xs font-bold uppercase tracking-wider text-[#7A1324] dark:text-[#E06C75] mb-2">
+              {PUBLICATION.institution} &bull; Official Calendar
+            </p>
+            <h1 className="text-4xl md:text-6xl font-serif font-black tracking-tight text-[#1A1A1A] dark:text-[#EAEAEA]">
+              Campus Events
+            </h1>
+          </div>
+
+          <div className="inline-flex border border-[#E5E2DC] dark:border-[#2A2A2A] bg-white dark:bg-[#1E1E1E] shrink-0">
+            {[
+              { id: "all", label: "All Events" },
+              { id: "upcoming", label: "Upcoming" },
+              { id: "past", label: "Past" },
+            ].map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => {
+                  setEventFilter(tab.id);
+                  setShowAll(false);
+                }}
+                className={`px-3.5 py-2 font-mono text-xs uppercase tracking-wider transition-colors ${
+                  eventFilter === tab.id
+                    ? "bg-[#7A1324] text-white font-bold"
+                    : "text-[#76726B] dark:text-[#A3A3A3] hover:text-[#1A1A1A] dark:hover:text-white"
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
         </header>
 
         {loading ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 animate-pulse">
             {[1, 2, 3].map((i) => (
-              <div key={i} className="h-96 bg-gray-200 border border-gray-300" />
+              <div key={i} className="h-96 bg-neutral-200 dark:bg-neutral-800 border border-[#E5E2DC] dark:border-[#2A2A2A]" />
             ))}
           </div>
-        ) : events.length === 0 ? (
-          <div className="text-center py-20 border border-gray-300 bg-white flex-1">
-            <p className="font-serif italic text-gray-500 text-lg">
-              No campus events are currently scheduled.
+        ) : filteredEvents.length === 0 ? (
+          <div className="text-center py-20 border border-[#E5E2DC] dark:border-[#2A2A2A] bg-white dark:bg-[#1E1E1E] flex-1">
+            <p className="font-serif italic text-[#76726B] dark:text-[#A3A3A3] text-lg">
+              No {eventFilter === "all" ? "" : eventFilter} campus events found.
             </p>
           </div>
         ) : (
@@ -102,74 +141,74 @@ export default function Events() {
                 return (
                   <article
                     key={item.id}
-                    className="glass-panel rounded-xl shadow-[4px_4px_0px_0px_rgba(122,20,36,1)] hover:shadow-[6px_6px_0px_0px_rgba(122,20,36,1)] flex flex-col transition-all group overflow-hidden"
+                    className="border border-[#E5E2DC] dark:border-[#2A2A2A] bg-white dark:bg-[#1E1E1E] hover:border-[#7A1324] dark:hover:border-[#E06C75] flex flex-col transition-colors group overflow-hidden"
                   >
                     {/* Image Top */}
                     {item.image_url ? (
                       <div
-                        className="w-full h-48 sm:h-56 border-b-2 border-[#20232A] relative cursor-pointer bg-gray-100 overflow-hidden shrink-0"
+                        className="w-full aspect-[16/10] border-b border-[#E5E2DC] dark:border-[#2A2A2A] relative cursor-pointer bg-[#1A1A1A] overflow-hidden shrink-0"
                         onClick={() => setViewerImage(item.image_url)}
                       >
                         <SmartImage
                           src={item.image_url}
                           alt={item.title}
                           mode="card"
-                          fit="auto"
-                          containerClassName="w-full h-full"
-                          className="group-hover:scale-105 transition-all duration-700"
+                          fit="cover"
+                          containerClassName="w-full h-full bg-[#1A1A1A]"
+                          className="w-full h-full object-cover object-center group-hover:scale-[1.02] transition-transform duration-300"
                           fallbackLabel="Campus Event"
                           fallbackIcon={Calendar}
                         />
-                        <div className="absolute inset-0 bg-[#7A1424]/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                          <Maximize2 className="text-[#A52A36] drop-shadow-md" size={24} />
+                        <div className="absolute inset-0 bg-black/25 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                          <Maximize2 className="text-white" size={22} />
                         </div>
                       </div>
                     ) : (
                       <div
-                        className="w-full h-48 sm:h-56 bg-blue-50/70 flex flex-col items-center justify-center border-b-2 border-[#20232A] p-8 text-center shrink-0 cursor-pointer"
+                        className="w-full aspect-[16/10] bg-[#FAF9F6] dark:bg-[#181818] flex flex-col items-center justify-center border-b border-[#E5E2DC] dark:border-[#2A2A2A] p-8 text-center shrink-0 cursor-pointer"
                         onClick={() => setSelectedItem(item)}
                       >
-                        <Calendar size={28} className="text-[#7A1424]/40 mb-2" />
-                        <p className="text-[11px] font-bold uppercase tracking-widest text-[#7A1424]/60">
+                        <Calendar size={28} className="text-[#7A1324]/50 mb-2" />
+                        <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#7A1324]/70">
                           Campus Event
                         </p>
                       </div>
                     )}
 
                     {/* Content Bottom */}
-                    <div className="p-6 flex flex-col flex-1 bg-white">
-                      <div className="flex flex-col gap-3 mb-4 pb-4 border-b border-gray-200">
-                        <div className="flex flex-col gap-2">
-                          <span className="self-start text-[10px] font-bold uppercase tracking-widest text-white bg-[#7A1424] px-2.5 py-1 border border-[#5B0E1A] inline-flex items-center gap-1.5">
-                            <Calendar size={12} />
-                            {dateParts.full}
-                          </span>
-                          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] font-bold uppercase tracking-wider text-[#7A1424]">
+                    <div className="p-5 flex flex-col flex-1">
+                      <div className="flex items-start gap-3.5 mb-4 pb-4 border-b border-[#E5E2DC] dark:border-[#2A2A2A]">
+                        <div className="w-12 h-12 bg-[#7A1324] text-white flex flex-col items-center justify-center shrink-0">
+                          <span className="font-mono text-[9px] font-bold uppercase">{dateParts.monthShort}</span>
+                          <span className="font-serif text-lg font-black leading-none">{dateParts.day}</span>
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <h2
+                            className="text-lg font-serif font-bold tracking-tight leading-snug text-[#1A1A1A] dark:text-[#EAEAEA] group-hover:text-[#7A1324] dark:group-hover:text-[#E06C75] transition-colors line-clamp-2 cursor-pointer"
+                            title="Click to read full event details"
+                            onClick={() => setSelectedItem(item)}
+                          >
+                            {item.title}
+                          </h2>
+                          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[10px] uppercase tracking-wider text-[#76726B] dark:text-[#A3A3A3] mt-1.5">
                             <span className="flex items-center gap-1">
-                              <Clock size={12} /> {item.event_time || "Time TBA"}
+                              <Clock size={11} /> {item.event_time || "Time TBA"}
                             </span>
                             <span className="flex items-center gap-1">
-                              <MapPin size={12} /> {item.location || "Campus TBA"}
+                              <MapPin size={11} /> {item.location || "Campus TBA"}
                             </span>
                           </div>
                         </div>
-                        <h2
-                          className="text-xl font-serif font-black tracking-tight leading-snug text-[#7A1424] group-hover:text-[#7A1424] transition-colors line-clamp-2 mt-1 cursor-pointer"
-                          title="Click to read full event details"
-                          onClick={() => setSelectedItem(item)}
-                        >
-                          {item.title}
-                        </h2>
                       </div>
 
-                      <p className="text-sm font-serif text-gray-700 leading-relaxed flex-1 line-clamp-4">
+                      <p className="text-sm text-[#4A4742] dark:text-[#B5B5B5] leading-relaxed flex-1 line-clamp-3">
                         {cleanEditorialText(item.description)}
                       </p>
 
                       <button
                         type="button"
                         onClick={() => setSelectedItem(item)}
-                        className="mt-5 self-start text-xs font-bold uppercase tracking-widest text-[#7A1424] hover:text-[#7A1424] transition-colors"
+                        className="mt-4 self-start font-mono text-xs font-bold uppercase tracking-wider text-[#7A1324] dark:text-[#E06C75] hover:underline underline-offset-4"
                       >
                         Read Full Details &rarr;
                       </button>
@@ -179,7 +218,7 @@ export default function Events() {
               })}
             </div>
 
-            {events.length > 6 && (
+            {filteredEvents.length > 6 && (
               <div className="flex justify-center mt-12">
                 <button
                   type="button"

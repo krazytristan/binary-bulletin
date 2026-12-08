@@ -74,24 +74,24 @@ export default function Announcements() {
   }, [selectedItem]);
 
   return (
-    <div className="min-h-screen bg-transparent text-[#111827] font-sans antialiased selection:bg-[#7A1424] selection:text-white flex flex-col">
+    <div className="min-h-screen bg-[#FAF9F6] dark:bg-[#121212] text-[#1A1A1A] dark:text-[#EAEAEA] font-sans antialiased selection:bg-[#7A1324] selection:text-white flex flex-col">
       <Navbar />
 
-      <main className="max-w-7xl mx-auto px-6 py-12 flex-1 w-full flex flex-col relative">
-        <header className="mb-12 border-b-[3px] border-[#20232A] pb-8 flex flex-col md:flex-row md:items-end justify-between gap-6 shrink-0">
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 py-10 sm:py-12 flex-1 w-full flex flex-col relative">
+        <header className="mb-10 border-b border-[#1A1A1A] dark:border-[#EAEAEA] pb-6 sm:pb-8 flex flex-col md:flex-row md:items-end justify-between gap-6 shrink-0">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#7A1424] mb-3">
+            <p className="font-mono text-xs font-bold uppercase tracking-wider text-[#7A1324] dark:text-[#E06C75] mb-2">
               Official Campus Notices &amp; Advisories
             </p>
-            <h1 className="text-4xl md:text-7xl font-serif font-black uppercase tracking-tighter text-[#7A1424]">
+            <h1 className="text-4xl md:text-6xl font-serif font-black tracking-tight text-[#1A1A1A] dark:text-[#EAEAEA]">
               Announcements
             </h1>
           </div>
 
-          <div className="relative w-full md:w-64 group">
+          <div className="relative w-full md:w-72 group">
             <Search
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-[#7A1424] transition-colors"
-              size={15}
+              className="absolute left-0 top-1/2 -translate-y-1/2 text-[#76726B] dark:text-[#A3A3A3] group-focus-within:text-[#7A1324] transition-colors"
+              size={16}
             />
             <input
               type="text"
@@ -102,7 +102,7 @@ export default function Announcements() {
                 setSearch(e.target.value);
                 setShowAll(false);
               }}
-              className="w-full bg-white border border-gray-300 rounded-none py-2 pl-9 pr-4 text-xs font-medium outline-none focus:border-red-900 focus:ring-1 focus:ring-red-900 transition-all"
+              className="w-full bg-transparent border-b-2 border-[#E5E2DC] dark:border-[#2A2A2A] py-2 pl-6 pr-4 text-sm font-serif text-[#1A1A1A] dark:text-[#EAEAEA] placeholder:text-[#76726B] outline-none focus:border-[#7A1324] transition-colors"
             />
           </div>
         </header>
@@ -110,76 +110,85 @@ export default function Announcements() {
         {loading ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 animate-pulse">
             {[1, 2, 3].map((i) => (
-              <div key={i} className="h-96 bg-gray-200 border border-gray-300" />
+              <div key={i} className="h-96 bg-neutral-200 dark:bg-neutral-800 border border-[#E5E2DC] dark:border-[#2A2A2A]" />
             ))}
           </div>
         ) : filtered.length === 0 ? (
-          <div className="text-center py-20 border border-gray-300 bg-white flex-1">
-            <p className="font-serif italic text-gray-500 text-lg">
+          <div className="text-center py-20 border border-[#E5E2DC] dark:border-[#2A2A2A] bg-white dark:bg-[#1E1E1E] flex-1">
+            <p className="font-serif italic text-[#76726B] dark:text-[#A3A3A3] text-lg">
               No campus announcements matched your search.
             </p>
           </div>
         ) : (
           <div className="flex flex-col w-full pb-10">
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 w-full">
-              {visibleItems.map((item) => (
+              {visibleItems.map((item, idx) => (
                 <article
                   key={item.id}
-                  className="glass-panel rounded-xl shadow-[4px_4px_0px_0px_rgba(122,20,36,1)] hover:shadow-[6px_6px_0px_0px_rgba(122,20,36,1)] flex flex-col transition-all group overflow-hidden"
+                  className={`bg-white dark:bg-[#1E1E1E] border ${
+                    idx === 0 && !search.trim()
+                      ? "border-[#7A1324] dark:border-[#E06C75]"
+                      : "border-[#E5E2DC] dark:border-[#2A2A2A] hover:border-[#7A1324] dark:hover:border-[#E06C75]"
+                  } flex flex-col transition-colors group overflow-hidden`}
                 >
                   {/* Image Top */}
                   {item.image_url ? (
                     <div
-                      className="w-full h-48 sm:h-56 border-b-2 border-[#20232A] relative cursor-pointer bg-gray-100 overflow-hidden shrink-0"
+                      className="w-full aspect-[16/10] border-b border-[#E5E2DC] dark:border-[#2A2A2A] relative cursor-pointer bg-[#1A1A1A] overflow-hidden shrink-0"
                       onClick={() => setViewerImage(item.image_url)}
                     >
                       <SmartImage
                         src={item.image_url}
                         alt={cleanEditorialText(item.title)}
                         mode="card"
-                        fit="auto"
-                        containerClassName="w-full h-full"
-                        className="group-hover:scale-105 transition-all duration-700"
+                        fit="cover"
+                        containerClassName="w-full h-full bg-[#1A1A1A]"
+                        className="w-full h-full object-cover object-center group-hover:scale-[1.02] transition-transform duration-300"
                         fallbackLabel="Official Campus Advisory"
                         fallbackIcon={Bell}
                       />
-                      <div className="absolute inset-0 bg-[#7A1424]/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                        <Maximize2 className="text-[#A52A36] drop-shadow-md" size={24} />
+                      <div className="absolute inset-0 bg-black/25 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                        <Maximize2 className="text-white" size={22} />
                       </div>
                     </div>
                   ) : (
                     <div
-                      className="w-full h-48 sm:h-56 bg-blue-50/70 flex flex-col items-center justify-center border-b-2 border-[#20232A] p-8 text-center shrink-0 cursor-pointer"
+                      className="w-full aspect-[16/10] bg-[#FAF9F6] dark:bg-[#181818] flex flex-col items-center justify-center border-b border-[#E5E2DC] dark:border-[#2A2A2A] p-8 text-center shrink-0 cursor-pointer"
                       onClick={() => setSelectedItem(item)}
                     >
-                      <Bell size={28} className="text-[#7A1424]/40 mb-2" />
-                      <p className="text-[11px] font-bold uppercase tracking-widest text-[#7A1424]/60">
+                      <Bell size={28} className="text-[#7A1324]/50 mb-2" />
+                      <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#7A1324]/70">
                         Official Campus Advisory
                       </p>
                     </div>
                   )}
 
                   {/* Content Bottom */}
-                  <div className="p-6 flex flex-col flex-1 bg-white">
-                    <div className="flex flex-col gap-3 mb-4 pb-4 border-b border-gray-200">
-                      <span className="self-start text-[10px] font-bold uppercase tracking-widest text-white bg-[#7A1424] px-2.5 py-1 border border-[#5B0E1A]">
-                        {formatDate(item.created_at)}
-                      </span>
+                  <div className="p-5 flex flex-col flex-1">
+                    <div className="flex flex-col gap-2.5 mb-3.5 pb-3.5 border-b border-[#E5E2DC] dark:border-[#2A2A2A]">
+                      <div className="flex items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-wider">
+                        <span className="bg-[#7A1324] text-white px-2.5 py-0.5 font-bold">
+                          {idx === 0 && !search.trim() ? "Latest Advisory" : "Campus Notice"}
+                        </span>
+                        <span className="text-[#76726B] dark:text-[#A3A3A3]">
+                          {formatDate(item.created_at)}
+                        </span>
+                      </div>
                       <h2
-                        className="text-xl font-serif font-black tracking-tight leading-snug text-[#7A1424] group-hover:text-[#7A1424] transition-colors line-clamp-2 cursor-pointer"
+                        className="text-xl font-serif font-bold tracking-tight leading-snug text-[#1A1A1A] dark:text-[#EAEAEA] group-hover:text-[#7A1324] dark:group-hover:text-[#E06C75] transition-colors line-clamp-2 cursor-pointer"
                         title="Click to read full announcement"
                         onClick={() => setSelectedItem(item)}
                       >
                         {cleanEditorialText(item.title)}
                       </h2>
                     </div>
-                    <p className="text-sm font-serif text-gray-700 leading-relaxed flex-1 line-clamp-4">
+                    <p className="text-sm text-[#4A4742] dark:text-[#B5B5B5] leading-relaxed flex-1 line-clamp-4">
                       {cleanEditorialText(item.content)}
                     </p>
                     <button
                       type="button"
                       onClick={() => setSelectedItem(item)}
-                      className="mt-5 self-start text-xs font-bold uppercase tracking-widest text-[#7A1424] hover:text-[#7A1424] transition-colors"
+                      className="mt-4 self-start font-mono text-xs font-bold uppercase tracking-wider text-[#7A1324] dark:text-[#E06C75] hover:underline underline-offset-4"
                     >
                       Read Full Notice &rarr;
                     </button>
@@ -193,7 +202,7 @@ export default function Announcements() {
                 <button
                   type="button"
                   onClick={() => setShowAll(!showAll)}
-                  className="px-8 py-3 glass-panel rounded-xl text-[#7A1424] text-xs font-bold uppercase tracking-widest hover:bg-[#A52A36] hover:text-white hover:border-red-900 transition-all shadow-[4px_4px_0px_0px_rgba(122,20,36,1)] hover:shadow-[4px_4px_0px_0px_rgba(127,29,29,1)]"
+                  className="px-7 py-3 bg-white dark:bg-[#1E1E1E] border border-[#E5E2DC] dark:border-[#2A2A2A] text-[#7A1324] dark:text-[#E06C75] font-mono text-xs font-bold uppercase tracking-wider hover:bg-[#7A1324] hover:text-white hover:border-[#7A1324] transition-colors"
                 >
                   {showAll ? "Show Fewer Notices" : `View All ${filtered.length} Notices`}
                 </button>
