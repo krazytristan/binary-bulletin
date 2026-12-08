@@ -4,7 +4,17 @@ import { supabase } from "../lib/supabase";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import SmartImage from "../components/SmartImage";
-import { Calendar, MapPin, Clock, X, Maximize2, ArrowRight } from "lucide-react";
+import {
+  Calendar,
+  MapPin,
+  Clock,
+  X,
+  Maximize2,
+  ArrowRight,
+  Link2,
+  Check,
+  CalendarPlus,
+} from "lucide-react";
 import {
   PUBLICATION,
   formatEventDateParts,
@@ -28,7 +38,12 @@ export default function Events() {
   const [showAll, setShowAll] = useState(false);
   const [eventFilter, setEventFilter] = useState("all");
   const [categoryFilter, setCategoryFilter] = useState("all");
+  const [copiedLink, setCopiedLink] = useState(false);
   const [searchParams, setSearchParams] = useSearchParams();
+
+  useEffect(() => {
+    setCopiedLink(false);
+  }, [selectedItem]);
 
   useEffect(() => {
     document.title = `Campus Events | ${PUBLICATION.name}`;
@@ -399,107 +414,214 @@ export default function Events() {
         )}
       </main>
 
-      {/* EVENT READING MODAL */}
-      {selectedItem && (
-        <div
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-0 sm:p-4 md:p-8"
-          onClick={() => setSelectedItem(null)}
-        >
+      {/* EVENT READING MODAL — READ FULL DETAILS */}
+      {selectedItem && (() => {
+        const eventDateParts = formatEventDateParts(selectedItem.event_date);
+        const todayStart = new Date();
+        todayStart.setHours(0, 0, 0, 0);
+        const eventDateObj = selectedItem.event_date ? new Date(selectedItem.event_date) : null;
+        if (eventDateObj) eventDateObj.setHours(0, 0, 0, 0);
+        const statusLabel = !eventDateObj
+          ? "Upcoming"
+          : eventDateObj.getTime() === todayStart.getTime()
+            ? "Ongoing"
+            : eventDateObj > todayStart
+              ? "Upcoming"
+              : "Completed";
+
+        const handleCopyEventLink = async () => {
+          const url = `${window.location.origin}/events?id=${selectedItem.id}`;
+          try {
+            await navigator.clipboard.writeText(url);
+            setCopiedLink(true);
+            setTimeout(() => setCopiedLink(false), 2000);
+          } catch {
+            // Clipboard fallback ignored if blocked
+          }
+        };
+
+        const handleAddToCalendar = () => {
+          const dt = selectedItem.event_date ? new Date(selectedItem.event_date) : new Date();
+          const pad = (n) => String(n).padStart(2, "0");
+          const ymd = `${dt.getFullYear()}${pad(dt.getMonth() + 1)}${pad(dt.getDate())}`;
+          const ics = [
+            "BEGIN:VCALENDAR",
+            "VERSION:2.0",
+            "PRODID:-//The Binary Bulletin//Campus Events//EN",
+            "BEGIN:VEVENT",
+            `UID:event-${selectedItem.id}@binarybulletin`,
+            `DTSTART;VALUE=DATE:${ymd}`,
+            `SUMMARY:${(selectedItem.title || "Campus Event").replace(/\n/g, " ")}`,
+            `LOCATION:${(selectedItem.location || "Campus TBA").replace(/\n/g, " ")}`,
+            `DESCRIPTION:${cleanEditorialText(selectedItem.description || "").slice(0, 400).replace(/\n/g, " ")}`,
+            "END:VEVENT",
+            "END:VCALENDAR",
+          ].join("\r\n");
+          const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
+          const href = URL.createObjectURL(blob);
+          const link = document.createElement("a");
+          link.href = href;
+          link.download = `event-${selectedItem.id}.ics`;
+          link.click();
+          URL.revokeObjectURL(href);
+        };
+
+        return (
           <div
-            className="bg-[#FAF9F6] dark:bg-[#18181B] w-full max-w-3xl max-h-[94dvh] sm:max-h-[90dvh] overflow-y-auto shadow-2xl border border-[#E5E2DC] dark:border-[#2A2A2A] border-t-4 border-t-[#7A1324] relative flex flex-col custom-scrollbar"
-            onClick={(e) => e.stopPropagation()}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-2 sm:p-4"
+            onClick={() => setSelectedItem(null)}
           >
-            <div className="sticky top-0 z-10 bg-[#FAF9F6]/95 dark:bg-[#18181B]/95 backdrop-blur border-b border-[#E5E2DC] dark:border-[#2A2A2A] px-5 sm:px-8 py-3.5 flex items-center justify-between gap-3">
-              <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#7A1324] dark:text-[#E06C75] inline-flex items-center gap-1.5 truncate">
-                <Calendar size={12} className="shrink-0" />
-                Official Event Brief &bull; {formatEventDateParts(selectedItem.event_date).full}
-              </span>
-              <button
-                type="button"
-                aria-label="Close event modal"
-                onClick={() => setSelectedItem(null)}
-                className="min-w-[36px] min-h-[36px] flex items-center justify-center bg-white dark:bg-[#1E1E1E] text-[#1A1A1A] dark:text-[#EAEAEA] border border-[#E5E2DC] dark:border-[#2A2A2A] hover:border-[#7A1324] hover:text-[#7A1324] transition-colors shrink-0"
-              >
-                <X size={16} />
-              </button>
-            </div>
+            <div
+              className="bg-[#FAF9F6] dark:bg-[#18181B] w-[95vw] max-w-5xl max-h-[90vh] overflow-y-auto shadow-2xl border border-[#E5E2DC] dark:border-neutral-800 border-t-4 border-t-[#7A1324] relative flex flex-col custom-scrollbar"
+              onClick={(e) => e.stopPropagation()}
+            >
+              {/* Sticky Top Close Bar */}
+              <div className="sticky top-0 z-10 bg-[#FAF9F6]/95 dark:bg-[#18181B]/95 backdrop-blur border-b border-[#E5E2DC] dark:border-neutral-800 px-5 sm:px-8 py-3.5 flex items-center justify-between gap-3">
+                <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#7A1324] dark:text-[#E06C75] inline-flex items-center gap-1.5 truncate">
+                  <Calendar size={12} className="shrink-0" />
+                  Official Event Brief &bull; {eventDateParts.full}
+                </span>
+                <button
+                  type="button"
+                  aria-label="Close event modal"
+                  onClick={() => setSelectedItem(null)}
+                  className="min-w-[36px] min-h-[36px] flex items-center justify-center bg-white dark:bg-[#1E1E1E] text-[#1A1A1A] dark:text-[#EAEAEA] border border-[#E5E2DC] dark:border-neutral-800 hover:border-[#7A1324] hover:text-[#7A1324] transition-colors shrink-0"
+                >
+                  <X size={16} />
+                </button>
+              </div>
 
-            <div className="p-6 sm:p-10 flex flex-col flex-1">
-              <div className="mb-6 pb-6 border-b border-[#E5E2DC] dark:border-[#2A2A2A]">
-                <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#7A1324] dark:text-[#E06C75] mb-2">
-                  {PUBLICATION.institution}
-                </p>
-                <h2 className="text-2xl sm:text-3xl md:text-4xl font-serif font-black tracking-tight leading-[1.15] text-[#1A1A1A] dark:text-[#EAEAEA] break-words">
-                  {selectedItem.title}
-                </h2>
+              {/* Two-Column Split on Desktop, Single Column on Mobile */}
+              <div className="p-5 sm:p-8 lg:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                {selectedItem.image_url && (
+                  <figure className="lg:col-span-5 flex flex-col">
+                    <div
+                      onClick={() => setViewerImage(selectedItem.image_url)}
+                      className="bg-[#F3F1EC] dark:bg-[#141416] border border-[#E5E2DC] dark:border-neutral-800 flex items-center justify-center overflow-hidden cursor-zoom-in group"
+                    >
+                      <img
+                        src={selectedItem.image_url}
+                        alt={selectedItem.title}
+                        className="w-full h-auto max-h-[75vh] object-contain group-hover:scale-[1.01] transition-transform duration-200"
+                      />
+                    </div>
+                    <figcaption className="mt-2.5 font-mono text-[10px] uppercase tracking-wider text-[#76726B] dark:text-[#A3A3A3] flex items-center justify-between gap-2">
+                      <span>{selectedItem.organizer || PUBLICATION.institution}</span>
+                      <span>Click poster to enlarge</span>
+                    </figcaption>
+                  </figure>
+                )}
 
-                <div className="mt-5 grid grid-cols-1 sm:grid-cols-3 gap-3 p-4 bg-white dark:bg-[#1E1E1E] border border-[#E5E2DC] dark:border-[#2A2A2A] font-mono text-[11px] uppercase tracking-wider tabular-nums">
-                  <div>
-                    <span className="block text-[10px] text-[#76726B] dark:text-[#A3A3A3] mb-0.5">Date</span>
-                    <span className="font-bold text-[#1A1A1A] dark:text-[#EAEAEA]">
-                      {formatEventDateParts(selectedItem.event_date).full}
+                <div className={selectedItem.image_url ? "lg:col-span-7 flex flex-col" : "lg:col-span-12 flex flex-col"}>
+                  <div className="flex flex-wrap items-center gap-2 mb-3 font-mono text-[10px] font-bold uppercase tracking-wider">
+                    <span className="bg-[#7A1324] text-white px-2.5 py-0.5">
+                      {selectedItem.category || "Campus Event"}
+                    </span>
+                    <span className="px-2.5 py-0.5 border border-[#E5E2DC] dark:border-neutral-800 bg-white dark:bg-[#1E1E1E] text-[#1A1A1A] dark:text-[#EAEAEA]">
+                      {statusLabel}
                     </span>
                   </div>
-                  <div>
-                    <span className="block text-[10px] text-[#76726B] dark:text-[#A3A3A3] mb-0.5">Time</span>
-                    <span className="font-bold text-[#1A1A1A] dark:text-[#EAEAEA]">
-                      {selectedItem.event_time || "Time TBA"}
-                    </span>
+
+                  <h2 className="text-2xl sm:text-4xl font-serif font-black tracking-tight leading-tight text-[#1A1A1A] dark:text-[#EAEAEA] break-words">
+                    {selectedItem.title}
+                  </h2>
+
+                  {/* Structured Logistics Grid */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 border-y border-[#E5E2DC] dark:border-neutral-800 py-4 my-5 font-mono text-[11px] uppercase tracking-wider tabular-nums">
+                    <div className="p-3 bg-white dark:bg-[#1E1E1E] border border-[#E5E2DC] dark:border-neutral-800">
+                      <span className="block text-[10px] text-[#76726B] dark:text-[#A3A3A3] mb-0.5">
+                        Date
+                      </span>
+                      <span className="font-bold text-[#1A1A1A] dark:text-[#EAEAEA]">
+                        {eventDateParts.full}
+                      </span>
+                    </div>
+                    <div className="p-3 bg-white dark:bg-[#1E1E1E] border border-[#E5E2DC] dark:border-neutral-800">
+                      <span className="block text-[10px] text-[#76726B] dark:text-[#A3A3A3] mb-0.5">
+                        Time
+                      </span>
+                      <span className="font-bold text-[#1A1A1A] dark:text-[#EAEAEA]">
+                        {selectedItem.event_time || "Time TBA"}
+                      </span>
+                    </div>
+                    <div className="p-3 bg-white dark:bg-[#1E1E1E] border border-[#E5E2DC] dark:border-neutral-800">
+                      <span className="block text-[10px] text-[#76726B] dark:text-[#A3A3A3] mb-0.5">
+                        Venue / Campus Location
+                      </span>
+                      <span className="font-bold text-[#1A1A1A] dark:text-[#EAEAEA]">
+                        {selectedItem.location || "Campus TBA"}
+                      </span>
+                    </div>
+                    <div className="p-3 bg-white dark:bg-[#1E1E1E] border border-[#E5E2DC] dark:border-neutral-800">
+                      <span className="block text-[10px] text-[#76726B] dark:text-[#A3A3A3] mb-0.5">
+                        Organizing Body
+                      </span>
+                      <span className="font-bold text-[#1A1A1A] dark:text-[#EAEAEA]">
+                        {selectedItem.organizer || PUBLICATION.institution}
+                      </span>
+                    </div>
                   </div>
-                  <div>
-                    <span className="block text-[10px] text-[#76726B] dark:text-[#A3A3A3] mb-0.5">Venue</span>
-                    <span className="font-bold text-[#1A1A1A] dark:text-[#EAEAEA]">
-                      {selectedItem.location || "Campus TBA"}
-                    </span>
+
+                  {/* Event Description */}
+                  <div className="font-sans text-[#2A2A2A] dark:text-[#D4D4D4] text-base leading-[1.75] space-y-4">
+                    {selectedBlocks.map((block, i) => {
+                      if (block.type === "heading") {
+                        return (
+                          <h3
+                            key={i}
+                            className="text-lg sm:text-xl font-serif font-bold text-[#1A1A1A] dark:text-[#EAEAEA] pt-3 border-l-2 border-[#7A1324] pl-3"
+                          >
+                            {block.text}
+                          </h3>
+                        );
+                      }
+                      if (block.type === "bullet") {
+                        return (
+                          <div key={i} className="flex items-start gap-3 pl-2">
+                            <span className="mt-2.5 w-1.5 h-1.5 bg-[#7A1324] shrink-0 rounded-full" />
+                            <p>{block.text}</p>
+                          </div>
+                        );
+                      }
+                      return <p key={i}>{block.text}</p>;
+                    })}
+                  </div>
+
+                  {/* Action Footer */}
+                  <div className="mt-8 pt-6 border-t border-[#E5E2DC] dark:border-neutral-800 flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <button
+                        type="button"
+                        onClick={handleCopyEventLink}
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white dark:bg-[#1E1E1E] border border-[#E5E2DC] dark:border-neutral-800 font-mono text-[11px] font-bold uppercase tracking-wider text-[#1A1A1A] dark:text-[#EAEAEA] hover:border-[#7A1324] hover:text-[#7A1324] transition-colors"
+                      >
+                        {copiedLink ? <Check size={13} className="text-[#7A1324]" /> : <Link2 size={13} />}
+                        {copiedLink ? "Link Copied" : "Copy Event Link"}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleAddToCalendar}
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white dark:bg-[#1E1E1E] border border-[#E5E2DC] dark:border-neutral-800 font-mono text-[11px] font-bold uppercase tracking-wider text-[#1A1A1A] dark:text-[#EAEAEA] hover:border-[#7A1324] hover:text-[#7A1324] transition-colors"
+                      >
+                        <CalendarPlus size={13} />
+                        Add to Calendar
+                      </button>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => setSelectedItem(null)}
+                      className="px-4 py-2 bg-[#7A1324] text-white font-mono text-[11px] font-bold uppercase tracking-wider hover:bg-[#5E0E1B] transition-colors"
+                    >
+                      Back / Close
+                    </button>
                   </div>
                 </div>
               </div>
-
-              {selectedItem.image_url && (
-                <figure className="mb-8">
-                  <SmartImage
-                    src={selectedItem.image_url}
-                    alt={selectedItem.title}
-                    mode="article"
-                    fit="contain"
-                    loading="eager"
-                    onClick={() => setViewerImage(selectedItem.image_url)}
-                    containerClassName="border border-[#E5E2DC] dark:border-[#2A2A2A] bg-white dark:bg-[#121212]"
-                    className="max-h-[440px] cursor-zoom-in"
-                  />
-                  <figcaption className="mt-2 font-mono text-[11px] uppercase tracking-wider text-[#76726B] dark:text-[#A3A3A3] text-right">
-                    Event Banner &mdash; Click image to enlarge
-                  </figcaption>
-                </figure>
-              )}
-
-              <div className="max-w-[65ch] font-sans text-[#2A2A2A] dark:text-[#D4D4D4] text-base leading-[1.75] space-y-4">
-                {selectedBlocks.map((block, i) => {
-                  if (block.type === "heading") {
-                    return (
-                      <h3
-                        key={i}
-                        className="text-lg md:text-xl font-serif font-bold text-[#1A1A1A] dark:text-[#EAEAEA] pt-3 border-l-2 border-[#7A1324] pl-3"
-                      >
-                        {block.text}
-                      </h3>
-                    );
-                  }
-                  if (block.type === "bullet") {
-                    return (
-                      <div key={i} className="flex items-start gap-3 pl-2">
-                        <span className="mt-2.5 w-1.5 h-1.5 bg-[#7A1324] shrink-0 rounded-full" />
-                        <p>{block.text}</p>
-                      </div>
-                    );
-                  }
-                  return <p key={i}>{block.text}</p>;
-                })}
-              </div>
             </div>
           </div>
-        </div>
-      )}
+        );
+      })()}
 
       {/* FULL SCREEN IMAGE VIEWER */}
       {viewerImage && (

@@ -13,6 +13,7 @@ import {
   Link2,
   Check,
   Printer,
+  Download,
 } from "lucide-react";
 import {
   PUBLICATION,
@@ -419,15 +420,15 @@ export default function Announcements() {
       {/* READ FULL NOTICE — OFFICIAL CAMPUS BULLETIN DOCUMENT MODAL */}
       {selectedItem && selectedMeta && (
         <div
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-0 sm:p-4 md:p-8"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-2 sm:p-4"
           onClick={() => setSelectedItem(null)}
         >
           <div
-            className="bg-[#FAF9F6] dark:bg-[#18181B] w-full max-w-3xl max-h-[94dvh] sm:max-h-[90dvh] overflow-y-auto shadow-2xl border border-[#E5E2DC] dark:border-[#2A2A2A] border-t-4 border-t-[#7A1324] relative flex flex-col custom-scrollbar"
+            className="bg-[#FAF9F6] dark:bg-[#18181B] w-[95vw] max-w-3xl max-h-[90vh] overflow-y-auto shadow-2xl border border-[#E5E2DC] dark:border-neutral-800 border-t-4 border-t-[#7A1324] relative flex flex-col custom-scrollbar"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Top Sticky Document Bar */}
-            <div className="sticky top-0 z-10 bg-[#FAF9F6]/95 dark:bg-[#18181B]/95 backdrop-blur border-b border-[#E5E2DC] dark:border-[#2A2A2A] px-5 sm:px-8 py-3.5 flex items-center justify-between gap-3">
+            {/* Sticky Top Close Bar */}
+            <div className="sticky top-0 z-10 bg-[#FAF9F6]/95 dark:bg-[#18181B]/95 backdrop-blur border-b border-[#E5E2DC] dark:border-neutral-800 px-5 sm:px-8 py-3.5 flex items-center justify-between gap-3">
               <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#7A1324] dark:text-[#E06C75] inline-flex items-center gap-1.5 truncate">
                 <Bell size={12} className="shrink-0" />
                 Official Campus Bulletin &bull; {selectedMeta.memoNumber}
@@ -436,7 +437,7 @@ export default function Announcements() {
                 type="button"
                 aria-label="Close announcement modal"
                 onClick={() => setSelectedItem(null)}
-                className="min-w-[36px] min-h-[36px] flex items-center justify-center bg-white dark:bg-[#1E1E1E] text-[#1A1A1A] dark:text-[#EAEAEA] border border-[#E5E2DC] dark:border-[#2A2A2A] hover:border-[#7A1324] hover:text-[#7A1324] transition-colors shrink-0"
+                className="min-w-[36px] min-h-[36px] flex items-center justify-center bg-white dark:bg-[#1E1E1E] text-[#1A1A1A] dark:text-[#EAEAEA] border border-[#E5E2DC] dark:border-neutral-800 hover:border-[#7A1324] hover:text-[#7A1324] transition-colors shrink-0"
               >
                 <X size={16} />
               </button>
@@ -444,30 +445,35 @@ export default function Announcements() {
 
             {/* Document Body */}
             <div className="p-6 sm:p-10 flex flex-col flex-1">
-              <div className="mb-6 pb-6 border-b border-[#E5E2DC] dark:border-[#2A2A2A]">
-                <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#7A1324] dark:text-[#E06C75] mb-2">
-                  Official Campus Bulletin
-                </p>
-                <h2 className="text-2xl sm:text-3xl md:text-4xl font-serif font-black tracking-tight leading-[1.15] text-[#1A1A1A] dark:text-[#EAEAEA] break-words">
+              <div className="mb-6 pb-6 border-b border-[#E5E2DC] dark:border-neutral-800">
+                <div className="flex flex-wrap items-center gap-2.5 mb-3 font-mono text-[10px] font-bold uppercase tracking-wider">
+                  <span className="text-[#7A1324] dark:text-[#E06C75]">
+                    Official Campus Bulletin
+                  </span>
+                  <span className="text-[#76726B] dark:text-[#A3A3A3]">&bull;</span>
+                  <span
+                    className={`px-2.5 py-0.5 ${
+                      selectedMeta.isUrgent
+                        ? "bg-[#7A1324] text-white"
+                        : "bg-white dark:bg-[#1E1E1E] border border-[#E5E2DC] dark:border-neutral-800 text-[#1A1A1A] dark:text-[#EAEAEA]"
+                    }`}
+                  >
+                    {selectedMeta.isUrgent ? "Urgent Advisory" : selectedMeta.categoryLabel}
+                  </span>
+                </div>
+
+                <h2 className="text-2xl sm:text-4xl font-serif font-black tracking-tight leading-tight text-[#1A1A1A] dark:text-[#EAEAEA] break-words">
                   {cleanEditorialText(selectedItem.title)}
                 </h2>
 
-                {/* Space Mono Metadata Grid */}
-                <div className="mt-5 grid grid-cols-1 sm:grid-cols-3 gap-3 p-4 bg-white dark:bg-[#1E1E1E] border border-[#E5E2DC] dark:border-[#2A2A2A] font-mono text-[11px] uppercase tracking-wider tabular-nums">
+                {/* 1px Bordered Space Mono Metadata Bar */}
+                <div className="mt-5 grid grid-cols-1 sm:grid-cols-3 gap-3 p-4 bg-white dark:bg-[#1E1E1E] border border-[#E5E2DC] dark:border-neutral-800 font-mono text-[11px] uppercase tracking-wider tabular-nums">
                   <div>
                     <span className="block text-[10px] text-[#76726B] dark:text-[#A3A3A3] mb-0.5">
-                      Issued Date
+                      Date Issued
                     </span>
                     <span className="font-bold text-[#1A1A1A] dark:text-[#EAEAEA]">
                       {formatDate(selectedItem.created_at)}
-                    </span>
-                  </div>
-                  <div>
-                    <span className="block text-[10px] text-[#76726B] dark:text-[#A3A3A3] mb-0.5">
-                      Reference No.
-                    </span>
-                    <span className="font-bold text-[#1A1A1A] dark:text-[#EAEAEA]">
-                      {selectedMeta.memoNumber}
                     </span>
                   </div>
                   <div>
@@ -478,43 +484,55 @@ export default function Announcements() {
                       {selectedMeta.issuingOffice}
                     </span>
                   </div>
+                  <div>
+                    <span className="block text-[10px] text-[#76726B] dark:text-[#A3A3A3] mb-0.5">
+                      Reference No.
+                    </span>
+                    <span className="font-bold text-[#1A1A1A] dark:text-[#EAEAEA]">
+                      {selectedMeta.memoNumber}
+                    </span>
+                  </div>
                 </div>
               </div>
 
+              {/* Optional Attached Graphic / Memo Image (Auto-Fit, Zero Cropping) */}
               {selectedItem.image_url && (
                 <figure className="mb-8">
-                  <SmartImage
-                    src={selectedItem.image_url}
-                    alt={cleanEditorialText(selectedItem.title)}
-                    mode="article"
-                    fit="contain"
-                    loading="eager"
+                  <div
                     onClick={() => setViewerImage(selectedItem.image_url)}
-                    containerClassName="border border-[#E5E2DC] dark:border-[#2A2A2A] bg-white dark:bg-[#121212]"
-                    className="max-h-[440px] cursor-zoom-in"
-                  />
-                  <figcaption className="mt-2 font-mono text-[11px] uppercase tracking-wider text-[#76726B] dark:text-[#A3A3A3] text-right">
-                    Official Notice Visual &mdash; Click image to enlarge
+                    className="bg-[#F3F1EC] dark:bg-[#141416] border border-[#E5E2DC] dark:border-neutral-800 flex items-center justify-center overflow-hidden cursor-zoom-in group"
+                  >
+                    <img
+                      src={selectedItem.image_url}
+                      alt={cleanEditorialText(selectedItem.title)}
+                      className="w-full h-auto max-h-[70vh] object-contain group-hover:scale-[1.01] transition-transform duration-200"
+                    />
+                  </div>
+                  <figcaption className="mt-2 font-mono text-[10px] uppercase tracking-wider text-[#76726B] dark:text-[#A3A3A3] text-right">
+                    Official Notice Graphic &mdash; Click image to enlarge full resolution
                   </figcaption>
                 </figure>
               )}
 
-              <div className="max-w-[65ch] font-sans text-[#2A2A2A] dark:text-[#D4D4D4] text-base leading-[1.75] space-y-4">
+              {/* Document Body (max-w-[65ch]) */}
+              <div className="max-w-[65ch] font-sans text-[#2A2A2A] dark:text-[#D4D4D4] text-[17px] sm:text-lg leading-[1.75] space-y-4">
                 {selectedBlocks.map((block, i) => {
                   if (block.type === "heading") {
                     return (
-                      <h3
+                      <div
                         key={i}
-                        className="text-lg md:text-xl font-serif font-bold text-[#1A1A1A] dark:text-[#EAEAEA] pt-3 border-l-2 border-[#7A1324] pl-3"
+                        className="bg-[#F3F1EC] dark:bg-[#1E1E1E] border-l-2 border-[#7A1324] px-4 py-3 my-2"
                       >
-                        {block.text}
-                      </h3>
+                        <h3 className="text-lg font-serif font-bold text-[#1A1A1A] dark:text-[#EAEAEA]">
+                          {block.text}
+                        </h3>
+                      </div>
                     );
                   }
                   if (block.type === "bullet") {
                     return (
                       <div key={i} className="flex items-start gap-3 pl-2">
-                        <span className="mt-2.5 w-1.5 h-1.5 bg-[#7A1324] shrink-0 rounded-full" />
+                        <span className="mt-3 w-1.5 h-1.5 bg-[#7A1324] shrink-0 rounded-full" />
                         <p>{block.text}</p>
                       </div>
                     );
@@ -523,13 +541,28 @@ export default function Announcements() {
                 })}
               </div>
 
+              {(selectedItem.attachment_url || selectedItem.pdf_url) && (
+                <div className="mt-6 pt-4 border-t border-[#E5E2DC] dark:border-neutral-800">
+                  <a
+                    href={selectedItem.attachment_url || selectedItem.pdf_url}
+                    target="_blank"
+                    rel="noreferrer"
+                    download
+                    className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#F3F1EC] dark:bg-[#1E1E1E] border border-[#E5E2DC] dark:border-neutral-800 font-mono text-xs font-bold uppercase tracking-wider text-[#7A1324] dark:text-[#E06C75] hover:border-[#7A1324] transition-colors"
+                  >
+                    <Download size={14} />
+                    Download Official Attachment
+                  </a>
+                </div>
+              )}
+
               {/* Action Footer */}
-              <div className="mt-8 pt-6 border-t border-[#E5E2DC] dark:border-[#2A2A2A] flex flex-wrap items-center justify-between gap-3">
+              <div className="mt-8 pt-6 border-t border-[#E5E2DC] dark:border-neutral-800 flex flex-wrap items-center justify-between gap-3">
                 <div className="flex flex-wrap items-center gap-2.5">
                   <button
                     type="button"
                     onClick={handleCopyNoticeLink}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white dark:bg-[#1E1E1E] border border-[#E5E2DC] dark:border-[#2A2A2A] font-mono text-[11px] font-bold uppercase tracking-wider text-[#1A1A1A] dark:text-[#EAEAEA] hover:border-[#7A1324] hover:text-[#7A1324] transition-colors"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white dark:bg-[#1E1E1E] border border-[#E5E2DC] dark:border-neutral-800 font-mono text-[11px] font-bold uppercase tracking-wider text-[#1A1A1A] dark:text-[#EAEAEA] hover:border-[#7A1324] hover:text-[#7A1324] transition-colors"
                   >
                     {copiedLink ? <Check size={13} className="text-[#7A1324]" /> : <Link2 size={13} />}
                     {copiedLink ? "Link Copied" : "Copy Notice Link"}
@@ -537,10 +570,10 @@ export default function Announcements() {
                   <button
                     type="button"
                     onClick={() => window.print()}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white dark:bg-[#1E1E1E] border border-[#E5E2DC] dark:border-[#2A2A2A] font-mono text-[11px] font-bold uppercase tracking-wider text-[#1A1A1A] dark:text-[#EAEAEA] hover:border-[#7A1324] hover:text-[#7A1324] transition-colors"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white dark:bg-[#1E1E1E] border border-[#E5E2DC] dark:border-neutral-800 font-mono text-[11px] font-bold uppercase tracking-wider text-[#1A1A1A] dark:text-[#EAEAEA] hover:border-[#7A1324] hover:text-[#7A1324] transition-colors"
                   >
                     <Printer size={13} />
-                    Print Notice
+                    Print
                   </button>
                 </div>
 
@@ -549,7 +582,7 @@ export default function Announcements() {
                   onClick={() => setSelectedItem(null)}
                   className="px-4 py-2 bg-[#7A1324] text-white font-mono text-[11px] font-bold uppercase tracking-wider hover:bg-[#5E0E1B] transition-colors"
                 >
-                  Close
+                  Back / Close
                 </button>
               </div>
             </div>
