@@ -4,7 +4,11 @@ import { supabase } from "../../lib/supabase";
 import { hasPermission } from "../../utils/rbac";
 import { logActivity } from "../../utils/cmsService";
 import ResponsiveModal from "../../components/ResponsiveModal";
-import { AdminPageHeader, ADMIN_PRIMARY_BTN_CLASS } from "../components/AdminUI";
+import {
+  AdminPageHeader,
+  ADMIN_PRIMARY_BTN_CLASS,
+  ADMIN_SECONDARY_BTN_CLASS,
+} from "../components/AdminUI";
 import { ACCEPTED_IMAGE_INPUT, validateImageFile } from "../../utils/imageUtils";
 import { Plus, Edit2, Trash2, Image as ImageIcon, Loader2, Eye } from "lucide-react";
 
@@ -170,7 +174,7 @@ export default function AdminAnnouncements() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
       {/* HEADER */}
       <AdminPageHeader
         section="EDITORIAL"
@@ -380,65 +384,118 @@ export default function AdminAnnouncements() {
         </form>
       </ResponsiveModal>
 
-      {/* PREVIEW OFFICIAL BULLETIN MODAL */}
+      {/* PREVIEW OFFICIAL BULLETIN MODAL (Two-Column Editorial Layout) */}
       <ResponsiveModal
         isOpen={Boolean(previewNotice)}
         onClose={() => setPreviewNotice(null)}
         title="Official Campus Bulletin Preview"
-        subtitle="Two-Column Document Layout"
-        maxWidthClass="max-w-5xl"
+        subtitle="EDITORIAL • TWO-COLUMN DOCUMENT LAYOUT"
+        maxWidthClass="max-w-4xl"
         zIndexClass="z-[70]"
-        bodyClassName="bg-[#FAF9F6] text-[#1A1A1A] p-6 sm:p-8"
+        footer={
+          previewNotice && (
+            <>
+              <button
+                type="button"
+                onClick={() => setPreviewNotice(null)}
+                className={ADMIN_SECONDARY_BTN_CLASS}
+              >
+                CLOSE PREVIEW
+              </button>
+              {canCreateOrEdit && previewNotice.id && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const target = previewNotice;
+                    setPreviewNotice(null);
+                    handleEdit(target);
+                  }}
+                  className={ADMIN_PRIMARY_BTN_CLASS}
+                >
+                  <Edit2 size={14} />
+                  EDIT NOTICE
+                </button>
+              )}
+            </>
+          )
+        }
       >
         {previewNotice && (
-          <div className="border-t-4 border-t-[#7A1324] pt-5 space-y-6">
-            <div className="border-b border-[#E5E2DC] pb-5">
-              <div className="flex flex-wrap items-center gap-2 mb-3 font-mono text-[10px] font-bold uppercase tracking-wider">
-                <span className="text-[#7A1324]">Official Campus Bulletin</span>
-                <span className="text-[#76726B]">&bull;</span>
-                <span className="bg-[#7A1324] text-white px-2.5 py-0.5">
-                  {previewNotice.priority || "Campus Notice"}
-                </span>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            {/* Left Column (lg:col-span-5): Auto-Fit Notice Graphic & Metadata Card */}
+            <div className="lg:col-span-5 space-y-4">
+              <div className="aspect-[4/3] w-full bg-[#F3F1EC] dark:bg-[#141416] border border-[#E5E2DC] dark:border-white/10 rounded-xl p-2 flex items-center justify-center overflow-hidden">
+                {previewNotice.image_url ? (
+                  <img
+                    src={previewNotice.image_url}
+                    alt={previewNotice.title}
+                    className="w-full h-full object-contain"
+                  />
+                ) : (
+                  <div className="text-center space-y-1 text-neutral-400">
+                    <ImageIcon size={24} className="mx-auto" />
+                    <span className="block font-mono text-[10px] uppercase tracking-wider">
+                      Text Bulletin (No Graphic)
+                    </span>
+                  </div>
+                )}
               </div>
-              <h2 className="text-2xl sm:text-3xl font-serif font-black tracking-tight text-[#1A1A1A]">
-                {previewNotice.title || "Untitled Official Notice"}
-              </h2>
-              <div className="mt-4 grid grid-cols-2 lg:grid-cols-4 gap-3 font-mono text-[11px] uppercase tracking-wider">
-                <div className="p-2.5 bg-white border border-[#E5E2DC]">
-                  <span className="block text-[10px] text-[#76726B]">Date Issued</span>
-                  <span className="font-bold">
-                    {previewNotice.created_at ? new Date(previewNotice.created_at).toLocaleDateString() : new Date().toLocaleDateString()}
+
+              <div className="rounded-xl bg-slate-50/90 dark:bg-neutral-900/70 border border-[#E2E8F0] dark:border-white/10 p-4 grid grid-cols-2 gap-3 font-mono text-[10px] uppercase tracking-wider">
+                <div>
+                  <span className="block text-neutral-400 mb-0.5">STATUS</span>
+                  <span className="font-bold text-emerald-700 dark:text-emerald-400">
+                    {previewNotice.id ? "PUBLISHED" : "DRAFT PREVIEW"}
                   </span>
                 </div>
-                <div className="p-2.5 bg-white border border-[#E5E2DC]">
-                  <span className="block text-[10px] text-[#76726B]">Issuing Office</span>
-                  <span className="font-bold">{previewNotice.issuing_office || "AMA Computer College Lipa Campus"}</span>
+                <div>
+                  <span className="block text-neutral-400 mb-0.5">
+                    PRIORITY / URGENCY
+                  </span>
+                  <span className="font-bold text-[#7A1324] dark:text-rose-400">
+                    {previewNotice.priority || "Campus Notice"}
+                  </span>
                 </div>
-                <div className="p-2.5 bg-white border border-[#E5E2DC]">
-                  <span className="block text-[10px] text-[#76726B]">Reference No.</span>
-                  <span className="font-bold">{previewNotice.reference_no || "MEMO-DRAFT"}</span>
+                <div>
+                  <span className="block text-neutral-400 mb-0.5">
+                    EFFECTIVE DATE
+                  </span>
+                  <span className="font-bold text-neutral-800 dark:text-neutral-200">
+                    {previewNotice.created_at
+                      ? new Date(previewNotice.created_at).toLocaleDateString()
+                      : new Date().toLocaleDateString()}
+                  </span>
                 </div>
-                <div className="p-2.5 bg-white border border-[#E5E2DC]">
-                  <span className="block text-[10px] text-[#76726B]">Classification</span>
-                  <span className="font-bold">{previewNotice.priority || "Campus Notice"}</span>
+                <div>
+                  <span className="block text-neutral-400 mb-0.5">
+                    ISSUING OFFICE
+                  </span>
+                  <span className="font-bold text-neutral-800 dark:text-neutral-200 truncate block">
+                    {previewNotice.issuing_office || "AMACC Lipa"}
+                  </span>
                 </div>
               </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
-              {previewNotice.image_url && (
-                <div className="md:col-span-5 bg-[#F3F1EC] border border-[#E5E2DC] flex items-center justify-center overflow-hidden p-2">
-                  <img
-                    src={previewNotice.image_url}
-                    alt={previewNotice.title}
-                    className="w-full h-auto max-h-[55vh] object-contain"
-                  />
+            {/* Right Column (lg:col-span-7): Official Notice Reading Pane */}
+            <div className="lg:col-span-7 bg-[#FAF9F6]/90 dark:bg-[#141416]/90 border border-[#E5E2DC] dark:border-white/10 rounded-xl p-5 sm:p-6 space-y-4">
+              <div className="border-b border-[#E5E2DC] dark:border-white/10 pb-4 space-y-2">
+                <div className="flex flex-wrap items-center gap-2 font-mono text-[10px] font-bold uppercase tracking-wider">
+                  <span className="text-[#7A1324] dark:text-rose-400">
+                    {previewNotice.priority || "CAMPUS NOTICE"}
+                  </span>
+                  <span className="text-neutral-400">&bull;</span>
+                  <span className="text-neutral-500">
+                    {previewNotice.reference_no || "MEMO-OFFICIAL"}
+                  </span>
                 </div>
-              )}
-              <div className={previewNotice.image_url ? "md:col-span-7 md:border-l md:border-[#E5E2DC] md:pl-8" : "md:col-span-12"}>
-                <p className="font-sans text-base leading-[1.75] text-[#2A2A2A] whitespace-pre-line first-letter:float-left first-letter:text-5xl first-letter:font-serif first-letter:font-black first-letter:leading-[0.82] first-letter:mr-3 first-letter:mt-1 first-letter:text-[#7A1324]">
-                  {previewNotice.content || "No notice body provided yet."}
-                </p>
+                <h2 className="font-serif text-2xl font-bold tracking-tight text-[#1A1A1A] dark:text-white leading-snug">
+                  {previewNotice.title || "Untitled Official Notice"}
+                </h2>
+              </div>
+
+              <div className="font-sans text-base leading-[1.75] text-[#2A2A2A] dark:text-neutral-200 whitespace-pre-line">
+                {previewNotice.content || "No notice body provided yet."}
               </div>
             </div>
           </div>

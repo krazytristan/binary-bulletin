@@ -9,6 +9,7 @@ import {
   AdminKpiCard,
   AdminKpiGrid,
   AdminPagination,
+  AdminModal,
   ADMIN_PRIMARY_BTN_CLASS,
   ADMIN_SECONDARY_BTN_CLASS,
 } from "../components/AdminUI";
@@ -1150,339 +1151,318 @@ export default function Events() {
         </div>
       )}
 
-      {/* Centered Event Composer / Editor Modal */}
-      {drawerOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200 overflow-y-auto"
-          onClick={() => {
-            setDrawerOpen(false);
-            resetForm();
-          }}
-        >
-          <div
-            role="dialog"
-            aria-modal="true"
-            onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-2xl max-h-[90vh] flex flex-col bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-xl shadow-2xl overflow-hidden my-auto animate-in zoom-in-95 fade-in duration-200"
-          >
-            <div className="shrink-0 px-6 py-4 border-b border-[#E2E8F0] dark:border-neutral-800 flex items-center justify-between gap-4 bg-white dark:bg-[#18181B]">
-              <div>
-                <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#7A1324] dark:text-rose-400">
-                  CAMPUS ACTIVITIES • EVENT COMPOSER
-                </p>
-                <h2 className="font-serif text-xl font-bold uppercase tracking-tight text-[#1A1A1A] dark:text-white mt-0.5">
-                  {editing ? `Edit: ${editing.title}` : "Schedule Campus Event"}
-                </h2>
-              </div>
-              <button
-                type="button"
-                onClick={() => {
-                  setDrawerOpen(false);
-                  resetForm();
-                }}
-                className="p-2 rounded-lg text-neutral-400 hover:text-neutral-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-neutral-800"
-              >
-                <X size={18} />
-              </button>
-            </div>
-
-            <form
-              onSubmit={handleSubmit}
-              className="flex-1 overflow-y-auto p-6 space-y-5"
+      {/* Centered Glassmorphic Two-Column Event Composer / Editor Modal */}
+      <AdminModal
+        isOpen={drawerOpen}
+        onClose={() => {
+          setDrawerOpen(false);
+          resetForm();
+        }}
+        eyebrow="CAMPUS ACTIVITIES • EVENT COMPOSER"
+        title={editing ? `Edit: ${editing.title}` : "Schedule Campus Event"}
+        maxWidth="max-w-4xl"
+        footer={
+          <>
+            <button
+              type="button"
+              onClick={() => {
+                setDrawerOpen(false);
+                resetForm();
+              }}
+              className={ADMIN_SECONDARY_BTN_CLASS}
             >
-              {/* Drag-and-Drop Poster Upload + Media Picker */}
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <label className="font-mono text-[10px] font-bold uppercase tracking-wider text-neutral-500">
-                    EVENT POSTER / BANNER
-                  </label>
+              CANCEL
+            </button>
+            <button
+              type="submit"
+              form="event-composer-form"
+              disabled={saving}
+              className={ADMIN_PRIMARY_BTN_CLASS}
+            >
+              {saving ? (
+                <Loader2 size={14} className="animate-spin" />
+              ) : (
+                <CheckCircle2 size={14} />
+              )}
+              {editing ? "SAVE CHANGES" : "PUBLISH EVENT"}
+            </button>
+          </>
+        }
+      >
+        <form
+          id="event-composer-form"
+          onSubmit={handleSubmit}
+          className="grid grid-cols-1 lg:grid-cols-12 gap-6"
+        >
+          {/* Left Column (lg:col-span-5): Visual Poster & Scheduling Box */}
+          <div className="lg:col-span-5 space-y-4">
+            <div className="space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <label className="font-mono text-[10px] font-bold uppercase tracking-wider text-neutral-500">
+                  EVENT POSTER / BANNER
+                </label>
+                <div className="flex items-center gap-2">
+                  {preview && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setImageFile(null);
+                        setPreview("");
+                        setForm((f) => ({ ...f, image_url: "" }));
+                      }}
+                      className="font-mono text-[10px] font-bold uppercase tracking-wider text-red-600 hover:underline"
+                    >
+                      REMOVE
+                    </button>
+                  )}
                   <button
                     type="button"
                     onClick={openMediaPicker}
                     className="inline-flex items-center gap-1 font-mono text-[10px] font-bold uppercase tracking-wider text-[#7A1324] dark:text-rose-400 hover:underline"
                   >
                     <FolderOpen size={12} />
-                    PICK FROM MEDIA LIBRARY
+                    MEDIA LIBRARY
                   </button>
                 </div>
+              </div>
 
-                <div
-                  onDragOver={(e) => {
-                    e.preventDefault();
-                    setIsDraggingPoster(true);
-                  }}
-                  onDragLeave={() => setIsDraggingPoster(false)}
-                  onDrop={(e) => {
-                    e.preventDefault();
-                    setIsDraggingPoster(false);
-                    const file = e.dataTransfer.files?.[0];
-                    if (file) handlePosterFile(file);
-                  }}
-                  onClick={() => posterInputRef.current?.click()}
-                  className={`aspect-[4/3] w-full rounded-xl border-2 border-dashed overflow-hidden relative cursor-pointer transition-colors flex flex-col items-center justify-center ${
-                    isDraggingPoster
-                      ? "border-[#7A1324] bg-[#7A1324]/5"
-                      : "border-[#CBD5E1] dark:border-neutral-700 hover:border-[#7A1324] bg-[#F3F1EC] dark:bg-[#141416]"
-                  }`}
-                >
-                  <input
-                    ref={posterInputRef}
-                    type="file"
-                    accept={ACCEPTED_IMAGE_INPUT}
-                    onChange={(e) => handlePosterFile(e.target.files?.[0])}
-                    className="hidden"
+              <div
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  setIsDraggingPoster(true);
+                }}
+                onDragLeave={() => setIsDraggingPoster(false)}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  setIsDraggingPoster(false);
+                  const file = e.dataTransfer.files?.[0];
+                  if (file) handlePosterFile(file);
+                }}
+                onClick={() => posterInputRef.current?.click()}
+                className={`aspect-[4/3] w-full rounded-xl border-2 border-dashed overflow-hidden relative cursor-pointer transition-colors flex flex-col items-center justify-center ${
+                  isDraggingPoster
+                    ? "border-[#7A1324] bg-[#7A1324]/5"
+                    : "border-[#CBD5E1] dark:border-neutral-700 hover:border-[#7A1324] bg-[#F3F1EC] dark:bg-[#141416]"
+                }`}
+              >
+                <input
+                  ref={posterInputRef}
+                  type="file"
+                  accept={ACCEPTED_IMAGE_INPUT}
+                  onChange={(e) => handlePosterFile(e.target.files?.[0])}
+                  className="hidden"
+                />
+
+                {preview ? (
+                  <img
+                    src={preview}
+                    alt="Event poster preview"
+                    className="w-full h-full object-contain p-2"
                   />
-
-                  {preview ? (
-                    <img
-                      src={preview}
-                      alt="Event poster preview"
-                      className="w-full h-full object-contain p-2"
-                    />
-                  ) : (
-                    <div className="text-center p-6 space-y-2">
-                      <CloudUpload
-                        size={28}
-                        className="mx-auto text-[#7A1324]"
-                      />
-                      <p className="font-serif font-bold text-sm text-neutral-800 dark:text-neutral-200">
-                        Drag &amp; drop event poster or click to browse
-                      </p>
-                      <p className="font-mono text-[10px] text-neutral-400 uppercase">
-                        Displayed in full aspect-[4/3] without cropping
-                      </p>
-                    </div>
-                  )}
-                </div>
-
-                {imageError && (
-                  <p className="text-xs text-red-600 font-medium">
-                    {imageError}
-                  </p>
+                ) : (
+                  <div className="text-center p-5 space-y-2">
+                    <CloudUpload size={26} className="mx-auto text-[#7A1324]" />
+                    <p className="font-serif font-bold text-sm text-neutral-800 dark:text-neutral-200">
+                      Drag &amp; drop poster or browse
+                    </p>
+                    <p className="font-mono text-[10px] text-neutral-400 uppercase">
+                      Auto-fit aspect-[4/3]
+                    </p>
+                  </div>
                 )}
               </div>
 
+              {imageError && (
+                <p className="text-xs text-red-600 font-medium">{imageError}</p>
+              )}
+            </div>
+
+            <div>
+              <label className="block font-mono text-[10px] font-bold uppercase tracking-wider text-neutral-500 mb-1.5">
+                EVENT DATE *
+              </label>
+              <input
+                type="date"
+                required
+                value={form.event_date}
+                onChange={(e) =>
+                  setForm((f) => ({ ...f, event_date: e.target.value }))
+                }
+                className="w-full px-3 py-2 text-sm bg-white dark:bg-neutral-900 border border-[#E2E8F0] dark:border-neutral-700 rounded-lg text-neutral-900 dark:text-white focus:outline-none focus:border-[#7A1324]"
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
               <div>
                 <label className="block font-mono text-[10px] font-bold uppercase tracking-wider text-neutral-500 mb-1.5">
-                  EVENT TITLE *
+                  START TIME
                 </label>
                 <input
                   type="text"
-                  required
-                  value={form.title}
+                  value={form.event_time}
                   onChange={(e) =>
-                    setForm((f) => ({ ...f, title: e.target.value }))
+                    setForm((f) => ({ ...f, event_time: e.target.value }))
                   }
-                  placeholder="e.g. Annual Campus Press Congress 2026"
-                  className="w-full px-3.5 py-2.5 text-sm bg-white dark:bg-neutral-900 border border-[#E2E8F0] dark:border-neutral-700 rounded-lg text-neutral-900 dark:text-white focus:outline-none focus:border-[#7A1324]"
+                  placeholder="01:00 PM"
+                  className="w-full px-3 py-2 text-sm bg-white dark:bg-neutral-900 border border-[#E2E8F0] dark:border-neutral-700 rounded-lg text-neutral-900 dark:text-white focus:outline-none focus:border-[#7A1324]"
                 />
               </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div>
-                  <label className="block font-mono text-[10px] font-bold uppercase tracking-wider text-neutral-500 mb-1.5">
-                    EVENT DATE *
-                  </label>
-                  <input
-                    type="date"
-                    required
-                    value={form.event_date}
-                    onChange={(e) =>
-                      setForm((f) => ({ ...f, event_date: e.target.value }))
-                    }
-                    className="w-full px-3 py-2 text-sm bg-white dark:bg-neutral-900 border border-[#E2E8F0] dark:border-neutral-700 rounded-lg text-neutral-900 dark:text-white focus:outline-none focus:border-[#7A1324]"
-                  />
-                </div>
-                <div>
-                  <label className="block font-mono text-[10px] font-bold uppercase tracking-wider text-neutral-500 mb-1.5">
-                    START TIME
-                  </label>
-                  <input
-                    type="text"
-                    value={form.event_time}
-                    onChange={(e) =>
-                      setForm((f) => ({ ...f, event_time: e.target.value }))
-                    }
-                    placeholder="01:00 PM"
-                    className="w-full px-3 py-2 text-sm bg-white dark:bg-neutral-900 border border-[#E2E8F0] dark:border-neutral-700 rounded-lg text-neutral-900 dark:text-white focus:outline-none focus:border-[#7A1324]"
-                  />
-                </div>
-                <div>
-                  <label className="block font-mono text-[10px] font-bold uppercase tracking-wider text-neutral-500 mb-1.5">
-                    END TIME
-                  </label>
-                  <input
-                    type="text"
-                    value={form.end_time}
-                    onChange={(e) =>
-                      setForm((f) => ({ ...f, end_time: e.target.value }))
-                    }
-                    placeholder="05:00 PM"
-                    className="w-full px-3 py-2 text-sm bg-white dark:bg-neutral-900 border border-[#E2E8F0] dark:border-neutral-700 rounded-lg text-neutral-900 dark:text-white focus:outline-none focus:border-[#7A1324]"
-                  />
-                </div>
+              <div>
+                <label className="block font-mono text-[10px] font-bold uppercase tracking-wider text-neutral-500 mb-1.5">
+                  END TIME
+                </label>
+                <input
+                  type="text"
+                  value={form.end_time}
+                  onChange={(e) =>
+                    setForm((f) => ({ ...f, end_time: e.target.value }))
+                  }
+                  placeholder="05:00 PM"
+                  className="w-full px-3 py-2 text-sm bg-white dark:bg-neutral-900 border border-[#E2E8F0] dark:border-neutral-700 rounded-lg text-neutral-900 dark:text-white focus:outline-none focus:border-[#7A1324]"
+                />
               </div>
+            </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block font-mono text-[10px] font-bold uppercase tracking-wider text-neutral-500 mb-1.5">
-                    VENUE / LOCATION
-                  </label>
-                  <input
-                    type="text"
-                    value={form.location}
-                    onChange={(e) =>
-                      setForm((f) => ({ ...f, location: e.target.value }))
-                    }
-                    placeholder="e.g. AMACC Lipa Auditorium"
-                    className="w-full px-3.5 py-2 text-sm bg-white dark:bg-neutral-900 border border-[#E2E8F0] dark:border-neutral-700 rounded-lg text-neutral-900 dark:text-white focus:outline-none focus:border-[#7A1324]"
-                  />
-                </div>
+            <div>
+              <label className="block font-mono text-[10px] font-bold uppercase tracking-wider text-neutral-500 mb-1.5">
+                VENUE / LOCATION
+              </label>
+              <input
+                type="text"
+                value={form.location}
+                onChange={(e) =>
+                  setForm((f) => ({ ...f, location: e.target.value }))
+                }
+                placeholder="e.g. AMACC Lipa Auditorium"
+                className="w-full px-3.5 py-2 text-sm bg-white dark:bg-neutral-900 border border-[#E2E8F0] dark:border-neutral-700 rounded-lg text-neutral-900 dark:text-white focus:outline-none focus:border-[#7A1324]"
+              />
+            </div>
 
-                <div>
-                  <label className="block font-mono text-[10px] font-bold uppercase tracking-wider text-neutral-500 mb-1.5">
-                    CATEGORY
-                  </label>
-                  <select
-                    value={form.category}
-                    onChange={(e) =>
-                      setForm((f) => ({ ...f, category: e.target.value }))
-                    }
-                    className="w-full px-3.5 py-2 text-sm bg-white dark:bg-neutral-900 border border-[#E2E8F0] dark:border-neutral-700 rounded-lg text-neutral-900 dark:text-white focus:outline-none focus:border-[#7A1324]"
-                  >
-                    {CATEGORY_OPTIONS.map((c) => (
-                      <option key={c} value={c}>
-                        {c}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
+            {/* Toggles */}
+            <div className="space-y-2 pt-1">
+              <label className="flex items-center justify-between p-3 rounded-xl bg-slate-50/80 dark:bg-neutral-900/60 border border-[#E2E8F0] dark:border-neutral-800 cursor-pointer">
+                <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-neutral-800 dark:text-neutral-200">
+                  Published on Public Site
+                </span>
+                <input
+                  type="checkbox"
+                  checked={Boolean(form.is_published)}
+                  onChange={(e) =>
+                    setForm((f) => ({ ...f, is_published: e.target.checked }))
+                  }
+                  className="h-4 w-4 accent-[#7A1324] rounded"
+                />
+              </label>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block font-mono text-[10px] font-bold uppercase tracking-wider text-neutral-500 mb-1.5">
-                    ORGANIZING DEPT / STUDENT ORG
-                  </label>
-                  <input
-                    type="text"
-                    value={form.organizer}
-                    onChange={(e) =>
-                      setForm((f) => ({ ...f, organizer: e.target.value }))
-                    }
-                    placeholder="e.g. Supreme Student Council"
-                    className="w-full px-3.5 py-2 text-sm bg-white dark:bg-neutral-900 border border-[#E2E8F0] dark:border-neutral-700 rounded-lg text-neutral-900 dark:text-white focus:outline-none focus:border-[#7A1324]"
-                  />
-                </div>
+              <label className="flex items-center justify-between p-3 rounded-xl bg-slate-50/80 dark:bg-neutral-900/60 border border-[#E2E8F0] dark:border-neutral-800 cursor-pointer">
+                <span className="flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-wider text-neutral-800 dark:text-neutral-200">
+                  <Sparkles size={12} className="text-[#7A1324]" />
+                  Pin as Featured Spotlight
+                </span>
+                <input
+                  type="checkbox"
+                  checked={Boolean(form.is_featured)}
+                  onChange={(e) =>
+                    setForm((f) => ({ ...f, is_featured: e.target.checked }))
+                  }
+                  className="h-4 w-4 accent-[#7A1324] rounded"
+                />
+              </label>
+            </div>
+          </div>
 
-                <div>
-                  <label className="block font-mono text-[10px] font-bold uppercase tracking-wider text-neutral-500 mb-1.5">
-                    REGISTRATION / RSVP LINK
-                  </label>
-                  <div className="relative">
-                    <LinkIcon
-                      size={13}
-                      className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400"
-                    />
-                    <input
-                      type="url"
-                      value={form.rsvp_url}
-                      onChange={(e) =>
-                        setForm((f) => ({ ...f, rsvp_url: e.target.value }))
-                      }
-                      placeholder="https://..."
-                      className="w-full pl-8 pr-3 py-2 text-sm bg-white dark:bg-neutral-900 border border-[#E2E8F0] dark:border-neutral-700 rounded-lg text-neutral-900 dark:text-white focus:outline-none focus:border-[#7A1324]"
-                    />
-                  </div>
-                </div>
+          {/* Right Column (lg:col-span-7): Editorial Details */}
+          <div className="lg:col-span-7 space-y-4">
+            <div>
+              <label className="block font-mono text-[10px] font-bold uppercase tracking-wider text-neutral-500 mb-1.5">
+                EVENT TITLE *
+              </label>
+              <input
+                type="text"
+                required
+                value={form.title}
+                onChange={(e) =>
+                  setForm((f) => ({ ...f, title: e.target.value }))
+                }
+                placeholder="e.g. Annual Campus Press Congress 2026"
+                className="w-full px-3.5 py-2.5 text-sm bg-white dark:bg-neutral-900 border border-[#E2E8F0] dark:border-neutral-700 rounded-lg text-neutral-900 dark:text-white focus:outline-none focus:border-[#7A1324]"
+              />
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className="block font-mono text-[10px] font-bold uppercase tracking-wider text-neutral-500 mb-1.5">
+                  CATEGORY
+                </label>
+                <select
+                  value={form.category}
+                  onChange={(e) =>
+                    setForm((f) => ({ ...f, category: e.target.value }))
+                  }
+                  className="w-full px-3.5 py-2 text-sm bg-white dark:bg-neutral-900 border border-[#E2E8F0] dark:border-neutral-700 rounded-lg text-neutral-900 dark:text-white focus:outline-none focus:border-[#7A1324]"
+                >
+                  {CATEGORY_OPTIONS.map((c) => (
+                    <option key={c} value={c}>
+                      {c}
+                    </option>
+                  ))}
+                </select>
               </div>
 
               <div>
                 <label className="block font-mono text-[10px] font-bold uppercase tracking-wider text-neutral-500 mb-1.5">
-                  FULL EVENT DESCRIPTION / PROGRAM DETAILS
+                  ORGANIZING DEPT / STUDENT ORG
                 </label>
-                <textarea
-                  rows={4}
-                  value={form.description}
+                <input
+                  type="text"
+                  value={form.organizer}
                   onChange={(e) =>
-                    setForm((f) => ({ ...f, description: e.target.value }))
+                    setForm((f) => ({ ...f, organizer: e.target.value }))
                   }
-                  placeholder="Provide agenda highlights, guest speakers, and press coverage notes..."
-                  className="w-full px-3.5 py-2.5 text-sm bg-white dark:bg-neutral-900 border border-[#E2E8F0] dark:border-neutral-700 rounded-lg text-neutral-900 dark:text-white focus:outline-none focus:border-[#7A1324]"
+                  placeholder="e.g. Supreme Student Council"
+                  className="w-full px-3.5 py-2 text-sm bg-white dark:bg-neutral-900 border border-[#E2E8F0] dark:border-neutral-700 rounded-lg text-neutral-900 dark:text-white focus:outline-none focus:border-[#7A1324]"
                 />
               </div>
+            </div>
 
-              {/* Toggles */}
-              <div className="space-y-2.5 pt-2 border-t border-[#E2E8F0] dark:border-neutral-800">
-                <label className="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-neutral-900/60 border border-[#E2E8F0] dark:border-neutral-800 cursor-pointer">
-                  <div>
-                    <span className="block font-mono text-[11px] font-bold uppercase tracking-wider text-neutral-800 dark:text-neutral-200">
-                      Published on Public Site
-                    </span>
-                    <span className="text-xs text-neutral-500">
-                      Display this event on the public Campus Events page
-                    </span>
-                  </div>
-                  <input
-                    type="checkbox"
-                    checked={Boolean(form.is_published)}
-                    onChange={(e) =>
-                      setForm((f) => ({ ...f, is_published: e.target.checked }))
-                    }
-                    className="h-4 w-4 accent-[#7A1324] rounded"
-                  />
-                </label>
-
-                <label className="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-neutral-900/60 border border-[#E2E8F0] dark:border-neutral-800 cursor-pointer">
-                  <div>
-                    <span className="flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase tracking-wider text-neutral-800 dark:text-neutral-200">
-                      <Sparkles size={12} className="text-[#7A1324]" />
-                      Pin as Featured Event Spotlight
-                    </span>
-                    <span className="text-xs text-neutral-500">
-                      Highlight this program at the top of campus listings
-                    </span>
-                  </div>
-                  <input
-                    type="checkbox"
-                    checked={Boolean(form.is_featured)}
-                    onChange={(e) =>
-                      setForm((f) => ({ ...f, is_featured: e.target.checked }))
-                    }
-                    className="h-4 w-4 accent-[#7A1324] rounded"
-                  />
-                </label>
+            <div>
+              <label className="block font-mono text-[10px] font-bold uppercase tracking-wider text-neutral-500 mb-1.5">
+                REGISTRATION / RSVP LINK (OPTIONAL)
+              </label>
+              <div className="relative">
+                <LinkIcon
+                  size={13}
+                  className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400"
+                />
+                <input
+                  type="url"
+                  value={form.rsvp_url}
+                  onChange={(e) =>
+                    setForm((f) => ({ ...f, rsvp_url: e.target.value }))
+                  }
+                  placeholder="https://..."
+                  className="w-full pl-8 pr-3 py-2 text-sm bg-white dark:bg-neutral-900 border border-[#E2E8F0] dark:border-neutral-700 rounded-lg text-neutral-900 dark:text-white focus:outline-none focus:border-[#7A1324]"
+                />
               </div>
+            </div>
 
-              {/* Footer */}
-              <div className="pt-4 border-t border-[#E2E8F0] dark:border-neutral-800 flex items-center justify-end gap-2.5">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setDrawerOpen(false);
-                    resetForm();
-                  }}
-                  className={ADMIN_SECONDARY_BTN_CLASS}
-                >
-                  CANCEL
-                </button>
-                <button
-                  type="submit"
-                  disabled={saving}
-                  className={ADMIN_PRIMARY_BTN_CLASS}
-                >
-                  {saving ? (
-                    <Loader2 size={14} className="animate-spin" />
-                  ) : (
-                    <CheckCircle2 size={14} />
-                  )}
-                  {editing ? "SAVE EVENT" : "PUBLISH EVENT"}
-                </button>
-              </div>
-            </form>
+            <div>
+              <label className="block font-mono text-[10px] font-bold uppercase tracking-wider text-neutral-500 mb-1.5">
+                EVENT DESCRIPTION / PROGRAM OVERVIEW
+              </label>
+              <textarea
+                rows={10}
+                value={form.description}
+                onChange={(e) =>
+                  setForm((f) => ({ ...f, description: e.target.value }))
+                }
+                placeholder="Provide agenda highlights, guest speakers, and press coverage notes..."
+                className="w-full px-3.5 py-2.5 text-sm bg-white dark:bg-neutral-900 border border-[#E2E8F0] dark:border-neutral-700 rounded-lg text-neutral-900 dark:text-white focus:outline-none focus:border-[#7A1324]"
+              />
+            </div>
           </div>
-        </div>
-      )}
+        </form>
+      </AdminModal>
 
       {/* Media Library Picker Modal */}
       {mediaPickerOpen && (

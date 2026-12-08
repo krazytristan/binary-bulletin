@@ -590,20 +590,22 @@ export function AdminModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200 overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-slate-950/55 backdrop-blur-md animate-in fade-in duration-200 overflow-y-auto"
       onClick={() => onClose?.()}
     >
       <div
         role="dialog"
         aria-modal="true"
         onClick={(e) => e.stopPropagation()}
-        className={`relative w-full ${maxWidth} max-h-[90vh] flex flex-col bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-xl shadow-2xl overflow-hidden my-auto animate-in zoom-in-95 fade-in duration-200`}
+        className={`relative w-full ${maxWidth} max-h-[90vh] flex flex-col rounded-2xl backdrop-blur-xl bg-white/85 dark:bg-[#18181B]/85 border border-white/80 dark:border-white/10 shadow-[0_24px_60px_-15px_rgba(15,23,42,0.3)] overflow-hidden my-auto animate-in zoom-in-95 fade-in duration-200`}
       >
+        <div className="pointer-events-none absolute -top-12 left-1/2 -translate-x-1/2 h-24 w-72 rounded-full bg-[#7A1324]/15 blur-2xl" />
+
         {/* Sticky Modal Header */}
-        <div className="shrink-0 px-6 py-4 border-b border-[#E2E8F0] dark:border-neutral-800 flex items-center justify-between gap-4 bg-white dark:bg-[#18181B]">
+        <div className="relative shrink-0 px-6 py-4 border-b border-[#E2E8F0]/70 dark:border-white/10 flex items-center justify-between gap-4 bg-white/60 dark:bg-[#18181B]/60 backdrop-blur-md">
           <div className="min-w-0">
             {eyebrow && (
-              <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#7A1324]">
+              <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#7A1324] dark:text-rose-400">
                 {eyebrow}
               </p>
             )}
@@ -615,18 +617,18 @@ export function AdminModal({
             type="button"
             onClick={() => onClose?.()}
             aria-label="Close modal"
-            className="p-2 rounded-lg text-neutral-400 hover:text-neutral-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-neutral-800 transition-colors shrink-0"
+            className="p-2 rounded-lg text-neutral-400 hover:text-neutral-700 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-neutral-800 transition-colors shrink-0"
           >
             <X size={18} />
           </button>
         </div>
 
         {/* Scrollable Body */}
-        <div className="flex-1 overflow-y-auto p-6 space-y-5">{children}</div>
+        <div className="relative flex-1 overflow-y-auto p-6 space-y-5">{children}</div>
 
         {/* Sticky Footer */}
         {footer && (
-          <div className="shrink-0 px-6 py-4 border-t border-[#E2E8F0] dark:border-neutral-800 bg-[#F8FAFC] dark:bg-[#141416] flex items-center justify-end gap-3">
+          <div className="relative shrink-0 px-6 py-4 border-t border-[#E2E8F0]/70 dark:border-white/10 bg-[#F8FAFC]/80 dark:bg-[#141416]/80 backdrop-blur-md flex items-center justify-end gap-3">
             {footer}
           </div>
         )}
