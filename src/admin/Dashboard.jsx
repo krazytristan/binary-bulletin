@@ -10,6 +10,7 @@ import {
 import { checkTableExists } from "../utils/cmsService";
 import ResponsiveModal from "../components/ResponsiveModal";
 import { AdminKpiGrid } from "./components/AdminUI";
+import EditorialAnalyticsSuite from "./components/EditorialAnalyticsSuite";
 import {
   FileText,
   Clock,
@@ -27,7 +28,6 @@ import {
   ClipboardList,
   Image as ImageIcon,
   Video,
-  TrendingUp,
 } from "lucide-react";
 
 export default function Dashboard() {
@@ -150,11 +150,6 @@ export default function Dashboard() {
   const totalRevisionRequired = articles.filter(
     (a) => a.status === "revision_required"
   ).length;
-  const totalScheduled = articles.filter(
-    (a) => a.status === "scheduled"
-  ).length;
-  const totalRejected = articles.filter((a) => a.status === "rejected").length;
-  const totalArchived = articles.filter((a) => a.status === "archived").length;
 
   const totalContributors = profiles.length;
   const isWriterRole = normalizeRole(role) === "Staff Writer";
@@ -257,32 +252,6 @@ export default function Dashboard() {
     .sort((a, b) => (Number(b.views) || 0) - (Number(a.views) || 0))
     .slice(0, 5);
   const recentSubmitted = articles.slice(0, 6);
-
-  // Category breakdown for SVG chart
-  const categoryMap = {};
-  articles.forEach((a) => {
-    const cat = a.category || "Uncategorized";
-    if (!categoryMap[cat]) {
-      categoryMap[cat] = { name: cat, count: 0, views: 0 };
-    }
-    categoryMap[cat].count += 1;
-    categoryMap[cat].views += Number(a.views) || 0;
-  });
-  const categoryStats = Object.values(categoryMap).sort(
-    (a, b) => b.count - a.count
-  );
-  const maxCatCount = Math.max(1, ...categoryStats.map((c) => c.count));
-
-  // Status breakdown for chart
-  const statusBuckets = [
-    { label: "Published", value: totalPublished, color: "#059669" },
-    { label: "Drafts", value: totalDrafts, color: "#64748B" },
-    { label: "In Review", value: totalPendingReview, color: "#D97706" },
-    { label: "Scheduled", value: totalScheduled, color: "#2563EB" },
-    { label: "Rejected", value: totalRejected, color: "#DC2626" },
-    { label: "Archived", value: totalArchived, color: "#334155" },
-  ];
-  const maxStatusCount = Math.max(1, ...statusBuckets.map((s) => s.value));
 
   const getArticleTitleById = (articleId) => {
     const found = articles.find((a) => a.id === articleId);
@@ -411,105 +380,14 @@ export default function Dashboard() {
         })}
       />
 
-      {/* Publication Charts Row */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        {/* Status Pipeline Chart */}
-        <div className="bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-lg p-5">
-          <div className="flex items-center justify-between mb-4">
-            <div>
-              <h2 className="text-sm font-black text-slate-900 uppercase tracking-wider">
-                Editorial Pipeline Distribution
-              </h2>
-              <p className="text-xs text-slate-500">
-                Current articles grouped by workflow status
-              </p>
-            </div>
-            <TrendingUp className="w-4 h-4 text-[#7A1324]" />
-          </div>
-
-          <div className="space-y-3">
-            {statusBuckets.map((item) => {
-              const pct = Math.round((item.value / maxStatusCount) * 100);
-              return (
-                <div key={item.label} className="space-y-1">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="font-semibold text-slate-700">
-                      {item.label}
-                    </span>
-                    <span className="font-bold text-slate-900">
-                      {item.value}
-                    </span>
-                  </div>
-                  <div className="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
-                    <div
-                      className="h-full rounded-full transition-all duration-500"
-                      style={{
-                        width: `${item.value === 0 ? 0 : Math.max(4, pct)}%`,
-                        backgroundColor: item.color,
-                      }}
-                    />
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Category Performance Chart */}
-        <div className="bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-lg p-5">
-          <div className="flex items-center justify-between mb-4">
-            <div>
-              <h2 className="text-sm font-black text-slate-900 uppercase tracking-wider">
-                Section Output &amp; Readership
-              </h2>
-              <p className="text-xs text-slate-500">
-                Article volume and views by section
-              </p>
-            </div>
-            <Link
-              to="/admin-panel/analytics"
-              className="text-xs font-bold text-[#7A1324] hover:underline"
-            >
-              Full Analytics &rarr;
-            </Link>
-          </div>
-
-          {categoryStats.length === 0 ? (
-            <p className="text-xs text-slate-500 py-8 text-center">
-              No article data available yet.
-            </p>
-          ) : (
-            <div className="space-y-3">
-              {categoryStats.slice(0, 6).map((cat) => {
-                const widthPct = Math.round((cat.count / maxCatCount) * 100);
-                return (
-                  <div key={cat.name} className="space-y-1">
-                    <div className="flex flex-col min-[380px]:flex-row min-[380px]:items-center justify-between gap-0.5 text-xs">
-                      <span className="font-semibold text-slate-700 truncate">
-                        {cat.name}
-                      </span>
-                      <span className="text-slate-600 font-medium shrink-0">
-                        <strong className="text-slate-900">{cat.count}</strong>{" "}
-                        articles &middot;{" "}
-                        <strong className="text-slate-900">
-                          {cat.views.toLocaleString()}
-                        </strong>{" "}
-                        views
-                      </span>
-                    </div>
-                    <div className="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
-                      <div
-                        className="h-full bg-[#7A1324] rounded-full transition-all duration-500"
-                        style={{ width: `${Math.max(5, widthPct)}%` }}
-                      />
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </div>
-      </div>
+      {/* Interactive Editorial & Audience Analytics Suite */}
+      <EditorialAnalyticsSuite
+        articles={articles}
+        commentsCount={comments.length}
+        messagesCount={messagesCount}
+        eventsCount={eventsCount}
+        videosCount={videosCount}
+      />
 
       {/* Full-Width Editorial Articles & Workflow Table */}
       <div className="bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-lg overflow-hidden">
