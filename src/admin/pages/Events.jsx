@@ -1540,8 +1540,48 @@ export default function Events() {
         isOpen={Boolean(previewEventItem)}
         onClose={() => setPreviewEventItem(null)}
         item={previewEventItem}
-        category={previewEventItem?.category || "Campus-Wide"}
+        category={`CAMPUS EVENTS • ${(
+          previewEventItem?.category || "Campus-Wide"
+        ).toUpperCase()}`}
         isUnsaved={!previewEventItem?.id || !previewEventItem?.is_published}
+        leftBrief={
+          previewEventItem
+            ? {
+                eyebrow: "EVENT BRIEF & LOGISTICS",
+                paragraph:
+                  previewEventItem.subtitle?.trim() ||
+                  `Hosted by ${
+                    previewEventItem.organizer || "The Binary Bulletin"
+                  } at ${
+                    previewEventItem.location || "Campus Venue"
+                  }, this ${
+                    previewEventItem.category || "Campus-Wide"
+                  } gathering brings together campus participants on ${formatDateChip(
+                    previewEventItem.event_date
+                  )}${
+                    previewEventItem.event_time
+                      ? ` from ${previewEventItem.event_time}${
+                          previewEventItem.end_time
+                            ? ` to ${previewEventItem.end_time}`
+                            : ""
+                        }`
+                      : ""
+                  }.`,
+              }
+            : null
+        }
+        actionFooter={
+          previewEventItem?.rsvp_url ? (
+            <a
+              href={previewEventItem.rsvp_url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#7A1324] hover:bg-[#5E0E1B] text-white font-mono text-[11px] font-bold uppercase tracking-wider transition-colors"
+            >
+              REGISTRATION / RSVP LINK →
+            </a>
+          ) : null
+        }
         onEdit={
           previewEventItem?.id && !drawerOpen
             ? () => {
@@ -1555,22 +1595,13 @@ export default function Events() {
           previewEventItem
             ? [
                 {
-                  label: "CATEGORY",
-                  value: previewEventItem.category || "Campus-Wide",
+                  label: "DATE",
+                  value: formatDateChip(previewEventItem.event_date),
                   highlight: true,
                 },
                 {
-                  label: "STATUS",
-                  value:
-                    previewEventItem.is_published !== false
-                      ? "PUBLISHED"
-                      : "DRAFT",
-                },
-                {
-                  label: "DATE & TIME",
-                  value: `${formatDateChip(previewEventItem.event_date)} • ${
-                    previewEventItem.event_time || "TBD"
-                  }${
+                  label: "TIME",
+                  value: `${previewEventItem.event_time || "TBD"}${
                     previewEventItem.end_time
                       ? ` – ${previewEventItem.end_time}`
                       : ""
@@ -1579,6 +1610,13 @@ export default function Events() {
                 {
                   label: "VENUE",
                   value: previewEventItem.location || "Campus Venue",
+                },
+                {
+                  label: "STATUS",
+                  value:
+                    previewEventItem.is_published !== false
+                      ? "PUBLISHED"
+                      : "DRAFT",
                 },
                 {
                   label: "ORGANIZER",

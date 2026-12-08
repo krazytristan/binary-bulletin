@@ -38,6 +38,8 @@ export default function AdminPreviewModal({
   imageCredit,
   videoEmbed,
   metadata = [],
+  leftBrief = null,
+  actionFooter = null,
   isUnsaved = false,
   publicUrl,
   onEdit,
@@ -162,7 +164,40 @@ export default function AdminPreviewModal({
                 </p>
               )}
 
-              {metadata && metadata.length > 0 && (
+              {leftBrief && (
+                <div className="bg-[#FAF9F6]/90 dark:bg-[#141416]/90 border border-[#E5E2DC] dark:border-white/10 rounded-xl p-4 space-y-3">
+                  <span className="block font-mono text-[10px] font-bold uppercase tracking-wider text-[#7A1324] dark:text-rose-400">
+                    {leftBrief.eyebrow || "EVENT BRIEF & LOGISTICS"}
+                  </span>
+                  {leftBrief.paragraph && (
+                    <p className="font-sans text-sm leading-[1.7] text-neutral-600 dark:text-neutral-300">
+                      {leftBrief.paragraph}
+                    </p>
+                  )}
+                  {metadata && metadata.length > 0 && (
+                    <div className="pt-3 border-t border-[#E5E2DC] dark:border-white/10 grid grid-cols-2 gap-3 font-mono text-[10px] uppercase tracking-wider">
+                      {metadata.map((m, idx) => (
+                        <div key={idx} className={m.fullWidth ? "col-span-2" : ""}>
+                          <span className="block text-neutral-400 mb-0.5">
+                            {m.label}
+                          </span>
+                          <span
+                            className={`font-bold truncate block ${
+                              m.highlight
+                                ? "text-[#7A1324] dark:text-rose-400"
+                                : "text-neutral-800 dark:text-neutral-200"
+                            }`}
+                          >
+                            {m.value || "—"}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {!leftBrief && metadata && metadata.length > 0 && (
                 <div className="rounded-xl bg-slate-50/90 dark:bg-neutral-900/70 border border-[#E2E8F0] dark:border-white/10 p-4 grid grid-cols-2 gap-3 font-mono text-[10px] uppercase tracking-wider">
                   {metadata.map((m, idx) => (
                     <div
@@ -188,33 +223,41 @@ export default function AdminPreviewModal({
             </div>
 
             {/* Right Column (lg:col-span-7): Warm Paper Editorial Reading Pane */}
-            <div className="lg:col-span-7 bg-[#FAF9F6] dark:bg-[#141416] border border-[#E5E2DC] dark:border-white/10 rounded-xl p-6 space-y-4">
-              <div className="space-y-2 border-b border-[#E5E2DC] dark:border-white/10 pb-4">
-                <span className="block font-mono text-[11px] font-bold uppercase tracking-wider text-[#7A1324] dark:text-rose-400">
-                  {resolvedCategory}
-                </span>
-                <h1 className="font-serif text-2xl sm:text-3xl font-bold leading-tight text-[#1A1A1A] dark:text-white break-words">
-                  {resolvedTitle}
-                </h1>
-                {resolvedSubtitle && (
-                  <p className="font-serif italic text-base text-neutral-600 dark:text-neutral-400 leading-snug">
-                    {resolvedSubtitle}
-                  </p>
+            <div className="lg:col-span-7 bg-[#FAF9F6]/90 dark:bg-[#141416]/90 border border-[#E5E2DC] dark:border-white/10 rounded-xl p-6 space-y-4 flex flex-col justify-between">
+              <div className="space-y-4">
+                <div className="space-y-2 border-b border-[#E5E2DC] dark:border-white/10 pb-4">
+                  <span className="block font-mono text-[11px] font-bold uppercase tracking-wider text-[#7A1324] dark:text-rose-400">
+                    {resolvedCategory}
+                  </span>
+                  <h1 className="font-serif text-2xl sm:text-3xl font-bold leading-tight text-[#1A1A1A] dark:text-white break-words">
+                    {resolvedTitle}
+                  </h1>
+                  {resolvedSubtitle && (
+                    <p className="font-serif italic text-base text-neutral-600 dark:text-neutral-400 leading-snug">
+                      {resolvedSubtitle}
+                    </p>
+                  )}
+                </div>
+
+                {children ? (
+                  <div className="font-sans text-base leading-[1.75] text-[#1A1A1A] dark:text-neutral-200 space-y-4">
+                    {children}
+                  </div>
+                ) : hasHtml ? (
+                  <div
+                    className="font-sans text-base leading-[1.75] text-[#1A1A1A] dark:text-neutral-200 prose prose-sm max-w-none space-y-4"
+                    dangerouslySetInnerHTML={{ __html: resolvedBody }}
+                  />
+                ) : (
+                  <div className="font-sans text-base leading-[1.75] text-[#1A1A1A] dark:text-neutral-200 whitespace-pre-line space-y-4">
+                    {resolvedBody || "No body content provided yet."}
+                  </div>
                 )}
               </div>
 
-              {children ? (
-                <div className="font-sans text-base leading-[1.75] text-[#1A1A1A] dark:text-neutral-200 space-y-4">
-                  {children}
-                </div>
-              ) : hasHtml ? (
-                <div
-                  className="font-sans text-base leading-[1.75] text-[#1A1A1A] dark:text-neutral-200 prose prose-sm max-w-none"
-                  dangerouslySetInnerHTML={{ __html: resolvedBody }}
-                />
-              ) : (
-                <div className="font-sans text-base leading-[1.75] text-[#1A1A1A] dark:text-neutral-200 whitespace-pre-line">
-                  {resolvedBody || "No body content provided yet."}
+              {actionFooter && (
+                <div className="pt-4 border-t border-[#E5E2DC] dark:border-white/10">
+                  {actionFooter}
                 </div>
               )}
             </div>
