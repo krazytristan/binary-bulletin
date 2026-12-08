@@ -349,7 +349,7 @@ export default function HomepageCMS() {
                   ["showVoices", "Campus Voices"],
                   ["showBulletins", "Advisories Banner"],
                   ["showEvents", "Campus Calendar"],
-                  ["showVideos", "The Binar Broadcast"],
+                  ["showVideos", "The Binary Broadcast"],
                   ["showArchives", "Photojournalism Archives"],
                   ["showNewsletter", "Newsletter Strip"],
                 ].map(([key, label]) => (
@@ -579,7 +579,7 @@ export default function HomepageCMS() {
                     ["showVoices", "Voices"],
                     ["showBulletins", "Advisories"],
                     ["showEvents", "Events"],
-                    ["showVideos", "The Binar"],
+                    ["showVideos", "The Binary"],
                     ["showArchives", "Gallery"],
                   ]
                     .filter(([k]) => form.homepage_config[k] !== false)

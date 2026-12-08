@@ -161,7 +161,7 @@ export default function AdminTheBinar() {
             Content &amp; Media &bull; Multimedia Broadcasts
           </p>
           <h2 className="font-serif font-black text-2xl text-[#20232A] uppercase">
-            The Binar &amp; Video
+            The Binary &amp; Video
           </h2>
           <p className="text-xs text-gray-600 mt-1">
             Manage video broadcasts, campus features, and embedded multimedia reports.
@@ -226,7 +226,7 @@ export default function AdminTheBinar() {
         isOpen={modalOpen}
         onClose={() => setModalOpen(false)}
         title="Add Video Content"
-        subtitle="The Binar Broadcast"
+        subtitle="The Binary Broadcast"
         maxWidthClass="max-w-lg"
       >
         <form onSubmit={handleSubmit} className="space-y-4">

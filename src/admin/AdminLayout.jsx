@@ -183,7 +183,7 @@ export default function AdminLayout() {
       "editorial-board": "Editorial Board Management",
       corrections: "Corrections Desk",
       admingallery: "Photo Gallery",
-      adminthebinar: "The Binar & Video",
+      adminthebinar: "The Binary & Video",
       events: "Campus Events",
       announcements: "Official Announcements",
       categories: "Categories & Sections",

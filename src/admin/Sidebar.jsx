@@ -106,7 +106,7 @@ export default function Sidebar({
           perm: "manageMedia",
         },
         {
-          name: "The Binar & Video",
+          name: "The Binary & Video",
           path: "/admin-panel/adminthebinar",
           icon: <Video size={18} />,
           perm: "manageMedia",

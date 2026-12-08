@@ -97,7 +97,7 @@ export default function Footer() {
             </li>
             <li>
               <Link to="/thebinar" className="hover:text-white hover:underline decoration-1 underline-offset-4 transition-colors">
-                The Binar &amp; Multimedia
+                The Binary &amp; Multimedia
               </Link>
             </li>
           </ul>
