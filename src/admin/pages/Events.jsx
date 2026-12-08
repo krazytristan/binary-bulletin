@@ -1,59 +1,179 @@
-import { useEffect, useState } from "react";
-import { useOutletContext } from "react-router-dom";
+import { useEffect, useState, useMemo, useCallback, useRef } from "react";
+import { Link, useOutletContext } from "react-router-dom";
 import { supabase } from "../../lib/supabase";
 import { hasPermission } from "../../utils/rbac";
 import { logActivity } from "../../utils/cmsService";
-import SmartImage from "../../components/SmartImage";
-import ResponsiveModal from "../../components/ResponsiveModal";
 import { ACCEPTED_IMAGE_INPUT, validateImageFile } from "../../utils/imageUtils";
-import { 
-  Plus, 
-  Search, 
-  Trash2, 
-  Edit3, 
+import {
+  AdminPageHeader,
+  AdminKpiCard,
+  AdminKpiGrid,
+  AdminPagination,
+  ADMIN_PRIMARY_BTN_CLASS,
+  ADMIN_SECONDARY_BTN_CLASS,
+} from "../components/AdminUI";
+import {
+  Plus,
+  Search,
+  Trash2,
+  Edit3,
   MapPin,
   Clock,
   Loader2,
   Image as ImageIcon,
   X,
-  Eye
+  Calendar,
+  Star,
+  Check,
+  CheckSquare,
+  Square,
+  LayoutGrid,
+  List,
+  CloudUpload,
+  AlertTriangle,
+  CheckCircle2,
+  Archive,
+  Sparkles,
+  Link as LinkIcon,
+  FolderOpen,
 } from "lucide-react";
+
+const LOCAL_EVENTS_META_KEY = "bb_events_meta_v1";
+
+const CATEGORY_OPTIONS = [
+  "Academic",
+  "Student Org",
+  "Sports",
+  "Seminar / Workshop",
+  "Campus-Wide",
+];
+
+const EMPTY_FORM = {
+  title: "",
+  event_date: "",
+  event_time: "",
+  end_time: "",
+  location: "",
+  organizer: "The Binary Bulletin",
+  category: "Campus-Wide",
+  description: "",
+  rsvp_url: "",
+  image_url: "",
+  is_published: true,
+  is_featured: false,
+  status: "Upcoming",
+};
+
+function loadEventsMeta() {
+  try {
+    const raw = localStorage.getItem(LOCAL_EVENTS_META_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch {
+    return {};
+  }
+}
+
+function saveEventsMeta(map) {
+  try {
+    localStorage.setItem(LOCAL_EVENTS_META_KEY, JSON.stringify(map));
+  } catch {
+    // ignore quota errors
+  }
+}
+
+function extractStorageLocation(rawUrl) {
+  if (!rawUrl) return { bucket: null, path: null };
+  const match = rawUrl.match(
+    /\/storage\/v1\/object\/(?:public|sign)\/([^/]+)\/(.+?)(?:\?|$)/
+  );
+  if (match) {
+    return {
+      bucket: decodeURIComponent(match[1]),
+      path: decodeURIComponent(match[2]),
+    };
+  }
+  return { bucket: null, path: null };
+}
+
+function formatDateChip(dateStr) {
+  if (!dateStr) return "TBD";
+  const d = new Date(dateStr);
+  if (Number.isNaN(d.getTime())) return String(dateStr).toUpperCase();
+  return d
+    .toLocaleDateString("en-US", {
+      month: "short",
+      day: "2-digit",
+      year: "numeric",
+    })
+    .toUpperCase();
+}
+
+function resolveEventStatus(ev) {
+  if (ev.status) {
+    const s = ev.status.toLowerCase();
+    if (s === "completed" || s === "past" || s === "archived") return "PAST";
+    if (s === "ongoing") return "ONGOING";
+    if (s === "upcoming") return "UPCOMING";
+  }
+  if (!ev.event_date) return "UPCOMING";
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const evDate = new Date(ev.event_date);
+  evDate.setHours(0, 0, 0, 0);
+  if (evDate.getTime() < today.getTime()) return "PAST";
+  if (evDate.getTime() === today.getTime()) return "ONGOING";
+  return "UPCOMING";
+}
 
 export default function Events() {
   const { user, profile, role = "Staff Writer" } = useOutletContext() || {};
   const canDelete = hasPermission(role, "deleteArticles");
+  const posterInputRef = useRef(null);
 
   const [events, setEvents] = useState([]);
+  const [localMeta, setLocalMeta] = useState(() => loadEventsMeta());
   const [loading, setLoading] = useState(true);
-  const [modalOpen, setModalOpen] = useState(false);
-  const [editing, setEditing] = useState(null);
-  const [deleteId, setDeleteId] = useState(null);
-  const [saving, setSaving] = useState(false);
+
+  // Filters, view mode & pagination
+  const [statusFilter, setStatusFilter] = useState("ALL"); // ALL | UPCOMING | ONGOING | COMPLETED | FEATURED
+  const [categoryFilter, setCategoryFilter] = useState("ALL");
   const [searchTerm, setSearchTerm] = useState("");
-  const [previewEvent, setPreviewEvent] = useState(null);
+  const [viewMode, setViewMode] = useState("grid"); // grid | table
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(8);
 
-  const [form, setForm] = useState({
-    title: "",
-    event_date: "",
-    event_time: "",
-    location: "",
-    description: "",
-    image_url: "",
-    category: "Campus Event",
-    status: "Upcoming",
-    organizer: "The Binary Bulletin",
-  });
+  // Selection & bulk actions
+  const [selectedIds, setSelectedIds] = useState([]);
+  const [bulkUpdating, setBulkUpdating] = useState(false);
 
+  // Slide-over Drawer
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [editing, setEditing] = useState(null);
+  const [form, setForm] = useState(EMPTY_FORM);
   const [imageFile, setImageFile] = useState(null);
   const [preview, setPreview] = useState("");
   const [imageError, setImageError] = useState("");
+  const [isDraggingPoster, setIsDraggingPoster] = useState(false);
+  const [saving, setSaving] = useState(false);
 
-  useEffect(() => {
-    fetchEvents();
-  }, []);
+  // Media library picker modal inside drawer
+  const [mediaPickerOpen, setMediaPickerOpen] = useState(false);
+  const [mediaAssets, setMediaAssets] = useState([]);
+  const [loadingMediaAssets, setLoadingMediaAssets] = useState(false);
 
-  // 📡 FETCH DATA
-  const fetchEvents = async () => {
+  // Delete confirmation modal
+  const [deleteTarget, setDeleteTarget] = useState(null); // { ids: [], label: "" }
+  const [deleting, setDeleting] = useState(false);
+  const [toast, setToast] = useState(null);
+
+  const showToast = (type, text) => {
+    setToast({ type, text });
+    setTimeout(() => {
+      setToast((prev) => (prev?.text === text ? null : prev));
+    }, 4000);
+  };
+
+  const fetchEvents = useCallback(async () => {
     setLoading(true);
     try {
       const { data, error } = await supabase
@@ -65,33 +185,103 @@ export default function Events() {
       setEvents(data || []);
     } catch (err) {
       console.error("Fetch Error:", err.message);
+      showToast("error", "Failed to load campus events.");
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
-  // 🖼️ HANDLE IMAGE (VALIDATION + PREVIEW)
-  const handleImageChange = async (e) => {
-    const file = e.target.files?.[0];
+  useEffect(() => {
+    fetchEvents();
+  }, [fetchEvents]);
+
+  // Merge DB rows with local fallback metadata
+  const enrichedEvents = useMemo(() => {
+    return events.map((ev) => {
+      const meta = localMeta[ev.id] || {};
+      return {
+        ...ev,
+        category: ev.category || meta.category || "Campus-Wide",
+        organizer: ev.organizer || meta.organizer || "The Binary Bulletin",
+        end_time: ev.end_time || meta.end_time || "",
+        rsvp_url: ev.rsvp_url || meta.rsvp_url || "",
+        is_featured: ev.is_featured ?? meta.is_featured ?? false,
+        is_published: ev.is_published ?? meta.is_published ?? true,
+        status: ev.status || meta.status || undefined,
+      };
+    });
+  }, [events, localMeta]);
+
+  // KPI metrics
+  const kpiStats = useMemo(() => {
+    const total = enrichedEvents.length;
+    const upcoming = enrichedEvents.filter(
+      (e) => resolveEventStatus(e) === "UPCOMING"
+    ).length;
+    const featured = enrichedEvents.filter((e) => Boolean(e.is_featured)).length;
+    const completed = enrichedEvents.filter(
+      (e) => resolveEventStatus(e) === "PAST"
+    ).length;
+    return { total, upcoming, featured, completed };
+  }, [enrichedEvents]);
+
+  // Filtered events
+  const filteredEvents = useMemo(() => {
+    const q = searchTerm.trim().toLowerCase();
+    return enrichedEvents.filter((e) => {
+      const st = resolveEventStatus(e);
+      if (statusFilter === "UPCOMING" && st !== "UPCOMING") return false;
+      if (statusFilter === "ONGOING" && st !== "ONGOING") return false;
+      if (statusFilter === "COMPLETED" && st !== "PAST") return false;
+      if (statusFilter === "FEATURED" && !e.is_featured) return false;
+
+      if (
+        categoryFilter !== "ALL" &&
+        (e.category || "").toUpperCase() !== categoryFilter
+      ) {
+        return false;
+      }
+
+      if (q) {
+        const hay = `${e.title || ""} ${e.location || ""} ${
+          e.organizer || ""
+        } ${e.description || ""}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }, [enrichedEvents, statusFilter, categoryFilter, searchTerm]);
+
+  useEffect(() => {
+    setCurrentPage(1);
+    setSelectedIds([]);
+  }, [statusFilter, categoryFilter, searchTerm, pageSize]);
+
+  const paginatedEvents = useMemo(() => {
+    const start = (currentPage - 1) * pageSize;
+    return filteredEvents.slice(start, start + pageSize);
+  }, [filteredEvents, currentPage, pageSize]);
+
+  // Poster validation & preview
+  const handlePosterFile = async (file) => {
     setImageError("");
     if (!file) return;
-
     const check = await validateImageFile(file);
     if (!check.valid) {
       setImageError(check.error);
       return;
     }
-
-    if (preview && preview.startsWith('blob:')) URL.revokeObjectURL(preview);
+    if (preview && preview.startsWith("blob:")) URL.revokeObjectURL(preview);
     setImageFile(file);
     setPreview(URL.createObjectURL(file));
   };
 
-  const uploadImage = async () => {
-    if (!imageFile) return form.image_url;
-
-    const fileExt = imageFile.name.split('.').pop();
-    const fileName = `${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`;
+  const uploadPoster = async () => {
+    if (!imageFile) return form.image_url || "";
+    const fileExt = imageFile.name.split(".").pop();
+    const fileName = `${Date.now()}-${Math.random()
+      .toString(36)
+      .substring(2, 8)}.${fileExt}`;
     const filePath = `event-thumbnails/${fileName}`;
 
     const { error: uploadError } = await supabase.storage
@@ -102,50 +292,120 @@ export default function Events() {
       });
 
     if (uploadError) {
-      console.error("Storage Upload Error:", uploadError.message);
-      return null;
+      throw new Error("Poster upload failed: " + uploadError.message);
     }
 
     const { data } = supabase.storage.from("events").getPublicUrl(filePath);
     return data.publicUrl;
   };
 
-  // ✍️ SAVE LOGIC
+  const resetForm = () => {
+    setForm(EMPTY_FORM);
+    setEditing(null);
+    setImageFile(null);
+    setImageError("");
+    if (preview && preview.startsWith("blob:")) URL.revokeObjectURL(preview);
+    setPreview("");
+  };
+
+  const openCreate = () => {
+    resetForm();
+    setDrawerOpen(true);
+  };
+
+  const openEdit = (ev) => {
+    setEditing(ev);
+    setForm({
+      title: ev.title || "",
+      event_date: ev.event_date || "",
+      event_time: ev.event_time || "",
+      end_time: ev.end_time || "",
+      location: ev.location || "",
+      organizer: ev.organizer || "The Binary Bulletin",
+      category: ev.category || "Campus-Wide",
+      description: ev.description || "",
+      rsvp_url: ev.rsvp_url || "",
+      image_url: ev.image_url || "",
+      is_published: ev.is_published !== false,
+      is_featured: Boolean(ev.is_featured),
+      status: ev.status || "Upcoming",
+    });
+    setImageFile(null);
+    setImageError("");
+    setPreview(ev.image_url || "");
+    setDrawerOpen(true);
+  };
+
+  const persistMetaLocal = (id, metaPatch) => {
+    setLocalMeta((prev) => {
+      const next = { ...prev, [id]: { ...(prev[id] || {}), ...metaPatch } };
+      saveEventsMeta(next);
+      return next;
+    });
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (!form.title.trim() || !form.event_date) {
+      showToast("error", "Event title and date are required.");
+      return;
+    }
+
     setSaving(true);
-
     try {
-      const publicUrl = await uploadImage();
-      
-      if (imageFile && !publicUrl) {
-        throw new Error("Image upload failed. Check Supabase Storage permissions.");
-      }
+      const publicUrl = await uploadPoster();
 
-      const payload = {
-        title: form.title,
+      const corePayload = {
+        title: form.title.trim(),
         event_date: form.event_date,
-        event_time: form.event_time,
-        location: form.location,
-        description: form.description,
-        image_url: publicUrl,
+        event_time: form.event_time.trim() || null,
+        location: form.location.trim() || null,
+        description: form.description.trim() || null,
+        image_url: publicUrl || null,
       };
 
-      let error;
-      if (editing) {
-        const { error: err } = await supabase
-          .from("events")
-          .update(payload)
-          .eq("id", editing.id);
-        error = err;
-      } else {
-        const { error: err } = await supabase
-          .from("events")
-          .insert([payload]);
-        error = err;
-      }
+      const fullPayload = {
+        ...corePayload,
+        end_time: form.end_time.trim() || null,
+        organizer: form.organizer.trim() || "The Binary Bulletin",
+        category: form.category,
+        rsvp_url: form.rsvp_url.trim() || null,
+        is_published: Boolean(form.is_published),
+        is_featured: Boolean(form.is_featured),
+        status: form.status,
+      };
 
-      if (error) throw error;
+      let savedRow = null;
+      const runMutation = async (payload) => {
+        if (editing) {
+          return supabase
+            .from("events")
+            .update(payload)
+            .eq("id", editing.id)
+            .select()
+            .single();
+        }
+        return supabase.from("events").insert([payload]).select().single();
+      };
+
+      let res = await runMutation(fullPayload);
+      if (res.error && /column .* does not exist/i.test(res.error.message || "")) {
+        res = await runMutation(corePayload);
+      }
+      if (res.error) throw res.error;
+      savedRow = res.data;
+
+      if (savedRow?.id) {
+        persistMetaLocal(savedRow.id, {
+          end_time: fullPayload.end_time,
+          organizer: fullPayload.organizer,
+          category: fullPayload.category,
+          rsvp_url: fullPayload.rsvp_url,
+          is_published: fullPayload.is_published,
+          is_featured: fullPayload.is_featured,
+          status: fullPayload.status,
+        });
+      }
 
       await logActivity({
         action: `${editing ? "Updated" : "Created"} event "${form.title}"`,
@@ -153,434 +413,1171 @@ export default function Events() {
         userName: profile?.full_name,
         userRole: role,
         entityType: "event",
+        entityId: savedRow?.id ? String(savedRow.id) : null,
       });
 
-      setModalOpen(false);
+      showToast(
+        "success",
+        editing ? "Event updated." : "Campus event published."
+      );
+      setDrawerOpen(false);
       resetForm();
-      await fetchEvents(); // Refresh list from DB
+      await fetchEvents();
     } catch (err) {
-      console.error("Database Error:", err.message);
-      alert(`Error: ${err.message}`);
+      showToast("error", err.message || "Failed to save event.");
     } finally {
       setSaving(false);
     }
   };
 
-  // 🗑️ FIXED DELETE LOGIC
-  const confirmDelete = async () => {
-    if (!canDelete) {
-      alert("Your role does not permit deleting events.");
-      setDeleteId(null);
+  const handleToggleFeatured = async (ev) => {
+    const nextFeatured = !ev.is_featured;
+    persistMetaLocal(ev.id, { is_featured: nextFeatured });
+
+    const { error } = await supabase
+      .from("events")
+      .update({ is_featured: nextFeatured })
+      .eq("id", ev.id);
+
+    if (error && !/column .* does not exist/i.test(error.message || "")) {
+      showToast("error", error.message);
       return;
     }
+
+    setEvents((prev) =>
+      prev.map((item) =>
+        item.id === ev.id ? { ...item, is_featured: nextFeatured } : item
+      )
+    );
+    showToast(
+      "success",
+      nextFeatured
+        ? `"${ev.title}" pinned as Featured Spotlight.`
+        : `"${ev.title}" removed from Featured Spotlight.`
+    );
+  };
+
+  const executeDelete = async (ids) => {
+    if (!canDelete) {
+      showToast("error", "Your role does not permit deleting events.");
+      setDeleteTarget(null);
+      return;
+    }
+
+    setDeleting(true);
     try {
-      // 1. Delete from database first
-      const { error } = await supabase
+      const targets = enrichedEvents.filter((ev) => ids.includes(ev.id));
+
+      // Remove storage posters if hosted in Supabase Storage
+      const pathsByBucket = {};
+      targets.forEach((ev) => {
+        const { bucket, path } = extractStorageLocation(ev.image_url);
+        if (bucket && path) {
+          if (!pathsByBucket[bucket]) pathsByBucket[bucket] = new Set();
+          pathsByBucket[bucket].add(path);
+        }
+      });
+      for (const [bucket, pathSet] of Object.entries(pathsByBucket)) {
+        const paths = Array.from(pathSet);
+        if (paths.length > 0) {
+          await supabase.storage.from(bucket).remove(paths);
+        }
+      }
+
+      const { data: deletedRows, error } = await supabase
         .from("events")
         .delete()
-        .eq("id", deleteId);
+        .in("id", ids)
+        .select("id");
 
       if (error) throw error;
+      if (!deletedRows || deletedRows.length === 0) {
+        throw new Error(
+          "Delete blocked by Supabase RLS policy (0 rows affected)."
+        );
+      }
 
       await logActivity({
-        action: `Deleted event #${deleteId}`,
+        action:
+          ids.length === 1
+            ? `Deleted event #${ids[0]}`
+            : `Bulk deleted ${ids.length} campus events`,
         userId: user?.id,
         userName: profile?.full_name,
         userRole: role,
         entityType: "event",
-        entityId: deleteId,
+        entityId: String(ids[0]),
       });
 
-      // 2. Only update local state if DB deletion succeeded
-      setEvents(prev => prev.filter(e => e.id !== deleteId));
-      setDeleteId(null);
-      
+      setEvents((prev) => prev.filter((e) => !ids.includes(e.id)));
+      setSelectedIds((prev) => prev.filter((sid) => !ids.includes(sid)));
+      if (editing && ids.includes(editing.id)) {
+        setDrawerOpen(false);
+        resetForm();
+      }
+      setDeleteTarget(null);
+      showToast(
+        "success",
+        ids.length === 1
+          ? "Event permanently deleted."
+          : `${ids.length} events permanently deleted.`
+      );
     } catch (err) {
-      console.error("Delete failed:", err.message);
-      alert("Failed to delete from server. Check your RLS policies.");
+      showToast("error", err.message || "Delete failed.");
+    } finally {
+      setDeleting(false);
     }
   };
 
-  const resetForm = () => {
-    setForm({
-      title: "",
-      event_date: "",
-      event_time: "",
-      location: "",
-      description: "",
-      image_url: "",
-      category: "Campus Event",
-      status: "Upcoming",
-      organizer: "The Binary Bulletin",
-    });
-    setEditing(null);
-    setImageFile(null);
-    if (preview && preview.startsWith('blob:')) URL.revokeObjectURL(preview);
-    setPreview("");
+  const handleBulkAction = async (type) => {
+    if (selectedIds.length === 0 || bulkUpdating) return;
+    setBulkUpdating(true);
+
+    try {
+      const patch =
+        type === "FEATURE" ? { is_featured: true } : { status: "Completed" };
+
+      for (const id of selectedIds) {
+        persistMetaLocal(id, patch);
+        // eslint-disable-next-line no-await-in-loop
+        await supabase.from("events").update(patch).eq("id", id);
+      }
+
+      setEvents((prev) =>
+        prev.map((ev) => (selectedIds.includes(ev.id) ? { ...ev, ...patch } : ev))
+      );
+      showToast(
+        "success",
+        type === "FEATURE"
+          ? `${selectedIds.length} event(s) pinned as Featured.`
+          : `${selectedIds.length} event(s) marked Past / Completed.`
+      );
+      setSelectedIds([]);
+    } catch (err) {
+      showToast("error", err.message || "Bulk update failed.");
+    } finally {
+      setBulkUpdating(false);
+    }
   };
 
-  const openEdit = (event) => {
-    setEditing(event);
-    setForm({
-      title: event.title,
-      event_date: event.event_date,
-      event_time: event.event_time,
-      location: event.location,
-      description: event.description,
-      image_url: event.image_url,
-    });
-    setPreview(event.image_url);
-    setModalOpen(true);
+  const openMediaPicker = async () => {
+    setMediaPickerOpen(true);
+    if (mediaAssets.length > 0) return;
+    setLoadingMediaAssets(true);
+    const { data } = await supabase
+      .from("media")
+      .select("id, title, file_name, file_url, thumbnail_url")
+      .order("created_at", { ascending: false })
+      .limit(24);
+    setMediaAssets(data || []);
+    setLoadingMediaAssets(false);
   };
 
-  const filteredEvents = events.filter(e => 
-    e.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    e.location?.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  const allPageSelected =
+    paginatedEvents.length > 0 &&
+    paginatedEvents.every((ev) => selectedIds.includes(ev.id));
+
+  const toggleSelectAll = () => {
+    if (allPageSelected) {
+      setSelectedIds([]);
+    } else {
+      setSelectedIds(paginatedEvents.map((ev) => ev.id));
+    }
+  };
+
+  const toggleSelectOne = (id) => {
+    setSelectedIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
 
   return (
-    <div className="space-y-6">
-      {/* HEADER SECTION */}
-      <div className="bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-lg px-6 py-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#7A1324]">
-            Newsroom Desk &bull; Campus Schedule
-          </p>
-          <h1 className="font-serif text-2xl sm:text-3xl font-bold uppercase tracking-tight text-[#1A1A1A] dark:text-white mt-1">
-            Campus Events
-          </h1>
-          <p className="font-sans text-xs sm:text-sm text-neutral-500 dark:text-neutral-400 mt-1">
-            Manage and publish verified campus engagements, schedules, and venues.
-          </p>
-        </div>
-        <button 
-          type="button"
-          onClick={() => { resetForm(); setModalOpen(true); }}
-          className="bg-[#7A1324] hover:bg-[#5E0E1B] text-white font-mono text-xs font-bold uppercase tracking-wider px-5 py-2.5 rounded inline-flex items-center justify-center gap-2 shrink-0 transition-colors"
+    <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6 pb-24">
+      {/* Toast */}
+      {toast && (
+        <div
+          className={`fixed bottom-5 right-5 z-[70] px-4 py-3 rounded-xl shadow-xl border backdrop-blur-md text-xs font-mono uppercase tracking-wider flex items-center gap-2.5 animate-in fade-in slide-in-from-bottom-2 ${
+            toast.type === "error"
+              ? "bg-red-950/95 border-red-700 text-red-100"
+              : "bg-[#18181B]/95 border-[#7A1324]/60 text-white"
+          }`}
         >
-          <Plus size={16} /> + New Event
-        </button>
-      </div>
+          {toast.type === "error" ? (
+            <AlertTriangle className="w-4 h-4 text-red-400 shrink-0" />
+          ) : (
+            <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+          )}
+          {toast.text}
+        </div>
+      )}
 
-      {/* SEARCH BAR */}
-      <div className="relative group max-w-md">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-[#7A1324] transition-colors" size={16} />
-        <input 
-          type="text"
-          placeholder="Search events or venues..."
-          value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value)}
-          className="w-full pl-10 pr-4 py-2.5 bg-white border-2 border-gray-300 text-sm outline-none focus:border-[#7A1324] transition"
-        />
-      </div>
-
-      {/* TABLE/LIST (Mobile Cards + Desktop Table) */}
-      <div className="bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-lg overflow-hidden">
-        {loading ? (
-          <div className="p-20 flex justify-center"><Loader2 className="animate-spin text-[#7A1324]" size={32} /></div>
-        ) : filteredEvents.length === 0 ? (
-          <div className="p-20 text-center text-gray-400">No events scheduled.</div>
-        ) : (
+      {/* Standardized Top Page Header */}
+      <AdminPageHeader
+        section="EDITORIAL • CAMPUS ACTIVITIES & COVERAGE"
+        title="CAMPUS EVENTS"
+        subtitle="Schedule campus programs, manage featured event spotlights, coordinate press coverage, and update public event listings."
+        actions={
           <>
-            {/* Mobile Cards (<md) */}
-            <div className="md:hidden divide-y divide-gray-100">
-              {filteredEvents.map((event) => (
-                <div key={`m-${event.id}`} className="p-4 space-y-3">
-                  <div className="flex items-start gap-3">
-                    <SmartImage
-                      src={event.image_url}
-                      alt={event.title}
-                      mode="thumbnail"
-                      fit="cover"
-                      containerClassName="w-16 h-16 shrink-0 border border-gray-100"
-                      fallbackLabel=""
-                    />
-                    <div className="min-w-0 flex-1">
-                      <p className="font-bold text-sm text-gray-900 line-clamp-2">{event.title}</p>
-                      <p className="text-xs font-semibold text-[#7A1324] mt-1">
-                        {new Date(event.event_date).toLocaleDateString()} &bull; {event.event_time}
-                      </p>
-                      <p className="text-xs text-gray-500 flex items-center gap-1 mt-0.5 truncate">
-                        <MapPin size={12} className="shrink-0 text-gray-400" />
-                        <span className="truncate">{event.location}</span>
-                      </p>
-                    </div>
-                  </div>
-                  <div className="flex items-center justify-end gap-2 pt-2 border-t border-gray-100">
-                    <button
-                      type="button"
-                      onClick={() => openEdit(event)}
-                      className="min-h-[38px] px-3 inline-flex items-center gap-1.5 text-xs font-bold bg-[#7A1324] text-white"
-                    >
-                      <Edit3 size={14} /> Edit
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setDeleteId(event.id)}
-                      className="min-h-[38px] px-3 inline-flex items-center gap-1.5 text-xs font-bold border border-red-200 bg-red-50 text-red-600"
-                    >
-                      <Trash2 size={14} /> Delete
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            {/* Desktop Table (>=md) */}
-            <div className="hidden md:block overflow-x-auto">
-              <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="bg-gray-50/50 text-xs uppercase tracking-widest text-gray-400 font-bold">
-                  <th className="px-6 py-4">Event</th>
-                  <th className="px-6 py-4">Schedule</th>
-                  <th className="px-6 py-4">Venue</th>
-                  <th className="px-6 py-4 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-50">
-                {filteredEvents.map((event) => (
-                  <tr key={event.id} className="hover:bg-gray-50/50 transition">
-                    <td className="px-6 py-4">
-                      <div className="flex items-center gap-4">
-                        <SmartImage
-                          src={event.image_url}
-                          alt={event.title}
-                          mode="thumbnail"
-                          fit="contain"
-                          containerClassName="w-14 h-14 shrink-0 border border-[#E5E2DC] bg-[#F3F1EC]"
-                          fallbackLabel=""
-                        />
-                        <span className="font-bold text-gray-900 line-clamp-1">{event.title}</span>
-                      </div>
-                    </td>
-                    <td className="px-6 py-4">
-                      <div className="flex flex-col">
-                        <span className="text-sm font-bold text-gray-700">
-                          {new Date(event.event_date).toLocaleDateString()}
-                        </span>
-                        <span className="text-xs text-gray-400 flex items-center gap-1 uppercase font-black tracking-tighter">
-                          <Clock size={12} className="text-blue-400" /> {event.event_time}
-                        </span>
-                      </div>
-                    </td>
-                    <td className="px-6 py-4">
-                      <div className="flex items-center gap-1 text-xs font-bold text-gray-600">
-                        <MapPin size={14} className="text-gray-300" />
-                        {event.location}
-                      </div>
-                    </td>
-                    <td className="px-6 py-4 text-right">
-                      <div className="flex justify-end gap-2">
-                        <button
-                          type="button"
-                          onClick={() => setPreviewEvent(event)}
-                          title="Preview Event Brief"
-                          className="p-2 text-gray-400 hover:text-[#7A1324] hover:bg-slate-100 rounded-none transition"
-                        >
-                          <Eye size={18} />
-                        </button>
-                        <button onClick={() => openEdit(event)} className="p-2 text-gray-400 hover:text-[#7A1324] hover:bg-blue-50 rounded-none transition">
-                          <Edit3 size={18} />
-                        </button>
-                        <button onClick={() => setDeleteId(event.id)} className="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-none transition">
-                          <Trash2 size={18} />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          </>
-        )}
-      </div>
-
-      {/* MODAL */}
-      <ResponsiveModal
-        isOpen={modalOpen}
-        onClose={() => setModalOpen(false)}
-        title={editing ? "Edit Event" : "New Event"}
-        subtitle="Campus Calendar"
-        maxWidthClass="max-w-3xl"
-      >
-        <form onSubmit={handleSubmit} className="space-y-6">
-          <div className="grid md:grid-cols-2 gap-6">
-            <div className="space-y-4">
-              <div>
-                <label className="block text-xs font-bold text-gray-400 uppercase mb-1">Title</label>
-                <input required value={form.title} onChange={e => setForm({...form, title: e.target.value})} className="w-full p-3 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#7A1324]/20 outline-none" />
-              </div>
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-bold text-gray-400 uppercase mb-1">Date</label>
-                  <input type="date" required value={form.event_date} onChange={e => setForm({...form, event_date: e.target.value})} className="w-full p-3 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#7A1324]/20 outline-none text-sm" />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold text-gray-400 uppercase mb-1">Time</label>
-                  <input type="text" placeholder="10:00 AM" required value={form.event_time} onChange={e => setForm({...form, event_time: e.target.value})} className="w-full p-3 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#7A1324]/20 outline-none text-sm" />
-                </div>
-              </div>
-              <div>
-                <label className="block text-xs font-bold text-gray-400 uppercase mb-1">Venue / Campus Location</label>
-                <input required value={form.location} onChange={e => setForm({...form, location: e.target.value})} className="w-full p-3 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#7A1324]/20 outline-none" />
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div>
-                  <label className="block text-xs font-bold text-gray-400 uppercase mb-1">Category</label>
-                  <select value={form.category} onChange={e => setForm({...form, category: e.target.value})} className="w-full p-2.5 bg-gray-50 border border-gray-200 rounded-lg text-xs font-semibold outline-none">
-                    <option value="Campus Event">Campus Event</option>
-                    <option value="Academic">Academic</option>
-                    <option value="Student Org">Student Org</option>
-                    <option value="Sports">Sports</option>
-                    <option value="Cultural">Cultural</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-xs font-bold text-gray-400 uppercase mb-1">Status</label>
-                  <select value={form.status} onChange={e => setForm({...form, status: e.target.value})} className="w-full p-2.5 bg-gray-50 border border-gray-200 rounded-lg text-xs font-semibold outline-none">
-                    <option value="Upcoming">Upcoming</option>
-                    <option value="Ongoing">Ongoing</option>
-                    <option value="Completed">Completed</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-xs font-bold text-gray-400 uppercase mb-1">Organizing Body</label>
-                  <input value={form.organizer} onChange={e => setForm({...form, organizer: e.target.value})} className="w-full p-2.5 bg-gray-50 border border-gray-200 rounded-lg text-xs outline-none" />
-                </div>
-              </div>
-            </div>
-
-            <div className="space-y-2">
-              <label className="block text-xs font-bold text-gray-400 uppercase mb-1">Poster / Graphic (Auto-Fit)</label>
-              <div className="relative min-h-[220px] bg-[#F3F1EC] dark:bg-[#141416] border border-[#E5E2DC] dark:border-neutral-800 flex flex-col items-center justify-center overflow-hidden group p-2">
-                {preview ? (
-                  <>
-                    <img
-                      src={preview}
-                      alt="Event banner preview"
-                      className="w-full h-auto max-h-64 object-contain"
-                    />
-                    <div className="absolute top-2 right-2 z-20">
-                      <button type="button" onClick={() => { setImageFile(null); setPreview(""); }} className="bg-white/95 p-1.5 rounded-full text-red-500 shadow hover:bg-red-50 transition"><X size={16}/></button>
-                    </div>
-                  </>
-                ) : (
-                  <div className="text-center p-6">
-                    <ImageIcon className="mx-auto text-gray-400 mb-2" size={32} />
-                    <p className="text-xs text-gray-500 font-bold">Click to upload poster (JPG, PNG, WebP)</p>
-                  </div>
-                )}
-                <input type="file" accept={ACCEPTED_IMAGE_INPUT} onChange={handleImageChange} className="absolute inset-0 z-10 opacity-0 cursor-pointer" />
-              </div>
-              {imageError && <p className="text-xs text-red-600 font-medium">{imageError}</p>}
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-xs font-bold text-gray-400 uppercase mb-1">Description</label>
-            <textarea rows="4" value={form.description} onChange={e => setForm({...form, description: e.target.value})} className="w-full p-3 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#7A1324]/20 outline-none" placeholder="Provide event details..." />
-          </div>
-
-          <div className="flex flex-col sm:flex-row gap-3">
+            <Link to="/admin-panel/calendar" className={ADMIN_SECONDARY_BTN_CLASS}>
+              <Calendar size={14} />
+              VIEW CALENDAR
+            </Link>
             <button
               type="button"
-              onClick={() => setPreviewEvent({ ...form, image_url: preview || form.image_url })}
-              className="sm:w-auto px-5 py-3.5 border border-[#E2E8F0] bg-white text-[#1A1A1A] rounded-lg font-mono text-xs font-bold uppercase tracking-wider hover:border-[#7A1324] hover:text-[#7A1324] transition inline-flex items-center justify-center gap-2"
+              onClick={openCreate}
+              className={ADMIN_PRIMARY_BTN_CLASS}
             >
-              <Eye size={15} /> Preview Event Brief
+              <Plus size={14} />
+              NEW EVENT
             </button>
-            <button 
-              disabled={saving}
-              className="flex-1 bg-[#7A1324] text-white py-3.5 rounded-lg font-bold hover:bg-[#5E0E1B] transition flex items-center justify-center gap-2 disabled:bg-gray-300"
-            >
-              {saving ? <Loader2 className="animate-spin" size={20} /> : (editing ? "Update Event" : "Publish Event")}
-            </button>
-          </div>
-        </form>
-      </ResponsiveModal>
+          </>
+        }
+      />
 
-      {/* DELETE DIALOG */}
-      <ResponsiveModal
-        isOpen={Boolean(deleteId)}
-        onClose={() => setDeleteId(null)}
-        title="Cancel Event?"
-        subtitle="Confirm Removal"
-        maxWidthClass="max-w-sm"
-      >
-        <div className="text-center">
-          <p className="text-sm text-gray-500 mb-6">This will permanently remove the event from The Binary Bulletin events calendar.</p>
-          <div className="flex gap-3">
-            <button onClick={() => setDeleteId(null)} className="flex-1 py-2.5 rounded-lg border border-slate-200 text-xs font-bold text-gray-600 hover:bg-gray-50">Back</button>
-            <button onClick={confirmDelete} className="flex-1 py-2.5 rounded-lg bg-red-600 text-white text-xs font-bold hover:bg-red-700">Delete</button>
+      {/* 4-Card Glassmorphic KPI Strip */}
+      <AdminKpiGrid columns="grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <AdminKpiCard
+          index={0}
+          label="TOTAL EVENTS"
+          value={kpiStats.total}
+          sub="All scheduled listings"
+          icon={Calendar}
+          active={statusFilter === "ALL"}
+          onClick={() => setStatusFilter("ALL")}
+        />
+        <AdminKpiCard
+          index={1}
+          label="UPCOMING"
+          value={kpiStats.upcoming}
+          sub="Scheduled ahead"
+          icon={Clock}
+          active={statusFilter === "UPCOMING"}
+          onClick={() => setStatusFilter("UPCOMING")}
+        />
+        <AdminKpiCard
+          index={2}
+          label="FEATURED SPOTLIGHT"
+          value={kpiStats.featured}
+          sub="Pinned campus highlights"
+          icon={Star}
+          active={statusFilter === "FEATURED"}
+          onClick={() => setStatusFilter("FEATURED")}
+        />
+        <AdminKpiCard
+          index={3}
+          label="PAST / COMPLETED"
+          value={kpiStats.completed}
+          sub="Concluded engagements"
+          icon={Archive}
+          active={statusFilter === "COMPLETED"}
+          onClick={() => setStatusFilter("COMPLETED")}
+        />
+      </AdminKpiGrid>
+
+      {/* Frosted Filter, Search & View Toolbar */}
+      <div className="backdrop-blur-md bg-white/75 dark:bg-[#18181B]/70 border border-[#E2E8F0] dark:border-neutral-800 rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 shadow-[0_4px_20px_-4px_rgba(15,23,42,0.04)]">
+        {/* Status Pills */}
+        <div className="flex flex-wrap items-center gap-1.5">
+          {[
+            { id: "ALL", label: "ALL EVENTS" },
+            { id: "UPCOMING", label: "UPCOMING" },
+            { id: "ONGOING", label: "ONGOING" },
+            { id: "COMPLETED", label: "COMPLETED" },
+            { id: "FEATURED", label: "FEATURED" },
+          ].map((pill) => {
+            const active = statusFilter === pill.id;
+            return (
+              <button
+                key={pill.id}
+                type="button"
+                onClick={() => setStatusFilter(pill.id)}
+                className={`px-3 py-1.5 rounded-lg font-mono text-[11px] font-bold uppercase tracking-wider transition-all ${
+                  active
+                    ? "bg-[#7A1324] text-white shadow-sm"
+                    : "bg-slate-100/80 dark:bg-neutral-800/80 text-neutral-600 dark:text-neutral-300 hover:bg-slate-200/80 dark:hover:bg-neutral-700"
+                }`}
+              >
+                {pill.label}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Category + Search + Select All + View Switcher */}
+        <div className="flex flex-wrap items-center gap-2">
+          <select
+            value={categoryFilter}
+            onChange={(e) => setCategoryFilter(e.target.value)}
+            aria-label="Filter by event category"
+            className="px-3 py-2 text-xs font-mono uppercase tracking-wider bg-white dark:bg-neutral-900 border border-[#E2E8F0] dark:border-neutral-700 rounded-lg text-neutral-700 dark:text-neutral-200 focus:outline-none focus:border-[#7A1324]"
+          >
+            <option value="ALL">ALL CATEGORIES</option>
+            {CATEGORY_OPTIONS.map((c) => (
+              <option key={c} value={c.toUpperCase()}>
+                {c.toUpperCase()}
+              </option>
+            ))}
+          </select>
+
+          <div className="relative w-full sm:w-56">
+            <Search
+              size={14}
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400"
+            />
+            <input
+              type="text"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              placeholder="Search title, venue, org..."
+              className="w-full pl-8 pr-3 py-2 text-xs bg-white dark:bg-neutral-900 border border-[#E2E8F0] dark:border-neutral-700 rounded-lg text-neutral-900 dark:text-neutral-100 placeholder:text-neutral-400 focus:outline-none focus:border-[#7A1324]"
+            />
+          </div>
+
+          <button
+            type="button"
+            onClick={toggleSelectAll}
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg font-mono text-[10px] font-bold uppercase tracking-wider border border-[#E2E8F0] dark:border-neutral-700 bg-white dark:bg-neutral-900 text-neutral-700 dark:text-neutral-200 hover:border-[#7A1324]/50 transition-colors"
+          >
+            {allPageSelected ? (
+              <CheckSquare size={14} className="text-[#7A1324]" />
+            ) : (
+              <Square size={14} className="text-neutral-400" />
+            )}
+            SELECT ALL
+          </button>
+
+          <div className="inline-flex rounded-lg border border-[#E2E8F0] dark:border-neutral-700 bg-white dark:bg-neutral-900 p-0.5">
+            <button
+              type="button"
+              onClick={() => setViewMode("grid")}
+              title="Grid View"
+              className={`p-1.5 rounded-md transition-colors ${
+                viewMode === "grid"
+                  ? "bg-[#7A1324] text-white"
+                  : "text-neutral-500 hover:text-neutral-900 dark:hover:text-white"
+              }`}
+            >
+              <LayoutGrid size={14} />
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode("table")}
+              title="Table View"
+              className={`p-1.5 rounded-md transition-colors ${
+                viewMode === "table"
+                  ? "bg-[#7A1324] text-white"
+                  : "text-neutral-500 hover:text-neutral-900 dark:hover:text-white"
+              }`}
+            >
+              <List size={14} />
+            </button>
           </div>
         </div>
-      </ResponsiveModal>
+      </div>
 
-      {/* PREVIEW EVENT BRIEF MODAL */}
-      <ResponsiveModal
-        isOpen={Boolean(previewEvent)}
-        onClose={() => setPreviewEvent(null)}
-        title="Event Brief Public Preview"
-        subtitle="Two-Column Editorial Layout"
-        maxWidthClass="max-w-5xl"
-        zIndexClass="z-[70]"
-        bodyClassName="bg-[#FAF9F6] text-[#1A1A1A] p-6 sm:p-8"
-      >
-        {previewEvent && (
-          <div className="border-t-4 border-t-[#7A1324] pt-5 space-y-6">
-            <div className="border-b border-[#E5E2DC] pb-5">
-              <div className="flex flex-wrap items-center gap-2 mb-3 font-mono text-[10px] font-bold uppercase tracking-wider">
-                <span className="bg-[#7A1324] text-white px-2.5 py-0.5">
-                  {previewEvent.category || "Campus Event"}
-                </span>
-                <span className="px-2.5 py-0.5 border border-[#E5E2DC] bg-white text-[#1A1A1A]">
-                  {previewEvent.status || "Upcoming"}
-                </span>
-              </div>
-              <h2 className="text-2xl sm:text-3xl font-serif font-black tracking-tight text-[#1A1A1A]">
-                {previewEvent.title || "Untitled Event"}
-              </h2>
-              <div className="mt-4 grid grid-cols-2 lg:grid-cols-4 gap-3 font-mono text-[11px] uppercase tracking-wider">
-                <div className="p-2.5 bg-white border border-[#E5E2DC]">
-                  <span className="block text-[10px] text-[#76726B]">Date</span>
-                  <span className="font-bold">{previewEvent.event_date || "TBA"}</span>
-                </div>
-                <div className="p-2.5 bg-white border border-[#E5E2DC]">
-                  <span className="block text-[10px] text-[#76726B]">Time</span>
-                  <span className="font-bold">{previewEvent.event_time || "Time TBA"}</span>
-                </div>
-                <div className="p-2.5 bg-white border border-[#E5E2DC]">
-                  <span className="block text-[10px] text-[#76726B]">Venue</span>
-                  <span className="font-bold">{previewEvent.location || "Campus TBA"}</span>
-                </div>
-                <div className="p-2.5 bg-white border border-[#E5E2DC]">
-                  <span className="block text-[10px] text-[#76726B]">Organizing Body</span>
-                  <span className="font-bold">{previewEvent.organizer || "The Binary Bulletin"}</span>
-                </div>
+      {/* Events Grid / Table */}
+      {loading ? (
+        <div className="bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-xl p-14 flex flex-col items-center justify-center gap-3">
+          <Loader2 className="w-6 h-6 animate-spin text-[#7A1324]" />
+          <span className="font-mono text-[11px] uppercase tracking-widest text-neutral-400">
+            Loading campus events...
+          </span>
+        </div>
+      ) : filteredEvents.length === 0 ? (
+        <div className="bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-xl p-14 text-center space-y-2">
+          <Calendar className="w-8 h-8 mx-auto text-neutral-300 dark:text-neutral-700" />
+          <p className="font-serif text-lg font-bold text-neutral-800 dark:text-neutral-200">
+            No campus events match your filter
+          </p>
+          <p className="text-xs text-neutral-500 dark:text-neutral-400">
+            Create a new event or reset the active filter pills.
+          </p>
+        </div>
+      ) : (
+        <div className="space-y-4">
+          {viewMode === "grid" ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+              {paginatedEvents.map((ev) => {
+                const isSelected = selectedIds.includes(ev.id);
+                const status = resolveEventStatus(ev);
+
+                return (
+                  <div
+                    key={ev.id}
+                    className={`group bg-white dark:bg-[#18181B] border rounded-xl overflow-hidden flex flex-col justify-between transition-all duration-200 ${
+                      isSelected
+                        ? "ring-2 ring-[#7A1324] border-[#7A1324]"
+                        : "border-[#E2E8F0] dark:border-neutral-800 hover:border-[#7A1324]/50"
+                    }`}
+                  >
+                    <div>
+                      {/* Fixed aspect-[4/3] matte poster frame */}
+                      <div className="aspect-[4/3] w-full bg-[#F3F1EC] dark:bg-[#141416] border-b border-[#E2E8F0] dark:border-neutral-800 overflow-hidden relative">
+                        {ev.image_url ? (
+                          <img
+                            src={ev.image_url}
+                            alt={ev.title}
+                            loading="lazy"
+                            className="w-full h-full object-contain p-2 transition-transform duration-300 group-hover:scale-[1.03]"
+                          />
+                        ) : (
+                          <div className="w-full h-full flex flex-col items-center justify-center gap-1.5 text-neutral-400">
+                            <ImageIcon size={24} strokeWidth={1.5} />
+                            <span className="font-mono text-[10px] uppercase tracking-wider">
+                              No Poster
+                            </span>
+                          </div>
+                        )}
+
+                        {isSelected && (
+                          <div className="absolute inset-0 bg-[#7A1324]/10 pointer-events-none" />
+                        )}
+
+                        {/* Top-left multi-select checkbox */}
+                        <button
+                          type="button"
+                          onClick={() => toggleSelectOne(ev.id)}
+                          aria-label={`Select ${ev.title}`}
+                          className={`absolute top-2.5 left-2.5 z-10 w-5 h-5 rounded flex items-center justify-center border transition-opacity shadow-sm ${
+                            isSelected
+                              ? "opacity-100 bg-[#7A1324] border-[#7A1324] text-white"
+                              : selectedIds.length > 0
+                                ? "opacity-100 bg-white/95 border-slate-400 text-transparent hover:border-[#7A1324]"
+                                : "opacity-0 group-hover:opacity-100 bg-white/95 border-slate-400 text-transparent hover:border-[#7A1324]"
+                          }`}
+                        >
+                          <Check className="w-3.5 h-3.5 stroke-[3]" />
+                        </button>
+
+                        {/* Top-right Space Mono status pill */}
+                        <div className="absolute top-2.5 right-2.5 z-10">
+                          {ev.is_featured ? (
+                            <span className="px-2 py-0.5 rounded bg-[#7A1324] text-white font-mono text-[9px] font-bold uppercase tracking-wider shadow-sm">
+                              FEATURED
+                            </span>
+                          ) : status === "UPCOMING" ? (
+                            <span className="px-2 py-0.5 rounded bg-emerald-600 text-white font-mono text-[9px] font-bold uppercase tracking-wider shadow-sm">
+                              UPCOMING
+                            </span>
+                          ) : status === "ONGOING" ? (
+                            <span className="px-2 py-0.5 rounded bg-amber-600 text-white font-mono text-[9px] font-bold uppercase tracking-wider shadow-sm">
+                              ONGOING
+                            </span>
+                          ) : (
+                            <span className="px-2 py-0.5 rounded bg-slate-600 text-white font-mono text-[9px] font-bold uppercase tracking-wider shadow-sm">
+                              PAST
+                            </span>
+                          )}
+                        </div>
+
+                        {/* Bottom-left Space Mono date chip */}
+                        <div className="absolute bottom-2.5 left-2.5 z-10">
+                          <span className="px-2 py-0.5 rounded bg-white/95 dark:bg-[#18181B]/95 border border-[#E2E8F0] dark:border-neutral-700 font-mono text-[10px] font-bold uppercase tracking-wider text-neutral-800 dark:text-neutral-200 shadow-sm">
+                            {formatDateChip(ev.event_date)}
+                          </span>
+                        </div>
+                      </div>
+
+                      {/* Card Body */}
+                      <div className="p-4 space-y-2">
+                        <h3 className="font-serif text-lg font-bold text-neutral-900 dark:text-white line-clamp-2 leading-snug min-h-[3.25rem]">
+                          {ev.title}
+                        </h3>
+
+                        <div className="font-mono text-[10px] text-neutral-500 dark:text-neutral-400 uppercase tracking-wider flex items-center gap-1.5 truncate">
+                          <Clock size={11} className="text-[#7A1324] shrink-0" />
+                          <span className="truncate">
+                            {ev.event_time || "TBD"} •{" "}
+                            {ev.location || "Campus Venue"}
+                          </span>
+                        </div>
+
+                        <div className="flex items-center justify-between gap-2 pt-1">
+                          <span className="px-2 py-0.5 rounded bg-slate-100 dark:bg-neutral-800 border border-[#E2E8F0] dark:border-neutral-700 font-mono text-[9px] font-bold uppercase text-neutral-600 dark:text-neutral-300 truncate max-w-[160px]">
+                            {ev.organizer || "The Binary Bulletin"}
+                          </span>
+                          <span className="font-mono text-[9px] uppercase text-neutral-400">
+                            {ev.category}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Fixed-Height Footer */}
+                    <div className="px-4 py-3 border-t border-[#E2E8F0] dark:border-neutral-800 bg-slate-50/50 dark:bg-neutral-900/30 flex items-center justify-between gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => handleToggleFeatured(ev)}
+                        className={`inline-flex items-center gap-1 px-2 py-1 rounded font-mono text-[10px] font-bold uppercase tracking-wider transition-colors ${
+                          ev.is_featured
+                            ? "bg-[#7A1324]/10 text-[#7A1324] dark:bg-[#7A1324]/30 dark:text-rose-300"
+                            : "text-neutral-500 hover:text-[#7A1324]"
+                        }`}
+                      >
+                        <Star
+                          size={12}
+                          className={ev.is_featured ? "fill-current" : ""}
+                        />
+                        FEATURE
+                      </button>
+
+                      <div className="flex items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() => openEdit(ev)}
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded font-mono text-[10px] font-bold uppercase tracking-wider border border-[#E2E8F0] dark:border-neutral-700 bg-white dark:bg-neutral-800 text-neutral-700 dark:text-neutral-200 hover:border-[#7A1324]/50 hover:text-[#7A1324] transition-colors"
+                        >
+                          <Edit3 size={11} />
+                          EDIT
+                        </button>
+                        {canDelete && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setDeleteTarget({
+                                ids: [ev.id],
+                                label: ev.title,
+                              })
+                            }
+                            className="p-1.5 rounded text-neutral-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors"
+                            title="Delete event"
+                          >
+                            <Trash2 size={13} />
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            /* Table View */
+            <div className="bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-xl overflow-hidden">
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse">
+                  <thead>
+                    <tr className="bg-slate-50/90 dark:bg-[#141416] border-b border-[#E2E8F0] dark:border-neutral-800 font-mono text-[10px] font-bold uppercase tracking-wider text-neutral-500">
+                      <th className="py-3 px-4 w-10">
+                        <button
+                          type="button"
+                          onClick={toggleSelectAll}
+                          className="text-neutral-400 hover:text-[#7A1324]"
+                        >
+                          {allPageSelected ? (
+                            <CheckSquare size={15} className="text-[#7A1324]" />
+                          ) : (
+                            <Square size={15} />
+                          )}
+                        </button>
+                      </th>
+                      <th className="py-3 px-4">EVENT</th>
+                      <th className="py-3 px-4">DATE &amp; TIME</th>
+                      <th className="py-3 px-4">VENUE</th>
+                      <th className="py-3 px-4">STATUS</th>
+                      <th className="py-3 px-4 text-right">ACTIONS</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#E2E8F0] dark:divide-neutral-800 text-xs">
+                    {paginatedEvents.map((ev) => {
+                      const isSelected = selectedIds.includes(ev.id);
+                      const status = resolveEventStatus(ev);
+                      return (
+                        <tr
+                          key={ev.id}
+                          className="hover:bg-slate-50/80 dark:hover:bg-neutral-800/40"
+                        >
+                          <td className="py-3 px-4">
+                            <button
+                              type="button"
+                              onClick={() => toggleSelectOne(ev.id)}
+                              className="text-neutral-400 hover:text-[#7A1324]"
+                            >
+                              {isSelected ? (
+                                <CheckSquare
+                                  size={15}
+                                  className="text-[#7A1324]"
+                                />
+                              ) : (
+                                <Square size={15} />
+                              )}
+                            </button>
+                          </td>
+                          <td className="py-3 px-4">
+                            <div className="flex items-center gap-3">
+                              <div className="w-12 h-9 rounded bg-[#F3F1EC] dark:bg-[#141416] border border-[#E2E8F0] dark:border-neutral-700 overflow-hidden shrink-0">
+                                {ev.image_url ? (
+                                  <img
+                                    src={ev.image_url}
+                                    alt={ev.title}
+                                    className="w-full h-full object-contain p-0.5"
+                                  />
+                                ) : (
+                                  <div className="w-full h-full flex items-center justify-center text-neutral-300">
+                                    <ImageIcon size={14} />
+                                  </div>
+                                )}
+                              </div>
+                              <div>
+                                <p className="font-serif font-bold text-sm text-neutral-900 dark:text-white">
+                                  {ev.title}
+                                </p>
+                                <p className="font-mono text-[10px] text-neutral-400">
+                                  {ev.organizer} • {ev.category}
+                                </p>
+                              </div>
+                            </div>
+                          </td>
+                          <td className="py-3 px-4 font-mono text-[11px] text-neutral-600 dark:text-neutral-300 whitespace-nowrap">
+                            {formatDateChip(ev.event_date)} •{" "}
+                            {ev.event_time || "TBD"}
+                          </td>
+                          <td className="py-3 px-4 text-neutral-600 dark:text-neutral-300">
+                            <span className="inline-flex items-center gap-1">
+                              <MapPin size={12} className="text-neutral-400" />
+                              {ev.location || "Campus"}
+                            </span>
+                          </td>
+                          <td className="py-3 px-4">
+                            <span
+                              className={`px-2 py-0.5 rounded font-mono text-[9px] font-bold uppercase ${
+                                ev.is_featured
+                                  ? "bg-[#7A1324] text-white"
+                                  : status === "UPCOMING"
+                                    ? "bg-emerald-600 text-white"
+                                    : "bg-slate-200 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300"
+                              }`}
+                            >
+                              {ev.is_featured ? "FEATURED" : status}
+                            </span>
+                          </td>
+                          <td className="py-3 px-4 text-right whitespace-nowrap">
+                            <div className="inline-flex items-center gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() => openEdit(ev)}
+                                className="p-1.5 rounded text-neutral-500 hover:text-[#7A1324]"
+                                title="Edit"
+                              >
+                                <Edit3 size={14} />
+                              </button>
+                              {canDelete && (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setDeleteTarget({
+                                      ids: [ev.id],
+                                      label: ev.title,
+                                    })
+                                  }
+                                  className="p-1.5 rounded text-neutral-500 hover:text-red-600"
+                                  title="Delete"
+                                >
+                                  <Trash2 size={14} />
+                                </button>
+                              )}
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
               </div>
             </div>
+          )}
 
-            <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
-              {previewEvent.image_url && (
-                <div className="md:col-span-5 bg-[#F3F1EC] border border-[#E5E2DC] flex items-center justify-center overflow-hidden p-2">
-                  <img
-                    src={previewEvent.image_url}
-                    alt={previewEvent.title}
-                    className="w-full h-auto max-h-[55vh] object-contain"
+          {/* Reusable Pagination Bar */}
+          <div className="bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-xl overflow-hidden">
+            <AdminPagination
+              currentPage={currentPage}
+              totalItems={filteredEvents.length}
+              pageSize={pageSize}
+              pageSizeOptions={[8, 12, 24]}
+              onPageChange={setCurrentPage}
+              onPageSizeChange={setPageSize}
+              itemLabel="EVENTS"
+              className="border-t-0"
+            />
+          </div>
+        </div>
+      )}
+
+      {/* Floating Dark Bulk Action Bar */}
+      {selectedIds.length > 0 && (
+        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 px-4 py-3 rounded-2xl bg-[#18181B]/95 text-white border border-white/15 shadow-2xl backdrop-blur-md flex flex-wrap items-center gap-2.5 animate-in fade-in slide-in-from-bottom-4">
+          <span className="font-mono text-[11px] font-bold uppercase tracking-wider px-2 text-rose-300">
+            {selectedIds.length} EVENTS SELECTED
+          </span>
+          <div className="h-4 w-px bg-white/15" />
+          <button
+            type="button"
+            disabled={bulkUpdating}
+            onClick={() => handleBulkAction("FEATURE")}
+            className="px-3 py-1.5 rounded-lg font-mono text-[10px] font-bold uppercase tracking-wider bg-[#7A1324] hover:bg-[#5E0E1B] text-white transition-colors"
+          >
+            SET FEATURED
+          </button>
+          <button
+            type="button"
+            disabled={bulkUpdating}
+            onClick={() => handleBulkAction("ARCHIVE")}
+            className="px-3 py-1.5 rounded-lg font-mono text-[10px] font-bold uppercase tracking-wider bg-white/10 hover:bg-white/20 transition-colors"
+          >
+            ARCHIVE / PAST
+          </button>
+          {canDelete && (
+            <button
+              type="button"
+              onClick={() =>
+                setDeleteTarget({
+                  ids: selectedIds,
+                  label: `${selectedIds.length} selected campus events`,
+                })
+              }
+              className="px-3 py-1.5 rounded-lg font-mono text-[10px] font-bold uppercase tracking-wider bg-red-600 hover:bg-red-700 text-white transition-colors"
+            >
+              DELETE SELECTED
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => setSelectedIds([])}
+            className="px-2.5 py-1.5 rounded-lg font-mono text-[10px] font-bold uppercase text-neutral-400 hover:text-white"
+          >
+            CLEAR
+          </button>
+        </div>
+      )}
+
+      {/* Slide-Over Event Composer / Editor Drawer */}
+      {drawerOpen && (
+        <div className="fixed inset-0 z-50 flex justify-end bg-black/50 backdrop-blur-sm animate-in fade-in duration-200">
+          <div className="w-full max-w-xl h-full bg-white dark:bg-[#18181B] border-l border-[#E2E8F0] dark:border-neutral-800 shadow-2xl flex flex-col animate-in slide-in-from-right duration-300">
+            <div className="px-6 py-5 border-b border-[#E2E8F0] dark:border-neutral-800 flex items-center justify-between">
+              <div>
+                <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#7A1324] dark:text-rose-400">
+                  CAMPUS ACTIVITIES • EVENT COMPOSER
+                </p>
+                <h2 className="font-serif text-xl font-bold uppercase tracking-tight text-neutral-900 dark:text-white mt-0.5">
+                  {editing ? `Edit: ${editing.title}` : "Schedule Campus Event"}
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setDrawerOpen(false);
+                  resetForm();
+                }}
+                className="p-2 rounded-lg text-neutral-400 hover:text-neutral-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-neutral-800"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <form
+              onSubmit={handleSubmit}
+              className="flex-1 overflow-y-auto p-6 space-y-5"
+            >
+              {/* Drag-and-Drop Poster Upload + Media Picker */}
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <label className="font-mono text-[10px] font-bold uppercase tracking-wider text-neutral-500">
+                    EVENT POSTER / BANNER
+                  </label>
+                  <button
+                    type="button"
+                    onClick={openMediaPicker}
+                    className="inline-flex items-center gap-1 font-mono text-[10px] font-bold uppercase tracking-wider text-[#7A1324] dark:text-rose-400 hover:underline"
+                  >
+                    <FolderOpen size={12} />
+                    PICK FROM MEDIA LIBRARY
+                  </button>
+                </div>
+
+                <div
+                  onDragOver={(e) => {
+                    e.preventDefault();
+                    setIsDraggingPoster(true);
+                  }}
+                  onDragLeave={() => setIsDraggingPoster(false)}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    setIsDraggingPoster(false);
+                    const file = e.dataTransfer.files?.[0];
+                    if (file) handlePosterFile(file);
+                  }}
+                  onClick={() => posterInputRef.current?.click()}
+                  className={`aspect-[4/3] w-full rounded-xl border-2 border-dashed overflow-hidden relative cursor-pointer transition-colors flex flex-col items-center justify-center ${
+                    isDraggingPoster
+                      ? "border-[#7A1324] bg-[#7A1324]/5"
+                      : "border-[#CBD5E1] dark:border-neutral-700 hover:border-[#7A1324] bg-[#F3F1EC] dark:bg-[#141416]"
+                  }`}
+                >
+                  <input
+                    ref={posterInputRef}
+                    type="file"
+                    accept={ACCEPTED_IMAGE_INPUT}
+                    onChange={(e) => handlePosterFile(e.target.files?.[0])}
+                    className="hidden"
+                  />
+
+                  {preview ? (
+                    <img
+                      src={preview}
+                      alt="Event poster preview"
+                      className="w-full h-full object-contain p-2"
+                    />
+                  ) : (
+                    <div className="text-center p-6 space-y-2">
+                      <CloudUpload
+                        size={28}
+                        className="mx-auto text-[#7A1324]"
+                      />
+                      <p className="font-serif font-bold text-sm text-neutral-800 dark:text-neutral-200">
+                        Drag &amp; drop event poster or click to browse
+                      </p>
+                      <p className="font-mono text-[10px] text-neutral-400 uppercase">
+                        Displayed in full aspect-[4/3] without cropping
+                      </p>
+                    </div>
+                  )}
+                </div>
+
+                {imageError && (
+                  <p className="text-xs text-red-600 font-medium">
+                    {imageError}
+                  </p>
+                )}
+              </div>
+
+              <div>
+                <label className="block font-mono text-[10px] font-bold uppercase tracking-wider text-neutral-500 mb-1.5">
+                  EVENT TITLE *
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={form.title}
+                  onChange={(e) =>
+                    setForm((f) => ({ ...f, title: e.target.value }))
+                  }
+                  placeholder="e.g. Annual Campus Press Congress 2026"
+                  className="w-full px-3.5 py-2.5 text-sm bg-white dark:bg-neutral-900 border border-[#E2E8F0] dark:border-neutral-700 rounded-lg text-neutral-900 dark:text-white focus:outline-none focus:border-[#7A1324]"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label className="block font-mono text-[10px] font-bold uppercase tracking-wider text-neutral-500 mb-1.5">
+                    EVENT DATE *
+                  </label>
+                  <input
+                    type="date"
+                    required
+                    value={form.event_date}
+                    onChange={(e) =>
+                      setForm((f) => ({ ...f, event_date: e.target.value }))
+                    }
+                    className="w-full px-3 py-2 text-sm bg-white dark:bg-neutral-900 border border-[#E2E8F0] dark:border-neutral-700 rounded-lg text-neutral-900 dark:text-white focus:outline-none focus:border-[#7A1324]"
                   />
                 </div>
+                <div>
+                  <label className="block font-mono text-[10px] font-bold uppercase tracking-wider text-neutral-500 mb-1.5">
+                    START TIME
+                  </label>
+                  <input
+                    type="text"
+                    value={form.event_time}
+                    onChange={(e) =>
+                      setForm((f) => ({ ...f, event_time: e.target.value }))
+                    }
+                    placeholder="01:00 PM"
+                    className="w-full px-3 py-2 text-sm bg-white dark:bg-neutral-900 border border-[#E2E8F0] dark:border-neutral-700 rounded-lg text-neutral-900 dark:text-white focus:outline-none focus:border-[#7A1324]"
+                  />
+                </div>
+                <div>
+                  <label className="block font-mono text-[10px] font-bold uppercase tracking-wider text-neutral-500 mb-1.5">
+                    END TIME
+                  </label>
+                  <input
+                    type="text"
+                    value={form.end_time}
+                    onChange={(e) =>
+                      setForm((f) => ({ ...f, end_time: e.target.value }))
+                    }
+                    placeholder="05:00 PM"
+                    className="w-full px-3 py-2 text-sm bg-white dark:bg-neutral-900 border border-[#E2E8F0] dark:border-neutral-700 rounded-lg text-neutral-900 dark:text-white focus:outline-none focus:border-[#7A1324]"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block font-mono text-[10px] font-bold uppercase tracking-wider text-neutral-500 mb-1.5">
+                    VENUE / LOCATION
+                  </label>
+                  <input
+                    type="text"
+                    value={form.location}
+                    onChange={(e) =>
+                      setForm((f) => ({ ...f, location: e.target.value }))
+                    }
+                    placeholder="e.g. AMACC Lipa Auditorium"
+                    className="w-full px-3.5 py-2 text-sm bg-white dark:bg-neutral-900 border border-[#E2E8F0] dark:border-neutral-700 rounded-lg text-neutral-900 dark:text-white focus:outline-none focus:border-[#7A1324]"
+                  />
+                </div>
+
+                <div>
+                  <label className="block font-mono text-[10px] font-bold uppercase tracking-wider text-neutral-500 mb-1.5">
+                    CATEGORY
+                  </label>
+                  <select
+                    value={form.category}
+                    onChange={(e) =>
+                      setForm((f) => ({ ...f, category: e.target.value }))
+                    }
+                    className="w-full px-3.5 py-2 text-sm bg-white dark:bg-neutral-900 border border-[#E2E8F0] dark:border-neutral-700 rounded-lg text-neutral-900 dark:text-white focus:outline-none focus:border-[#7A1324]"
+                  >
+                    {CATEGORY_OPTIONS.map((c) => (
+                      <option key={c} value={c}>
+                        {c}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block font-mono text-[10px] font-bold uppercase tracking-wider text-neutral-500 mb-1.5">
+                    ORGANIZING DEPT / STUDENT ORG
+                  </label>
+                  <input
+                    type="text"
+                    value={form.organizer}
+                    onChange={(e) =>
+                      setForm((f) => ({ ...f, organizer: e.target.value }))
+                    }
+                    placeholder="e.g. Supreme Student Council"
+                    className="w-full px-3.5 py-2 text-sm bg-white dark:bg-neutral-900 border border-[#E2E8F0] dark:border-neutral-700 rounded-lg text-neutral-900 dark:text-white focus:outline-none focus:border-[#7A1324]"
+                  />
+                </div>
+
+                <div>
+                  <label className="block font-mono text-[10px] font-bold uppercase tracking-wider text-neutral-500 mb-1.5">
+                    REGISTRATION / RSVP LINK
+                  </label>
+                  <div className="relative">
+                    <LinkIcon
+                      size={13}
+                      className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400"
+                    />
+                    <input
+                      type="url"
+                      value={form.rsvp_url}
+                      onChange={(e) =>
+                        setForm((f) => ({ ...f, rsvp_url: e.target.value }))
+                      }
+                      placeholder="https://..."
+                      className="w-full pl-8 pr-3 py-2 text-sm bg-white dark:bg-neutral-900 border border-[#E2E8F0] dark:border-neutral-700 rounded-lg text-neutral-900 dark:text-white focus:outline-none focus:border-[#7A1324]"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <label className="block font-mono text-[10px] font-bold uppercase tracking-wider text-neutral-500 mb-1.5">
+                  FULL EVENT DESCRIPTION / PROGRAM DETAILS
+                </label>
+                <textarea
+                  rows={4}
+                  value={form.description}
+                  onChange={(e) =>
+                    setForm((f) => ({ ...f, description: e.target.value }))
+                  }
+                  placeholder="Provide agenda highlights, guest speakers, and press coverage notes..."
+                  className="w-full px-3.5 py-2.5 text-sm bg-white dark:bg-neutral-900 border border-[#E2E8F0] dark:border-neutral-700 rounded-lg text-neutral-900 dark:text-white focus:outline-none focus:border-[#7A1324]"
+                />
+              </div>
+
+              {/* Toggles */}
+              <div className="space-y-2.5 pt-2 border-t border-[#E2E8F0] dark:border-neutral-800">
+                <label className="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-neutral-900/60 border border-[#E2E8F0] dark:border-neutral-800 cursor-pointer">
+                  <div>
+                    <span className="block font-mono text-[11px] font-bold uppercase tracking-wider text-neutral-800 dark:text-neutral-200">
+                      Published on Public Site
+                    </span>
+                    <span className="text-xs text-neutral-500">
+                      Display this event on the public Campus Events page
+                    </span>
+                  </div>
+                  <input
+                    type="checkbox"
+                    checked={Boolean(form.is_published)}
+                    onChange={(e) =>
+                      setForm((f) => ({ ...f, is_published: e.target.checked }))
+                    }
+                    className="h-4 w-4 accent-[#7A1324] rounded"
+                  />
+                </label>
+
+                <label className="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-neutral-900/60 border border-[#E2E8F0] dark:border-neutral-800 cursor-pointer">
+                  <div>
+                    <span className="flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase tracking-wider text-neutral-800 dark:text-neutral-200">
+                      <Sparkles size={12} className="text-[#7A1324]" />
+                      Pin as Featured Event Spotlight
+                    </span>
+                    <span className="text-xs text-neutral-500">
+                      Highlight this program at the top of campus listings
+                    </span>
+                  </div>
+                  <input
+                    type="checkbox"
+                    checked={Boolean(form.is_featured)}
+                    onChange={(e) =>
+                      setForm((f) => ({ ...f, is_featured: e.target.checked }))
+                    }
+                    className="h-4 w-4 accent-[#7A1324] rounded"
+                  />
+                </label>
+              </div>
+
+              {/* Footer */}
+              <div className="pt-4 border-t border-[#E2E8F0] dark:border-neutral-800 flex items-center justify-end gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDrawerOpen(false);
+                    resetForm();
+                  }}
+                  className={ADMIN_SECONDARY_BTN_CLASS}
+                >
+                  CANCEL
+                </button>
+                <button
+                  type="submit"
+                  disabled={saving}
+                  className={ADMIN_PRIMARY_BTN_CLASS}
+                >
+                  {saving ? (
+                    <Loader2 size={14} className="animate-spin" />
+                  ) : (
+                    <CheckCircle2 size={14} />
+                  )}
+                  {editing ? "SAVE EVENT" : "PUBLISH EVENT"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Media Library Picker Modal */}
+      {mediaPickerOpen && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+          <div className="w-full max-w-2xl rounded-2xl bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 shadow-2xl overflow-hidden">
+            <div className="px-5 py-4 border-b border-[#E2E8F0] dark:border-neutral-800 flex items-center justify-between">
+              <h3 className="font-serif text-lg font-bold text-neutral-900 dark:text-white">
+                Select Poster from Media Library
+              </h3>
+              <button
+                type="button"
+                onClick={() => setMediaPickerOpen(false)}
+                className="p-1.5 rounded-lg text-neutral-400 hover:text-neutral-700 dark:hover:text-white"
+              >
+                <X size={18} />
+              </button>
+            </div>
+            <div className="p-5 max-h-[60vh] overflow-y-auto">
+              {loadingMediaAssets ? (
+                <div className="py-12 flex justify-center">
+                  <Loader2 className="animate-spin text-[#7A1324]" />
+                </div>
+              ) : mediaAssets.length === 0 ? (
+                <p className="text-center text-sm text-neutral-400 py-10">
+                  No assets found in Media Library.
+                </p>
+              ) : (
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                  {mediaAssets.map((asset) => (
+                    <button
+                      key={asset.id}
+                      type="button"
+                      onClick={() => {
+                        setImageFile(null);
+                        setForm((f) => ({ ...f, image_url: asset.file_url }));
+                        setPreview(asset.file_url);
+                        setMediaPickerOpen(false);
+                      }}
+                      className="group rounded-xl border border-[#E2E8F0] dark:border-neutral-700 overflow-hidden hover:border-[#7A1324] text-left"
+                    >
+                      <div className="aspect-[4/3] bg-[#F3F1EC] dark:bg-[#141416]">
+                        <img
+                          src={asset.thumbnail_url || asset.file_url}
+                          alt={asset.title || asset.file_name}
+                          className="w-full h-full object-contain p-1.5"
+                        />
+                      </div>
+                      <p className="p-2 text-[11px] font-medium truncate text-neutral-700 dark:text-neutral-200">
+                        {asset.title || asset.file_name}
+                      </p>
+                    </button>
+                  ))}
+                </div>
               )}
-              <div className={previewEvent.image_url ? "md:col-span-7 md:border-l md:border-[#E5E2DC] md:pl-8" : "md:col-span-12"}>
-                <p className="font-sans text-base leading-[1.75] text-[#2A2A2A] whitespace-pre-line first-letter:float-left first-letter:text-5xl first-letter:font-serif first-letter:font-black first-letter:leading-[0.82] first-letter:mr-3 first-letter:mt-1 first-letter:text-[#7A1324]">
-                  {previewEvent.description || "No event description provided yet."}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Delete Confirmation Modal */}
+      {deleteTarget && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+          <div className="w-full max-w-md rounded-2xl bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 shadow-2xl p-6 space-y-4">
+            <div className="flex items-start gap-3">
+              <div className="p-2.5 rounded-xl bg-red-50 dark:bg-red-950/40 text-red-600 dark:text-red-400">
+                <AlertTriangle size={20} />
+              </div>
+              <div>
+                <h3 className="font-serif text-lg font-bold text-neutral-900 dark:text-white">
+                  Delete Campus Event?
+                </h3>
+                <p className="text-sm text-neutral-600 dark:text-neutral-400 mt-1">
+                  Are you sure you want to permanently delete{" "}
+                  <strong className="text-neutral-900 dark:text-white">
+                    {deleteTarget.label}
+                  </strong>
+                  ? This action cannot be undone.
                 </p>
               </div>
             </div>
-          </div>
-        )}
-      </ResponsiveModal>
 
+            <div className="flex justify-end gap-2.5 pt-2">
+              <button
+                type="button"
+                onClick={() => setDeleteTarget(null)}
+                className={ADMIN_SECONDARY_BTN_CLASS}
+              >
+                CANCEL
+              </button>
+              <button
+                type="button"
+                disabled={deleting}
+                onClick={() => executeDelete(deleteTarget.ids)}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg font-mono text-[11px] font-bold uppercase tracking-wider bg-red-600 hover:bg-red-700 text-white transition-colors disabled:opacity-50"
+              >
+                {deleting ? (
+                  <Loader2 size={14} className="animate-spin" />
+                ) : (
+                  <Trash2 size={14} />
+                )}
+                CONFIRM DELETE
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
