@@ -116,6 +116,17 @@ export default function ArticleView() {
   const [copied, setCopied] = useState(false);
   const [lightboxImage, setLightboxImage] = useState(null);
   const [readProgress, setReadProgress] = useState(0);
+  const [fontScale, setFontScale] = useState(() => localStorage.getItem("bb_reader_font") || "md");
+  const updateFontScale = (scale) => {
+    setFontScale(scale);
+    localStorage.setItem("bb_reader_font", scale);
+  };
+  const bodySizeClass =
+    fontScale === "sm"
+      ? "text-base sm:text-[17px] leading-[1.7]"
+      : fontScale === "lg"
+      ? "text-[19px] sm:text-[21px] leading-[1.8]"
+      : "text-[18px] sm:text-[19px] leading-[1.75]";
 
   const [correctionModalOpen, setCorrectionModalOpen] = useState(false);
   const [correctionForm, setCorrectionForm] = useState({
@@ -435,134 +446,115 @@ export default function ArticleView() {
       {/* STICKY 2PX READING PROGRESS INDICATOR */}
       <div className="fixed top-0 left-0 right-0 h-0.5 bg-transparent z-[60] pointer-events-none">
         <div
-          className="h-full bg-[#7A1424] transition-[width] duration-100"
+          className="h-full bg-[#7A1324] transition-[width] duration-100"
           style={{ width: `${readProgress}%` }}
         />
       </div>
 
       <Navbar />
 
-      <main className="max-w-7xl mx-auto px-3 sm:px-6 py-6 sm:py-10 lg:py-12 flex-1 w-full">
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-10 lg:py-12 flex-1 w-full">
         {/* TOP BREADCRUMB */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5 sm:mb-6 pb-4 border-b border-[#E5E2DC] dark:border-[#2A2A2A] no-print">
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-5 pb-3 border-b border-[#E5E2DC] dark:border-neutral-800 no-print">
           <div className="flex flex-wrap items-center gap-3">
             <Link
               to={`/news?category=${encodeURIComponent(article.category || "All")}`}
-              className="inline-flex items-center gap-1.5 font-mono text-xs font-bold uppercase tracking-wider text-[#7A1424] dark:text-[#E06C75] hover:underline underline-offset-4 min-h-[36px]"
+              className="inline-flex items-center gap-1.5 font-mono text-xs font-bold uppercase tracking-wider text-[#7A1324] dark:text-[#E06C75] hover:underline underline-offset-4 min-h-[36px]"
             >
               <ChevronLeft size={14} /> Back to {article.category || "News & Archives"}
             </Link>
-            <span className="text-[#E5E2DC] dark:text-[#2A2A2A] hidden sm:inline">|</span>
+            <span className="text-[#E5E2DC] dark:text-neutral-800 hidden sm:inline">|</span>
             <Link
               to="/news"
-              className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#76726B] dark:text-[#A3A3A3] hover:text-[#7A1424]"
+              className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#76726B] dark:text-[#A3A3A3] hover:text-[#7A1324]"
             >
               All Archives
             </Link>
           </div>
         </div>
 
-        {/* RESPONSIVE 12-COLUMN EDITORIAL LAYOUT */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
-          {/* MAIN ARTICLE COLUMN */}
-          <div className="lg:col-span-8 space-y-8 min-w-0">
-            <article className="bg-white dark:bg-[#1E1E1E] border border-[#E5E2DC] dark:border-[#2A2A2A] p-4 sm:p-8 lg:p-10 space-y-6 overflow-hidden">
-              {/* CATEGORY, EDITORIAL APPROACH & FACT-CHECK */}
-              <div className="flex flex-wrap items-center gap-2 font-mono">
-                <Link
-                  to={`/news?category=${encodeURIComponent(article.category || "News")}`}
-                  className="bg-[#7A1424] text-white px-3 py-1 text-[10px] font-bold uppercase tracking-wider"
-                >
-                  {article.category || "News"}
-                </Link>
-                <span
-                  className={`px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider border ${
-                    isOpinion
-                      ? "bg-amber-50 dark:bg-amber-950/30 text-amber-900 dark:text-amber-300 border-amber-300 dark:border-amber-800"
-                      : isLiterary
-                      ? "bg-transparent text-[#7A1424] dark:text-[#E06C75] border-[#7A1424]/30"
-                      : "bg-transparent text-[#1A1A1A] dark:text-[#EAEAEA] border-[#E5E2DC] dark:border-[#2A2A2A]"
-                  }`}
-                >
-                  {isOpinion
-                    ? "Opinion & Commentary"
-                    : isLiterary
-                    ? "Literary & Creative Work"
-                    : "Verified News Reporting"}
-                </span>
-                {article.fact_check_status === "verified" && (
-                  <span className="inline-flex items-center gap-1 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-800 border border-emerald-200">
-                    <ShieldCheck size={12} /> Fact-Checked
-                  </span>
+        {/* FULL-WIDTH EDITORIAL ARTICLE MASTHEAD HEADER */}
+        <header className="max-w-7xl mx-auto space-y-4 border-b border-[#E5E2DC] dark:border-neutral-800 pb-6 sm:pb-8 mb-8">
+          <div className="flex flex-wrap items-center gap-2 font-mono">
+            <Link
+              to={`/news?category=${encodeURIComponent(article.category || "News")}`}
+              className="bg-[#7A1324] text-white px-3 py-1 text-[10px] font-bold uppercase tracking-wider"
+            >
+              {article.category || "News"}
+            </Link>
+            <span
+              className={`px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider border ${
+                isOpinion
+                  ? "bg-amber-50 dark:bg-amber-950/30 text-amber-900 dark:text-amber-300 border-amber-300 dark:border-amber-800"
+                  : isLiterary
+                  ? "bg-transparent text-[#7A1324] dark:text-[#E06C75] border-[#7A1324]/30"
+                  : "bg-transparent text-[#1A1A1A] dark:text-[#EAEAEA] border-[#E5E2DC] dark:border-neutral-800"
+              }`}
+            >
+              {isOpinion
+                ? "Opinion & Commentary"
+                : isLiterary
+                ? "Literary & Creative Work"
+                : "Verified News Reporting"}
+            </span>
+            {article.fact_check_status === "verified" && (
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-800 border border-emerald-200">
+                <ShieldCheck size={12} /> Fact-Checked
+              </span>
+            )}
+          </div>
+
+          <h1 className="font-serif font-black text-3xl md:text-5xl text-[#1A1A1A] dark:text-[#EAEAEA] leading-[1.15] tracking-tight break-words max-w-5xl">
+            {cleanEditorialText(article.title)}
+          </h1>
+
+          {validDeck && (
+            <p className="font-serif text-lg sm:text-xl text-[#4A4742] dark:text-[#B5B5B5] leading-relaxed break-words max-w-4xl">
+              {validDeck}
+            </p>
+          )}
+
+          {/* MOBILE/TABLET METADATA & SHARE STACK (<lg) */}
+          <div className="lg:hidden flex flex-wrap items-center justify-between gap-4 pt-3 border-t border-[#E5E2DC] dark:border-neutral-800 font-mono text-xs text-[#76726B] dark:text-[#A3A3A3]">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+              <Link
+                to={`/author/${encodeURIComponent(article.author_name || "Editorial Staff")}`}
+                className="inline-flex items-center gap-2 font-bold text-[#1A1A1A] dark:text-[#EAEAEA] hover:text-[#7A1324]"
+              >
+                {authorBio?.photo_url ? (
+                  <img
+                    src={authorBio.photo_url}
+                    alt={article.author_name}
+                    className="w-6 h-6 rounded-full object-cover border border-[#E5E2DC] dark:border-neutral-800"
+                  />
+                ) : (
+                  <User size={13} className="text-[#7A1324]" />
                 )}
-              </div>
+                {article.author_name || "Editorial Staff"}
+              </Link>
+              <span>{formatDate(article.published_at || article.created_at)}</span>
+              <span className="inline-flex items-center gap-1">
+                <Clock size={12} /> {estimateReadingTime(article.content)}
+              </span>
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={handleCopyLink}
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 border border-[#E5E2DC] dark:border-neutral-800 text-[10px] font-bold uppercase tracking-wider text-[#1A1A1A] dark:text-[#EAEAEA]"
+              >
+                {copied ? <Check size={12} className="text-emerald-600" /> : <Share2 size={12} />}
+                {copied ? "Copied" : "Copy Link"}
+              </button>
+            </div>
+          </div>
+        </header>
 
-              {/* HEADLINE & SUBHEADLINE */}
-              <header className="space-y-4 border-b border-[#E5E2DC] dark:border-[#2A2A2A] pb-6">
-                <h1 className="font-serif font-black text-3xl md:text-5xl text-[#1A1A1A] dark:text-[#EAEAEA] leading-tight tracking-tight break-words">
-                  {cleanEditorialText(article.title)}
-                </h1>
-                {validDeck && (
-                  <p className="font-serif text-lg sm:text-xl text-[#4A4742] dark:text-[#B5B5B5] leading-relaxed break-words">
-                    {validDeck}
-                  </p>
-                )}
-
-                <div className="flex flex-wrap items-center justify-between gap-4 pt-3 font-mono text-xs text-[#76726B] dark:text-[#A3A3A3]">
-                  <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-                    <Link
-                      to={`/author/${encodeURIComponent(article.author_name || "Editorial Staff")}`}
-                      className="inline-flex items-center gap-2 font-bold text-[#1A1A1A] dark:text-[#EAEAEA] hover:text-[#7A1424] dark:hover:text-[#E06C75]"
-                    >
-                      {authorBio?.photo_url ? (
-                        <img
-                          src={authorBio.photo_url}
-                          alt={article.author_name}
-                          className="w-6 h-6 rounded-full object-cover border border-[#E5E2DC] dark:border-[#2A2A2A]"
-                        />
-                      ) : (
-                        <User size={13} className="text-[#7A1424] dark:text-[#E06C75]" />
-                      )}
-                      {article.author_name || "Editorial Staff"}
-                    </Link>
-                    <span>Published {formatDate(article.published_at || article.created_at)}</span>
-                    {article.updated_at && article.updated_at !== article.created_at && (
-                      <span>Updated {formatDate(article.updated_at)}</span>
-                    )}
-                    <span className="inline-flex items-center gap-1">
-                      <Clock size={12} /> {estimateReadingTime(article.content)}
-                    </span>
-                  </div>
-
-                  {/* SOCIAL SHARING */}
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={handleCopyLink}
-                      className="inline-flex items-center gap-1 px-2.5 py-1.5 border border-[#E5E2DC] dark:border-[#2A2A2A] text-[10px] font-bold uppercase tracking-wider text-[#1A1A1A] dark:text-[#EAEAEA] hover:border-[#7A1424] transition-colors"
-                    >
-                      {copied ? <Check size={12} className="text-emerald-600" /> : <Share2 size={12} />}
-                      {copied ? "Copied" : "Copy Link"}
-                    </button>
-                    <a
-                      href={`https://www.facebook.com/sharer/sharer.php?u=${shareUrl}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="px-2.5 py-1.5 border border-[#E5E2DC] dark:border-[#2A2A2A] text-[10px] font-bold uppercase tracking-wider text-[#1A1A1A] dark:text-[#EAEAEA] hover:border-[#7A1424] transition-colors"
-                    >
-                      Facebook
-                    </a>
-                    <a
-                      href={`https://twitter.com/intent/tweet?url=${shareUrl}&text=${shareTitle}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="px-2.5 py-1.5 border border-[#E5E2DC] dark:border-[#2A2A2A] text-[10px] font-bold uppercase tracking-wider text-[#1A1A1A] dark:text-[#EAEAEA] hover:border-[#7A1424] transition-colors"
-                    >
-                      X
-                    </a>
-                  </div>
-                </div>
-              </header>
+        {/* LARGE-SCREEN TWO-COLUMN READING & CONTEXT SPLIT */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-0 items-start">
+          {/* LEFT PRIMARY READING COLUMN (lg:col-span-8) */}
+          <div className="lg:col-span-8 lg:border-r lg:border-[#E5E2DC] dark:lg:border-neutral-800 lg:pr-10 space-y-8 min-w-0">
+            <article className="space-y-6 overflow-hidden">
 
               {/* TRANSPARENT CORRECTION NOTICE IF PRESENT */}
               {corrections.length > 0 && (
@@ -615,15 +607,15 @@ export default function ArticleView() {
               {/* DISTRACTION-FREE READING COLUMN (OPTIMAL 68CH MEASURE) */}
               {contentIsHtml ? (
                 <div
-                  className="prose-editorial space-y-5 max-w-[68ch] mx-auto font-sans text-[18px] sm:text-[19px] leading-[1.75] text-[#1A1A1A] dark:text-[#EAEAEA] break-words [&_h2]:font-serif [&_h2]:font-black [&_h2]:text-2xl sm:[&_h2]:text-3xl [&_h2]:tracking-tight [&_h2]:text-[#7A1424] dark:[&_h2]:text-[#E06C75] [&_h2]:pt-5 [&_h3]:font-serif [&_h3]:font-bold [&_h3]:text-lg sm:[&_h3]:text-xl [&_blockquote]:border-l-4 [&_blockquote]:border-[#7A1424] [&_blockquote]:pl-5 [&_blockquote]:py-1 [&_blockquote]:italic [&_blockquote]:font-serif [&_blockquote]:text-xl [&_ul]:list-disc [&_ul]:ml-5 [&_ol]:list-decimal [&_ol]:ml-5 [&_a]:text-[#7A1424] dark:[&_a]:text-[#E06C75] [&_a]:underline [&_a]:underline-offset-4 [&_img]:max-w-full [&_img]:h-auto [&_img]:object-contain"
+                  className={`prose-editorial space-y-5 max-w-[68ch] font-sans ${bodySizeClass} text-[#1A1A1A] dark:text-[#EAEAEA] break-words [&_h2]:font-serif [&_h2]:font-black [&_h2]:text-2xl sm:[&_h2]:text-3xl [&_h2]:tracking-tight [&_h2]:text-[#7A1324] dark:[&_h2]:text-[#E06C75] [&_h2]:pt-5 [&_h3]:font-serif [&_h3]:font-bold [&_h3]:text-lg sm:[&_h3]:text-xl [&_blockquote]:border-l-4 [&_blockquote]:border-[#7A1324] [&_blockquote]:pl-5 [&_blockquote]:py-1 [&_blockquote]:italic [&_blockquote]:font-serif [&_blockquote]:text-xl [&_ul]:list-disc [&_ul]:ml-5 [&_ol]:list-decimal [&_ol]:ml-5 [&_a]:text-[#7A1324] dark:[&_a]:text-[#E06C75] [&_a]:underline [&_a]:underline-offset-4 [&_img]:max-w-full [&_img]:h-auto [&_img]:object-contain`}
                   dangerouslySetInnerHTML={{ __html: sanitizedHtml }}
                 />
               ) : (
                 <div
-                  className={`space-y-5 max-w-[68ch] mx-auto break-words ${
+                  className={`space-y-5 max-w-[68ch] break-words ${
                     isLiterary
-                      ? "font-serif italic text-lg sm:text-xl leading-[2.0] text-[#1A1A1A] dark:text-[#EAEAEA] whitespace-pre-line bg-[#FAF9F6] dark:bg-[#18181B] p-5 sm:p-8 border-l-4 border-[#7A1424]"
-                      : "font-sans text-[18px] sm:text-[19px] leading-[1.75] text-[#1A1A1A] dark:text-[#EAEAEA]"
+                      ? "font-serif italic text-lg sm:text-xl leading-[2.0] text-[#1A1A1A] dark:text-[#EAEAEA] whitespace-pre-line bg-[#FAF9F6] dark:bg-[#18181B] p-5 sm:p-8 border-l-4 border-[#7A1324]"
+                      : `font-sans ${bodySizeClass} text-[#1A1A1A] dark:text-[#EAEAEA]`
                   }`}
                 >
                   {blocks.map((block, idx) => {
@@ -867,21 +859,113 @@ export default function ArticleView() {
             )}
           </div>
 
-          <aside className="lg:col-span-4 space-y-6 lg:sticky lg:top-20 no-print">
-            {/* RELATED STORIES */}
+          {/* RIGHT CONTEXTUAL SIDEBAR (lg:col-span-4, sticky on scroll) */}
+          <aside className="lg:col-span-4 lg:pl-8 space-y-6 lg:sticky lg:top-24 self-start no-print">
+            {/* STORY METADATA & READER TOOLS CARD */}
+            <div className="bg-white dark:bg-[#1E1E1E] border border-[#E5E2DC] dark:border-neutral-800 p-5 space-y-4">
+              <div className="flex items-center gap-3 pb-4 border-b border-[#E5E2DC] dark:border-neutral-800">
+                {authorBio?.photo_url ? (
+                  <img
+                    src={authorBio.photo_url}
+                    alt={article.author_name}
+                    className="w-10 h-10 rounded-full object-cover border border-[#E5E2DC] dark:border-neutral-800 shrink-0"
+                  />
+                ) : (
+                  <div className="w-10 h-10 rounded-full bg-[#7A1324] text-white font-serif font-black text-base flex items-center justify-center shrink-0">
+                    {(article.author_name || "E").charAt(0).toUpperCase()}
+                  </div>
+                )}
+                <div className="min-w-0">
+                  <Link
+                    to={`/author/${encodeURIComponent(article.author_name || "Editorial Staff")}`}
+                    className="font-serif font-bold text-base text-[#1A1A1A] dark:text-[#EAEAEA] hover:text-[#7A1324] dark:hover:text-[#E06C75] block truncate"
+                  >
+                    {article.author_name || "Editorial Staff"}
+                  </Link>
+                  <p className="font-mono text-[10px] uppercase tracking-wider text-[#76726B] dark:text-[#A3A3A3]">
+                    {authorBio?.position || "Newsroom Staff"}
+                  </p>
+                </div>
+              </div>
+
+              <div className="space-y-1.5 font-mono text-[11px] text-[#76726B] dark:text-[#A3A3A3]">
+                <p>Published: {formatDate(article.published_at || article.created_at)}</p>
+                {article.updated_at && article.updated_at !== article.created_at && (
+                  <p>Updated: {formatDate(article.updated_at)}</p>
+                )}
+                <p className="inline-flex items-center gap-1.5">
+                  <Clock size={12} /> {estimateReadingTime(article.content)}
+                </p>
+              </div>
+
+              <div className="pt-3 border-t border-[#E5E2DC] dark:border-neutral-800 flex items-center justify-between gap-2">
+                <span className="font-mono text-[10px] uppercase tracking-wider text-[#76726B] dark:text-[#A3A3A3]">
+                  Text Size
+                </span>
+                <div className="inline-flex border border-[#E5E2DC] dark:border-neutral-800">
+                  {[
+                    { id: "sm", label: "A-" },
+                    { id: "md", label: "A" },
+                    { id: "lg", label: "A+" },
+                  ].map((opt) => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => updateFontScale(opt.id)}
+                      className={`px-2.5 py-1 font-mono text-xs transition-colors ${
+                        fontScale === opt.id
+                          ? "bg-[#7A1324] text-white font-bold"
+                          : "text-[#1A1A1A] dark:text-[#EAEAEA] hover:bg-[#FAF9F6] dark:hover:bg-[#262626]"
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="pt-3 border-t border-[#E5E2DC] dark:border-neutral-800 flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={handleCopyLink}
+                  className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 border border-[#E5E2DC] dark:border-neutral-800 font-mono text-[10px] font-bold uppercase tracking-wider text-[#1A1A1A] dark:text-[#EAEAEA] hover:border-[#7A1324] transition-colors"
+                >
+                  {copied ? <Check size={12} className="text-emerald-600" /> : <Share2 size={12} />}
+                  {copied ? "Copied" : "Copy Link"}
+                </button>
+                <a
+                  href={`https://www.facebook.com/sharer/sharer.php?u=${shareUrl}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-3 py-2 border border-[#E5E2DC] dark:border-neutral-800 font-mono text-[10px] font-bold uppercase tracking-wider text-[#1A1A1A] dark:text-[#EAEAEA] hover:border-[#7A1324] transition-colors"
+                >
+                  FB
+                </a>
+                <a
+                  href={`https://twitter.com/intent/tweet?url=${shareUrl}&text=${shareTitle}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-3 py-2 border border-[#E5E2DC] dark:border-neutral-800 font-mono text-[10px] font-bold uppercase tracking-wider text-[#1A1A1A] dark:text-[#EAEAEA] hover:border-[#7A1324] transition-colors"
+                >
+                  X
+                </a>
+              </div>
+            </div>
+
+            {/* MORE IN [SECTION] / RELATED COVERAGE (3 ITEMS) */}
             {related.length > 0 && (
-              <div className="bg-white dark:bg-[#1E1E1E] border border-[#E5E2DC] dark:border-[#2A2A2A] p-5">
-                <h2 className="font-mono text-xs font-bold uppercase tracking-wider text-[#1A1A1A] dark:text-[#EAEAEA] border-b border-[#7A1424] pb-2 mb-4 flex items-center gap-2">
-                  <BookOpen size={14} className="text-[#7A1424] dark:text-[#E06C75]" /> Related in {article.category}
+              <div className="bg-white dark:bg-[#1E1E1E] border border-[#E5E2DC] dark:border-neutral-800 p-5">
+                <h2 className="font-mono text-xs font-bold uppercase tracking-wider text-[#1A1A1A] dark:text-[#EAEAEA] border-b border-[#7A1324] pb-2 mb-4 flex items-center gap-2">
+                  <BookOpen size={14} className="text-[#7A1324] dark:text-[#E06C75]" /> More in {article.category}
                 </h2>
-                <div className="divide-y divide-[#E5E2DC] dark:divide-[#2A2A2A]">
-                  {related.map((rel) => (
+                <div className="divide-y divide-[#E5E2DC] dark:divide-neutral-800">
+                  {related.slice(0, 3).map((rel) => (
                     <Link
                       key={rel.id}
                       to={`/article/${rel.slug || rel.id}`}
                       className="block py-3 first:pt-0 last:pb-0 group"
                     >
-                      <h3 className="font-serif font-bold tracking-tight text-sm text-[#1A1A1A] dark:text-[#EAEAEA] group-hover:text-[#7A1424] dark:group-hover:text-[#E06C75] leading-snug">
+                      <h3 className="font-serif font-bold tracking-tight text-sm text-[#1A1A1A] dark:text-[#EAEAEA] group-hover:text-[#7A1324] dark:group-hover:text-[#E06C75] leading-snug">
                         {cleanEditorialText(rel.title)}
                       </h3>
                       <p className="font-mono text-[10px] text-[#76726B] dark:text-[#A3A3A3] mt-1">
@@ -895,21 +979,21 @@ export default function ArticleView() {
 
             {/* MORE FROM AUTHOR */}
             {moreByAuthor.length > 0 && (
-              <div className="bg-white dark:bg-[#1E1E1E] border border-[#E5E2DC] dark:border-[#2A2A2A] p-5">
-                <h2 className="font-mono text-xs font-bold uppercase tracking-wider text-[#1A1A1A] dark:text-[#EAEAEA] border-b border-[#1A1A1A] dark:border-[#EAEAEA] pb-2 mb-4">
+              <div className="bg-white dark:bg-[#1E1E1E] border border-[#E5E2DC] dark:border-neutral-800 p-5">
+                <h2 className="font-mono text-xs font-bold uppercase tracking-wider text-[#1A1A1A] dark:text-[#EAEAEA] border-b border-[#1A1A1A] dark:border-neutral-600 pb-2 mb-4">
                   More by {article.author_name}
                 </h2>
-                <div className="divide-y divide-[#E5E2DC] dark:divide-[#2A2A2A]">
+                <div className="divide-y divide-[#E5E2DC] dark:divide-neutral-800">
                   {moreByAuthor.map((item) => (
                     <Link
                       key={item.id}
                       to={`/article/${item.slug || item.id}`}
                       className="block py-3 first:pt-0 last:pb-0 group"
                     >
-                      <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#7A1424] dark:text-[#E06C75]">
+                      <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#7A1324] dark:text-[#E06C75]">
                         {item.category}
                       </span>
-                      <h3 className="font-serif font-bold tracking-tight text-sm text-[#1A1A1A] dark:text-[#EAEAEA] group-hover:text-[#7A1424] dark:group-hover:text-[#E06C75] leading-snug">
+                      <h3 className="font-serif font-bold tracking-tight text-sm text-[#1A1A1A] dark:text-[#EAEAEA] group-hover:text-[#7A1324] dark:group-hover:text-[#E06C75] leading-snug">
                         {cleanEditorialText(item.title)}
                       </h3>
                     </Link>
@@ -917,33 +1001,58 @@ export default function ArticleView() {
                 </div>
               </div>
             )}
-
-            {/* MOST READ / TRENDING */}
-            {trending.length > 0 && (
-              <div className="bg-[#121212] text-[#EAEAEA] border border-[#2A2A2A] p-5">
-                <h2 className="font-mono text-xs font-bold uppercase tracking-wider border-b border-[#2A2A2A] pb-2 mb-4 flex items-center gap-2">
-                  <TrendingUp size={14} className="text-[#E06C75]" /> Trending Campus Stories
-                </h2>
-                <ol className="space-y-3">
-                  {trending.map((t, idx) => (
-                    <li key={t.id} className="flex items-start gap-3">
-                      <span className="font-serif font-black text-lg text-[#E06C75] leading-none">
-                        {idx + 1}
-                      </span>
-                      <Link
-                        to={`/article/${t.slug || t.id}`}
-                        className="font-serif font-bold tracking-tight text-sm text-[#EAEAEA] hover:text-white hover:underline underline-offset-4 leading-snug"
-                      >
-                        {cleanEditorialText(t.title)}
-                      </Link>
-                    </li>
-                  ))}
-                </ol>
-              </div>
-            )}
           </aside>
         </div>
       </main>
+
+      {/* SEPARATE FULL-WIDTH 'TRENDING ON CAMPUS' BAND (BELOW THE TWO-COLUMN FOLD) */}
+      {trending.length > 0 && (
+        <section
+          aria-label="Trending on Campus"
+          className="border-y border-[#E5E2DC] dark:border-neutral-800 bg-[#F3F1EC] dark:bg-[#18181B] py-10 sm:py-12 no-print"
+        >
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 space-y-6">
+            <div className="flex items-center justify-between border-b border-[#E5E2DC] dark:border-neutral-800 pb-3">
+              <h2 className="font-mono text-xs font-bold uppercase tracking-wider text-[#7A1324] dark:text-[#E06C75] flex items-center gap-2">
+                <TrendingUp size={15} /> Trending on Campus
+              </h2>
+              <Link
+                to="/news"
+                className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#76726B] dark:text-[#A3A3A3] hover:text-[#7A1324]"
+              >
+                All Stories &rarr;
+              </Link>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#E5E2DC] dark:divide-neutral-800">
+              {trending.slice(0, 4).map((t, idx) => (
+                <Link
+                  key={t.id}
+                  to={`/article/${t.slug || t.id}`}
+                  className="py-5 sm:py-0 sm:px-5 first:pt-0 sm:first:pl-0 last:pb-0 sm:last:pr-0 group flex flex-col justify-between gap-3"
+                >
+                  <div className="flex items-start gap-3">
+                    <span className="font-mono font-bold text-2xl sm:text-3xl text-[#7A1324] dark:text-[#E06C75] leading-none tabular-nums shrink-0">
+                      {String(idx + 1).padStart(2, "0")}
+                    </span>
+                    <div className="min-w-0 space-y-1.5">
+                      <span className="block font-mono text-[10px] font-bold uppercase tracking-wider text-[#76726B] dark:text-[#A3A3A3]">
+                        {t.category || "Campus News"}
+                      </span>
+                      <h3 className="font-serif font-bold tracking-tight text-base text-[#1A1A1A] dark:text-[#EAEAEA] group-hover:text-[#7A1324] dark:group-hover:text-[#E06C75] group-hover:underline underline-offset-4 leading-snug line-clamp-3">
+                        {cleanEditorialText(t.title)}
+                      </h3>
+                    </div>
+                  </div>
+                  <p className="font-mono text-[10px] text-[#76726B] dark:text-[#A3A3A3] pl-10">
+                    {estimateReadingTime(t.content)} &bull; {Number(t.views || 0).toLocaleString()} reads
+                  </p>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* LIGHTBOX */}
       {lightboxImage && (
