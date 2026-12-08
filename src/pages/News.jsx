@@ -354,9 +354,9 @@ export default function News() {
                     <SmartImage
                       src={latest.image_url}
                       mode="card"
-                      fit="contain"
+                      fit="cover"
                       containerClassName="w-full h-full bg-[#20232A]"
-                      className="transition-transform duration-700 group-hover:scale-105"
+                      className="w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-105"
                       alt={latest.title}
                       fallbackLabel={latest.category}
                     />
@@ -414,9 +414,9 @@ export default function News() {
                         <SmartImage
                           src={a.image_url}
                           mode="card"
-                          fit="contain"
-                          containerClassName="w-full h-full bg-transparent"
-                          className="group-hover:scale-105 transition-transform duration-700"
+                          fit="cover"
+                          containerClassName="w-full h-full bg-slate-100"
+                          className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700"
                           alt={a.title}
                           fallbackLabel={a.category}
                         />

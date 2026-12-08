@@ -4,8 +4,9 @@ import { supabase } from "../../lib/supabase";
 import { hasPermission } from "../../utils/rbac";
 import { logActivity } from "../../utils/cmsService";
 import SmartImage from "../../components/SmartImage";
+import ResponsiveModal from "../../components/ResponsiveModal";
 import { ACCEPTED_IMAGE_INPUT, validateImageFile } from "../../utils/imageUtils";
-import { Plus, Edit2, Trash2, X, Image as ImageIcon, Loader2 } from "lucide-react";
+import { Plus, Edit2, Trash2, Image as ImageIcon, Loader2 } from "lucide-react";
 
 export default function AdminAnnouncements() {
   const { user, profile, role = "Staff Writer" } = useOutletContext() || {};
@@ -226,95 +227,89 @@ export default function AdminAnnouncements() {
       )}
 
       {/* MODAL */}
-      {modalOpen && (
-        <div className="fixed inset-0 bg-gray-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center z-50 p-0 sm:p-4">
-          <div className="bg-white rounded-t-xl sm:rounded-none w-full max-w-xl max-h-[92dvh] flex flex-col overflow-hidden animate-in fade-in zoom-in duration-200">
-            
-            <div className="flex justify-between items-center p-4 sm:p-6 border-b shrink-0">
-              <h2 className="text-lg sm:text-xl font-bold text-gray-800">
-                {editing ? "Edit Announcement" : "Create Announcement"}
-              </h2>
-              <button onClick={closeModal} className="text-gray-400 hover:text-gray-600 p-2 min-w-[40px] min-h-[40px] flex items-center justify-center" aria-label="Close modal"><X /></button>
-            </div>
-
-            <form onSubmit={handleSubmit} className="p-4 sm:p-6 space-y-4 overflow-y-auto">
-              <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-1">Title</label>
-                <input
-                  type="text"
-                  required
-                  value={form.title}
-                  onChange={(e) => setForm({ ...form, title: e.target.value })}
-                  className="w-full border-gray-200 border p-3 rounded-none focus:ring-2 focus:ring-black outline-none transition-all"
-                  placeholder="Enter a catchy title..."
-                />
-              </div>
-
-              <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-1">Content</label>
-                <textarea
-                  required
-                  rows="5"
-                  value={form.content}
-                  onChange={(e) => setForm({ ...form, content: e.target.value })}
-                  className="w-full border-gray-200 border p-3 rounded-none focus:ring-2 focus:ring-black outline-none transition-all resize-none"
-                  placeholder="Write the announcement details here..."
-                />
-              </div>
-
-              <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-1">Featured Image</label>
-                <div 
-                  onClick={() => fileInputRef.current.click()}
-                  className="border-2 border-dashed border-gray-200 rounded-none p-4 flex flex-col items-center justify-center cursor-pointer hover:border-blue-400 hover:bg-blue-50 transition-all"
-                >
-                  {preview ? (
-                    <SmartImage
-                      src={preview}
-                      alt="Announcement visual preview"
-                      mode="preview"
-                      fit="contain"
-                      showDimensionsBadge
-                      containerClassName="h-44 w-full bg-gray-50"
-                    />
-                  ) : (
-                    <>
-                      <ImageIcon className="text-gray-400 mb-2" size={32} />
-                      <span className="text-sm text-gray-500">Click to upload (JPG, JPEG, PNG, WebP)</span>
-                    </>
-                  )}
-                  <input
-                    type="file"
-                    ref={fileInputRef}
-                    hidden
-                    accept={ACCEPTED_IMAGE_INPUT}
-                    onChange={handleImageChange}
-                  />
-                </div>
-                {imageError && <p className="text-xs text-red-600 mt-1.5 font-medium">{imageError}</p>}
-              </div>
-
-              <div className="flex flex-col-reverse sm:flex-row gap-2 sm:gap-3 pt-4">
-                <button
-                  type="button"
-                  onClick={closeModal}
-                  className="flex-1 px-4 py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-none font-bold transition-all min-h-[44px]"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={loading}
-                  className="flex-1 px-4 py-3 bg-[#7A1424] hover:bg-gray-800 text-white rounded-none font-bold transition-all flex items-center justify-center gap-2 shadow-red-100 min-h-[44px]"
-                >
-                  {loading && <Loader2 size={18} className="animate-spin" />}
-                  {editing ? "Update Post" : "Publish Post"}
-                </button>
-              </div>
-            </form>
+      <ResponsiveModal
+        isOpen={modalOpen}
+        onClose={closeModal}
+        title={editing ? "Edit Announcement" : "Create Announcement"}
+        subtitle="Campus Advisory"
+        maxWidthClass="max-w-xl"
+      >
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div>
+            <label className="block text-sm font-semibold text-gray-700 mb-1">Title</label>
+            <input
+              type="text"
+              required
+              value={form.title}
+              onChange={(e) => setForm({ ...form, title: e.target.value })}
+              className="w-full border-gray-200 border p-3 rounded-lg focus:ring-2 focus:ring-[#7A1424]/20 outline-none transition-all"
+              placeholder="Enter a catchy title..."
+            />
           </div>
-        </div>
-      )}
+
+          <div>
+            <label className="block text-sm font-semibold text-gray-700 mb-1">Content</label>
+            <textarea
+              required
+              rows="5"
+              value={form.content}
+              onChange={(e) => setForm({ ...form, content: e.target.value })}
+              className="w-full border-gray-200 border p-3 rounded-lg focus:ring-2 focus:ring-[#7A1424]/20 outline-none transition-all resize-none"
+              placeholder="Write the announcement details here..."
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-semibold text-gray-700 mb-1">Featured Image</label>
+            <div 
+              onClick={() => fileInputRef.current.click()}
+              className="border-2 border-dashed border-gray-200 rounded-xl p-4 flex flex-col items-center justify-center cursor-pointer hover:border-[#7A1424]/40 hover:bg-slate-50 transition-all"
+            >
+              {preview ? (
+                <SmartImage
+                  src={preview}
+                  alt="Announcement visual preview"
+                  mode="preview"
+                  fit="contain"
+                  showDimensionsBadge
+                  containerClassName="h-44 w-full bg-gray-50"
+                />
+              ) : (
+                <>
+                  <ImageIcon className="text-gray-400 mb-2" size={32} />
+                  <span className="text-sm text-gray-500">Click to upload (JPG, JPEG, PNG, WebP)</span>
+                </>
+              )}
+              <input
+                type="file"
+                ref={fileInputRef}
+                hidden
+                accept={ACCEPTED_IMAGE_INPUT}
+                onChange={handleImageChange}
+              />
+            </div>
+            {imageError && <p className="text-xs text-red-600 mt-1.5 font-medium">{imageError}</p>}
+          </div>
+
+          <div className="flex flex-col-reverse sm:flex-row gap-2 sm:gap-3 pt-4">
+            <button
+              type="button"
+              onClick={closeModal}
+              className="flex-1 px-4 py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg font-bold transition-all min-h-[44px]"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={loading}
+              className="flex-1 px-4 py-3 bg-[#7A1424] hover:bg-[#5E0E1B] text-white rounded-lg font-bold transition-all flex items-center justify-center gap-2 min-h-[44px]"
+            >
+              {loading && <Loader2 size={18} className="animate-spin" />}
+              {editing ? "Update Post" : "Publish Post"}
+            </button>
+          </div>
+        </form>
+      </ResponsiveModal>
     </div>
   );
 }

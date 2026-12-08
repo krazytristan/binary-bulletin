@@ -4,6 +4,7 @@ import { supabase } from "../../lib/supabase";
 import { hasPermission } from "../../utils/rbac";
 import { formatDate } from "../../utils/editorial";
 import { logActivity } from "../../utils/cmsService";
+import ResponsiveModal from "../../components/ResponsiveModal";
 import {
   MessageSquare,
   Search,
@@ -367,35 +368,33 @@ export default function Comments() {
       </div>
 
       {/* Delete Confirmation */}
-      {deleteTarget && (
-        <div className="fixed inset-0 z-50 bg-slate-900/50 flex items-end sm:items-center justify-center p-0 sm:p-4">
-          <div className="bg-white rounded-t-2xl sm:rounded-2xl max-w-md w-full p-5 sm:p-6 border border-slate-200 shadow-xl">
-            <h3 className="text-base font-black text-slate-900 mb-2">
-              Delete Comment?
-            </h3>
-            <p className="text-xs text-slate-600 mb-5">
-              Permanently remove this reader comment? This action cannot be
-              undone.
-            </p>
-            <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setDeleteTarget(null)}
-                className="px-4 py-2.5 rounded-lg border border-slate-200 text-xs font-bold text-slate-700 min-h-[42px]"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={handleDelete}
-                className="px-4 py-2.5 rounded-lg bg-red-600 text-white text-xs font-bold min-h-[42px]"
-              >
-                Delete
-              </button>
-            </div>
-          </div>
+      <ResponsiveModal
+        isOpen={Boolean(deleteTarget)}
+        onClose={() => setDeleteTarget(null)}
+        title="Delete Comment?"
+        subtitle="Confirm Removal"
+        maxWidthClass="max-w-md"
+      >
+        <p className="text-xs text-slate-600 mb-5">
+          Permanently remove this reader comment? This action cannot be undone.
+        </p>
+        <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2">
+          <button
+            type="button"
+            onClick={() => setDeleteTarget(null)}
+            className="px-4 py-2.5 rounded-lg border border-slate-200 text-xs font-bold text-slate-700 min-h-[42px]"
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            onClick={handleDelete}
+            className="px-4 py-2.5 rounded-lg bg-red-600 text-white text-xs font-bold min-h-[42px]"
+          >
+            Delete
+          </button>
         </div>
-      )}
+      </ResponsiveModal>
     </div>
   );
 }

@@ -10,13 +10,13 @@ import {
   formatFileSize,
 } from "../../utils/imageUtils";
 import SmartImage from "../../components/SmartImage";
+import ResponsiveModal from "../../components/ResponsiveModal";
 import {
   Upload,
   Search,
   Trash2,
   Copy,
   Edit3,
-  X,
   Folder,
   AlertTriangle,
   CheckCircle2,
@@ -587,169 +587,156 @@ export default function MediaLibrary() {
       )}
 
       {/* Preview Modal */}
-      {previewItem && (
-        <div className="fixed inset-0 z-50 bg-slate-900/75 flex items-end sm:items-center justify-center p-0 sm:p-4">
-          <div className="bg-white rounded-t-2xl sm:rounded-2xl max-w-2xl w-full max-h-[92dvh] flex flex-col overflow-hidden shadow-2xl">
-            <div className="px-4 sm:px-5 py-3 border-b border-slate-200 flex items-center justify-between gap-3 shrink-0">
-              <h3 className="text-sm font-black text-slate-900 truncate">
-                {previewItem.title || previewItem.file_name}
-              </h3>
-              <div className="flex items-center gap-2 shrink-0">
-                <a
-                  href={previewItem.file_url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-[11px] font-bold text-[#7A1424] hover:underline whitespace-nowrap"
-                >
-                  Open Original <ExternalLink className="w-3 h-3" />
-                </a>
-                <button
-                  type="button"
-                  onClick={() => setPreviewItem(null)}
-                  className="p-2 text-slate-500 hover:text-slate-800 rounded-lg min-w-[40px] min-h-[40px] flex items-center justify-center"
-                  aria-label="Close preview"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-            </div>
-            <div className="p-4 sm:p-5 space-y-3 overflow-y-auto">
-              <SmartImage
-                src={previewItem.file_url}
-                alt={previewItem.alt_text || previewItem.file_name}
-                mode="preview"
-                fit="contain"
-                loading="eager"
-                showDimensionsBadge
-                containerClassName="rounded-lg border border-slate-200"
-                className="max-h-[60vh]"
-              />
-              <div className="text-xs text-slate-600 space-y-1">
-                {previewItem.file_size && (
-                  <p>
-                    <strong>Original Size:</strong> {formatFileSize(previewItem.file_size)}
-                    {previewItem.mime_type ? ` (${previewItem.mime_type})` : ""}
-                  </p>
-                )}
-                {previewItem.caption && (
-                  <p>
-                    <strong>Caption:</strong> {previewItem.caption}
-                  </p>
-                )}
-                {previewItem.credit && (
-                  <p>
-                    <strong>Credit:</strong> {previewItem.credit}
-                  </p>
-                )}
-                {(usageMap[previewItem.file_url] || []).length > 0 && (
-                  <p className="text-emerald-700 font-semibold">
-                    Referenced in: {usageMap[previewItem.file_url].join(", ")}
-                  </p>
-                )}
-              </div>
+      <ResponsiveModal
+        isOpen={Boolean(previewItem)}
+        onClose={() => setPreviewItem(null)}
+        title={previewItem?.title || previewItem?.file_name}
+        subtitle="Media Preview"
+        maxWidthClass="max-w-2xl"
+        headerActions={
+          previewItem && (
+            <a
+              href={previewItem.file_url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 text-[11px] font-bold text-[#7A1424] hover:underline whitespace-nowrap"
+            >
+              Open Original <ExternalLink className="w-3 h-3" />
+            </a>
+          )
+        }
+      >
+        {previewItem && (
+          <div className="space-y-3">
+            <SmartImage
+              src={previewItem.file_url}
+              alt={previewItem.alt_text || previewItem.file_name}
+              mode="preview"
+              fit="contain"
+              loading="eager"
+              showDimensionsBadge
+              containerClassName="rounded-lg border border-slate-200"
+              className="max-h-[60vh]"
+            />
+            <div className="text-xs text-slate-600 space-y-1">
+              {previewItem.file_size && (
+                <p>
+                  <strong>Original Size:</strong> {formatFileSize(previewItem.file_size)}
+                  {previewItem.mime_type ? ` (${previewItem.mime_type})` : ""}
+                </p>
+              )}
+              {previewItem.caption && (
+                <p>
+                  <strong>Caption:</strong> {previewItem.caption}
+                </p>
+              )}
+              {previewItem.credit && (
+                <p>
+                  <strong>Credit:</strong> {previewItem.credit}
+                </p>
+              )}
+              {(usageMap[previewItem.file_url] || []).length > 0 && (
+                <p className="text-emerald-700 font-semibold">
+                  Referenced in: {usageMap[previewItem.file_url].join(", ")}
+                </p>
+              )}
             </div>
           </div>
-        </div>
-      )}
+        )}
+      </ResponsiveModal>
 
       {/* Edit Metadata Modal */}
-      {editItem && (
-        <div className="fixed inset-0 z-50 bg-slate-900/50 flex items-end sm:items-center justify-center p-0 sm:p-4">
-          <div className="bg-white rounded-t-2xl sm:rounded-2xl max-w-md w-full max-h-[92dvh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
-            <div className="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between shrink-0">
-              <h3 className="text-sm font-black text-slate-900">
-                Edit Image Metadata &amp; Attribution
-              </h3>
+      <ResponsiveModal
+        isOpen={Boolean(editItem)}
+        onClose={() => setEditItem(null)}
+        title="Edit Image Metadata & Attribution"
+        subtitle="Media Library"
+        maxWidthClass="max-w-md"
+      >
+        {editItem && (
+          <form onSubmit={handleSaveMetadata} className="space-y-3 text-xs">
+            <div>
+              <label className="block font-bold text-slate-700 mb-1">
+                Title
+              </label>
+              <input
+                type="text"
+                value={editItem.title || ""}
+                onChange={(e) =>
+                  setEditItem((p) => ({ ...p, title: e.target.value }))
+                }
+                className="w-full px-3 py-2 border border-slate-200 rounded-lg"
+              />
+            </div>
+            <div>
+              <label className="block font-bold text-slate-700 mb-1">
+                Caption
+              </label>
+              <textarea
+                rows={2}
+                value={editItem.caption || ""}
+                onChange={(e) =>
+                  setEditItem((p) => ({ ...p, caption: e.target.value }))
+                }
+                className="w-full px-3 py-2 border border-slate-200 rounded-lg"
+              />
+            </div>
+            <div>
+              <label className="block font-bold text-slate-700 mb-1">
+                Credit / Copyright Attribution
+              </label>
+              <input
+                type="text"
+                value={editItem.credit || ""}
+                onChange={(e) =>
+                  setEditItem((p) => ({ ...p, credit: e.target.value }))
+                }
+                placeholder="Photo by [Name] / The Binary Bulletin"
+                className="w-full px-3 py-2 border border-slate-200 rounded-lg"
+              />
+            </div>
+            <div>
+              <label className="block font-bold text-slate-700 mb-1">
+                Alt Text (Accessibility)
+              </label>
+              <input
+                type="text"
+                value={editItem.alt_text || ""}
+                onChange={(e) =>
+                  setEditItem((p) => ({ ...p, alt_text: e.target.value }))
+                }
+                className="w-full px-3 py-2 border border-slate-200 rounded-lg"
+              />
+            </div>
+            <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-3 border-t border-slate-100">
               <button
                 type="button"
                 onClick={() => setEditItem(null)}
-                className="p-2 text-slate-400 hover:text-slate-700 rounded-lg min-w-[40px] min-h-[40px] flex items-center justify-center"
-                aria-label="Close modal"
+                className="px-4 py-2.5 rounded-lg border border-slate-200 font-bold text-slate-600 min-h-[42px]"
               >
-                <X className="w-4 h-4" />
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="px-4 py-2.5 rounded-lg bg-[#7A1424] text-white font-bold hover:bg-[#A52A36] min-h-[42px]"
+              >
+                Save Metadata
               </button>
             </div>
-            <form onSubmit={handleSaveMetadata} className="p-5 space-y-3 text-xs overflow-y-auto">
-              <div>
-                <label className="block font-bold text-slate-700 mb-1">
-                  Title
-                </label>
-                <input
-                  type="text"
-                  value={editItem.title || ""}
-                  onChange={(e) =>
-                    setEditItem((p) => ({ ...p, title: e.target.value }))
-                  }
-                  className="w-full px-3 py-2 border border-slate-200 rounded-lg"
-                />
-              </div>
-              <div>
-                <label className="block font-bold text-slate-700 mb-1">
-                  Caption
-                </label>
-                <textarea
-                  rows={2}
-                  value={editItem.caption || ""}
-                  onChange={(e) =>
-                    setEditItem((p) => ({ ...p, caption: e.target.value }))
-                  }
-                  className="w-full px-3 py-2 border border-slate-200 rounded-lg"
-                />
-              </div>
-              <div>
-                <label className="block font-bold text-slate-700 mb-1">
-                  Credit / Copyright Attribution
-                </label>
-                <input
-                  type="text"
-                  value={editItem.credit || ""}
-                  onChange={(e) =>
-                    setEditItem((p) => ({ ...p, credit: e.target.value }))
-                  }
-                  placeholder="Photo by [Name] / The Binary Bulletin"
-                  className="w-full px-3 py-2 border border-slate-200 rounded-lg"
-                />
-              </div>
-              <div>
-                <label className="block font-bold text-slate-700 mb-1">
-                  Alt Text (Accessibility)
-                </label>
-                <input
-                  type="text"
-                  value={editItem.alt_text || ""}
-                  onChange={(e) =>
-                    setEditItem((p) => ({ ...p, alt_text: e.target.value }))
-                  }
-                  className="w-full px-3 py-2 border border-slate-200 rounded-lg"
-                />
-              </div>
-              <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-3 border-t border-slate-100">
-                <button
-                  type="button"
-                  onClick={() => setEditItem(null)}
-                  className="px-4 py-2.5 rounded-lg border border-slate-200 font-bold text-slate-600 min-h-[42px]"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="px-4 py-2.5 rounded-lg bg-[#7A1424] text-white font-bold hover:bg-[#A52A36] min-h-[42px]"
-                >
-                  Save Metadata
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
+          </form>
+        )}
+      </ResponsiveModal>
 
       {/* Safe Delete Confirmation Modal */}
-      {deleteTarget && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 flex items-end sm:items-center justify-center p-0 sm:p-4">
-          <div className="bg-white rounded-t-2xl sm:rounded-2xl max-w-md w-full p-5 sm:p-6 border border-slate-200 shadow-2xl">
-            <h3 className="text-base font-black text-slate-900 mb-2">
-              Delete Media File?
-            </h3>
+      <ResponsiveModal
+        isOpen={Boolean(deleteTarget)}
+        onClose={() => setDeleteTarget(null)}
+        title="Delete Media File?"
+        subtitle="Confirm Removal"
+        maxWidthClass="max-w-md"
+      >
+        {deleteTarget && (
+          <>
             {(usageMap[deleteTarget.file_url] || []).length > 0 ? (
               <div className="bg-red-50 border border-red-200 rounded-xl p-3 text-xs text-[#7A1424] mb-4">
                 <p className="font-bold flex items-center gap-1.5 mb-1">
@@ -786,9 +773,9 @@ export default function MediaLibrary() {
                   : "Delete Media"}
               </button>
             </div>
-          </div>
-        </div>
-      )}
+          </>
+        )}
+      </ResponsiveModal>
     </div>
   );
 }

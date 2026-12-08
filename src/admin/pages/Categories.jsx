@@ -4,6 +4,7 @@ import { supabase } from "../../lib/supabase";
 import { hasPermission } from "../../utils/rbac";
 import { slugify, logActivity } from "../../utils/cmsService";
 import { normalizeCategoryName } from "../../utils/editorial";
+import ResponsiveModal from "../../components/ResponsiveModal";
 import {
   Plus,
   Edit3,
@@ -11,7 +12,6 @@ import {
   FolderTree,
   CheckCircle2,
   AlertTriangle,
-  X,
   ArrowUp,
   ArrowDown,
 } from "lucide-react";
@@ -514,202 +514,190 @@ export default function Categories() {
       </div>
 
       {/* Add/Edit Modal */}
-      {modalOpen && (
-        <div className="fixed inset-0 z-50 bg-slate-900/50 flex items-end sm:items-center justify-center p-0 sm:p-4">
-          <div className="bg-white rounded-t-2xl sm:rounded-2xl max-w-lg w-full max-h-[92dvh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
-            <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
-              <h3 className="text-sm font-black text-slate-900">
-                {form.id ? "Edit Publication Section" : "Create Section"}
-              </h3>
-              <button
-                type="button"
-                onClick={() => setModalOpen(false)}
-                className="p-2 text-slate-400 hover:text-slate-700 rounded-lg min-w-[40px] min-h-[40px] flex items-center justify-center"
-                aria-label="Close modal"
-              >
-                <X className="w-4 h-4" />
-              </button>
+      <ResponsiveModal
+        isOpen={modalOpen}
+        onClose={() => setModalOpen(false)}
+        title={form.id ? "Edit Publication Section" : "Create Section"}
+        subtitle="Sections & Desks"
+        maxWidthClass="max-w-lg"
+      >
+        <form onSubmit={handleSave} className="space-y-3.5 text-xs">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="block font-bold text-slate-700 mb-1">
+                Section Name *
+              </label>
+              <input
+                type="text"
+                required
+                value={form.name}
+                onChange={(e) =>
+                  setForm((p) => ({
+                    ...p,
+                    name: e.target.value,
+                    slug: p.id ? p.slug : slugify(e.target.value),
+                  }))
+                }
+                className="w-full px-3 py-2 border border-slate-200 rounded-lg"
+              />
             </div>
-            <form onSubmit={handleSave} className="p-5 space-y-3.5 text-xs overflow-y-auto">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="block font-bold text-slate-700 mb-1">
-                    Section Name *
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={form.name}
-                    onChange={(e) =>
-                      setForm((p) => ({
-                        ...p,
-                        name: e.target.value,
-                        slug: p.id ? p.slug : slugify(e.target.value),
-                      }))
-                    }
-                    className="w-full px-3 py-2 border border-slate-200 rounded-lg"
-                  />
-                </div>
-                <div>
-                  <label className="block font-bold text-slate-700 mb-1">
-                    Slug
-                  </label>
-                  <input
-                    type="text"
-                    value={form.slug}
-                    onChange={(e) =>
-                      setForm((p) => ({ ...p, slug: slugify(e.target.value) }))
-                    }
-                    className="w-full px-3 py-2 border border-slate-200 rounded-lg font-mono"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block font-bold text-slate-700 mb-1">
-                  Description
-                </label>
-                <textarea
-                  rows={2}
-                  value={form.description}
-                  onChange={(e) =>
-                    setForm((p) => ({ ...p, description: e.target.value }))
-                  }
-                  className="w-full px-3 py-2 border border-slate-200 rounded-lg"
-                />
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="block font-bold text-slate-700 mb-1">
-                    Section Editor
-                  </label>
-                  <select
-                    value={form.assigned_editor_id}
-                    onChange={(e) =>
-                      setForm((p) => ({
-                        ...p,
-                        assigned_editor_id: e.target.value,
-                      }))
-                    }
-                    className="w-full px-3 py-2 border border-slate-200 rounded-lg bg-white"
-                  >
-                    <option value="">Unassigned</option>
-                    {profiles.map((p) => (
-                      <option key={p.id} value={p.id}>
-                        {p.full_name || p.email}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block font-bold text-slate-700 mb-1">
-                    Display Order
-                  </label>
-                  <input
-                    type="number"
-                    value={form.sort_order}
-                    onChange={(e) =>
-                      setForm((p) => ({ ...p, sort_order: e.target.value }))
-                    }
-                    className="w-full px-3 py-2 border border-slate-200 rounded-lg"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block font-bold text-slate-700 mb-1">
-                  Featured Banner URL (Optional)
-                </label>
-                <input
-                  type="url"
-                  value={form.featured_image}
-                  onChange={(e) =>
-                    setForm((p) => ({ ...p, featured_image: e.target.value }))
-                  }
-                  placeholder="https://..."
-                  className="w-full px-3 py-2 border border-slate-200 rounded-lg"
-                />
-              </div>
-
-              <div className="flex flex-wrap items-center gap-4 sm:gap-6 pt-1">
-                <label className="flex items-center gap-2 font-semibold text-slate-700 min-h-[36px]">
-                  <input
-                    type="checkbox"
-                    checked={form.is_active}
-                    onChange={(e) =>
-                      setForm((p) => ({ ...p, is_active: e.target.checked }))
-                    }
-                  />
-                  Active Section
-                </label>
-                <label className="flex items-center gap-2 font-semibold text-slate-700 min-h-[36px]">
-                  <input
-                    type="checkbox"
-                    checked={form.allow_comments}
-                    onChange={(e) =>
-                      setForm((p) => ({
-                        ...p,
-                        allow_comments: e.target.checked,
-                      }))
-                    }
-                  />
-                  Allow Reader Comments
-                </label>
-              </div>
-
-              <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-3 border-t border-slate-100">
-                <button
-                  type="button"
-                  onClick={() => setModalOpen(false)}
-                  className="px-4 py-2.5 rounded-lg border border-slate-200 font-bold text-slate-600 min-h-[42px]"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={saving}
-                  className="px-4 py-2.5 rounded-lg bg-[#7A1424] text-white font-bold hover:bg-[#A52A36] disabled:opacity-50 min-h-[42px]"
-                >
-                  {saving ? "Saving..." : "Save Section"}
-                </button>
-              </div>
-            </form>
+            <div>
+              <label className="block font-bold text-slate-700 mb-1">
+                Slug
+              </label>
+              <input
+                type="text"
+                value={form.slug}
+                onChange={(e) =>
+                  setForm((p) => ({ ...p, slug: slugify(e.target.value) }))
+                }
+                className="w-full px-3 py-2 border border-slate-200 rounded-lg font-mono"
+              />
+            </div>
           </div>
-        </div>
-      )}
+
+          <div>
+            <label className="block font-bold text-slate-700 mb-1">
+              Description
+            </label>
+            <textarea
+              rows={2}
+              value={form.description}
+              onChange={(e) =>
+                setForm((p) => ({ ...p, description: e.target.value }))
+              }
+              className="w-full px-3 py-2 border border-slate-200 rounded-lg"
+            />
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="block font-bold text-slate-700 mb-1">
+                Section Editor
+              </label>
+              <select
+                value={form.assigned_editor_id}
+                onChange={(e) =>
+                  setForm((p) => ({
+                    ...p,
+                    assigned_editor_id: e.target.value,
+                  }))
+                }
+                className="w-full px-3 py-2 border border-slate-200 rounded-lg bg-white"
+              >
+                <option value="">Unassigned</option>
+                {profiles.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.full_name || p.email}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label className="block font-bold text-slate-700 mb-1">
+                Display Order
+              </label>
+              <input
+                type="number"
+                value={form.sort_order}
+                onChange={(e) =>
+                  setForm((p) => ({ ...p, sort_order: e.target.value }))
+                }
+                className="w-full px-3 py-2 border border-slate-200 rounded-lg"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="block font-bold text-slate-700 mb-1">
+              Featured Banner URL (Optional)
+            </label>
+            <input
+              type="url"
+              value={form.featured_image}
+              onChange={(e) =>
+                setForm((p) => ({ ...p, featured_image: e.target.value }))
+              }
+              placeholder="https://..."
+              className="w-full px-3 py-2 border border-slate-200 rounded-lg"
+            />
+          </div>
+
+          <div className="flex flex-wrap items-center gap-4 sm:gap-6 pt-1">
+            <label className="flex items-center gap-2 font-semibold text-slate-700 min-h-[36px]">
+              <input
+                type="checkbox"
+                checked={form.is_active}
+                onChange={(e) =>
+                  setForm((p) => ({ ...p, is_active: e.target.checked }))
+                }
+              />
+              Active Section
+            </label>
+            <label className="flex items-center gap-2 font-semibold text-slate-700 min-h-[36px]">
+              <input
+                type="checkbox"
+                checked={form.allow_comments}
+                onChange={(e) =>
+                  setForm((p) => ({
+                    ...p,
+                    allow_comments: e.target.checked,
+                  }))
+                }
+              />
+              Allow Reader Comments
+            </label>
+          </div>
+
+          <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-3 border-t border-slate-100">
+            <button
+              type="button"
+              onClick={() => setModalOpen(false)}
+              className="px-4 py-2.5 rounded-lg border border-slate-200 font-bold text-slate-600 min-h-[42px]"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={saving}
+              className="px-4 py-2.5 rounded-lg bg-[#7A1424] text-white font-bold hover:bg-[#A52A36] disabled:opacity-50 min-h-[42px]"
+            >
+              {saving ? "Saving..." : "Save Section"}
+            </button>
+          </div>
+        </form>
+      </ResponsiveModal>
 
       {/* Delete Confirmation */}
-      {deleteTarget && (
-        <div className="fixed inset-0 z-50 bg-slate-900/50 flex items-end sm:items-center justify-center p-0 sm:p-4">
-          <div className="bg-white rounded-t-2xl sm:rounded-2xl max-w-md w-full p-5 sm:p-6 border border-slate-200 shadow-xl">
-            <h3 className="text-base font-black text-slate-900 mb-2">
-              Delete Section?
-            </h3>
-            <p className="text-xs text-slate-600 mb-5">
-              Delete <strong>{deleteTarget.name}</strong>? Existing articles
-              using this section label will keep their text category field.
-            </p>
-            <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setDeleteTarget(null)}
-                className="px-4 py-2.5 rounded-lg border border-slate-200 text-xs font-bold text-slate-700 min-h-[42px]"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={handleDelete}
-                className="px-4 py-2.5 rounded-lg bg-red-600 text-white text-xs font-bold min-h-[42px]"
-              >
-                Delete
-              </button>
-            </div>
-          </div>
+      <ResponsiveModal
+        isOpen={Boolean(deleteTarget)}
+        onClose={() => setDeleteTarget(null)}
+        title="Delete Section?"
+        subtitle="Confirm Removal"
+        maxWidthClass="max-w-md"
+      >
+        <p className="text-xs text-slate-600 mb-5">
+          Delete <strong>{deleteTarget?.name}</strong>? Existing articles
+          using this section label will keep their text category field.
+        </p>
+        <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2">
+          <button
+            type="button"
+            onClick={() => setDeleteTarget(null)}
+            className="px-4 py-2.5 rounded-lg border border-slate-200 text-xs font-bold text-slate-700 min-h-[42px]"
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            onClick={handleDelete}
+            className="px-4 py-2.5 rounded-lg bg-red-600 text-white text-xs font-bold min-h-[42px]"
+          >
+            Delete
+          </button>
         </div>
-      )}
+      </ResponsiveModal>
     </div>
   );
 }

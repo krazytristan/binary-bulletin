@@ -36,15 +36,11 @@ export function resolveObjectFit({
   }
 
   // Full-visibility contexts never crop or cut off uploaded visuals
-  if (["article", "preview", "lightbox", "hero", "inline"].includes(mode)) {
+  if (["article", "preview", "lightbox", "inline"].includes(mode)) {
     return "contain";
   }
 
-  // Portrait posters/pubmats in general cards automatically preserve full details
-  if (mode === "card" && orientation === "portrait") {
-    return "contain";
-  }
-
+  // Card, hero, thumbnail, and avatar frames fill their frame cleanly
   return "cover";
 }
 

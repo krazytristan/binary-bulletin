@@ -11,6 +11,7 @@ import { formatDate } from "../../utils/editorial";
 import { logActivity } from "../../utils/cmsService";
 import SmartImage from "../../components/SmartImage";
 import ResponsiveFilterBar from "../../components/ResponsiveFilterBar";
+import ResponsiveModal from "../../components/ResponsiveModal";
 import {
   Users as UsersIcon,
   Shield,
@@ -19,7 +20,6 @@ import {
   Activity,
   CheckCircle2,
   AlertTriangle,
-  X,
   UserCheck,
   UserX,
 } from "lucide-react";
@@ -612,211 +612,187 @@ export default function Users() {
       </div>
 
       {/* Edit User Modal */}
-      {editUser && (
-        <div className="fixed inset-0 z-50 bg-slate-900/50 flex items-end sm:items-center justify-center p-0 sm:p-4">
-          <div className="bg-white rounded-t-2xl sm:rounded-2xl max-w-lg w-full max-h-[92dvh] overflow-y-auto shadow-2xl border border-slate-200">
-            <div className="sticky top-0 z-10 bg-white px-5 py-4 border-b border-slate-200 flex items-center justify-between">
-              <h3 className="text-sm font-black text-slate-900">
-                Manage Staff Account
-              </h3>
+      <ResponsiveModal
+        isOpen={Boolean(editUser)}
+        onClose={() => setEditUser(null)}
+        title="Manage Staff Account"
+        subtitle="Users & Roles"
+        maxWidthClass="max-w-lg"
+      >
+        {editUser && (
+          <form onSubmit={handleSaveUser} className="space-y-3.5 text-xs">
+            <div>
+              <label className="block font-bold text-slate-700 mb-1">
+                Full Name
+              </label>
+              <input
+                type="text"
+                required
+                value={editUser.full_name || ""}
+                onChange={(e) =>
+                  setEditUser((p) => ({ ...p, full_name: e.target.value }))
+                }
+                className="w-full px-3 py-2 border border-slate-200 rounded-lg"
+              />
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block font-bold text-slate-700 mb-1">
+                  Editorial Role
+                </label>
+                <select
+                  value={editUser.normalizedRole}
+                  onChange={(e) =>
+                    setEditUser((p) => ({
+                      ...p,
+                      normalizedRole: e.target.value,
+                    }))
+                  }
+                  className="w-full px-3 py-2 border border-slate-200 rounded-lg bg-white"
+                >
+                  {EDITORIAL_ROLES.map((r) => (
+                    <option key={r} value={r}>
+                      {r}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="block font-bold text-slate-700 mb-1">
+                  Assigned Desk / Section
+                </label>
+                <select
+                  value={editUser.assigned_section}
+                  onChange={(e) =>
+                    setEditUser((p) => ({
+                      ...p,
+                      assigned_section: e.target.value,
+                    }))
+                  }
+                  className="w-full px-3 py-2 border border-slate-200 rounded-lg bg-white"
+                >
+                  <option value="">All / General</option>
+                  {categories.map((c) => (
+                    <option key={c.name} value={c.name}>
+                      {c.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label className="block font-bold text-slate-700 mb-1">
+                Contributor Bio
+              </label>
+              <textarea
+                rows={2}
+                value={editUser.bio}
+                onChange={(e) =>
+                  setEditUser((p) => ({ ...p, bio: e.target.value }))
+                }
+                placeholder="Short editorial biography or beat description..."
+                className="w-full px-3 py-2 border border-slate-200 rounded-lg"
+              />
+            </div>
+
+            <label className="flex items-center gap-2 font-semibold text-slate-700">
+              <input
+                type="checkbox"
+                checked={editUser.is_active}
+                onChange={(e) =>
+                  setEditUser((p) => ({ ...p, is_active: e.target.checked }))
+                }
+              />
+              Account Active (can access Admin Dashboard)
+            </label>
+
+            <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-3 border-t border-slate-100">
               <button
                 type="button"
                 onClick={() => setEditUser(null)}
-                className="p-1 text-slate-400"
+                className="px-4 py-2.5 rounded-lg border border-slate-200 font-bold text-slate-600 min-h-[42px]"
               >
-                <X className="w-4 h-4" />
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={saving}
+                className="px-4 py-2.5 rounded-lg bg-[#7A1424] text-white font-bold hover:bg-[#A52A36] disabled:opacity-50 min-h-[42px]"
+              >
+                {saving ? "Saving..." : "Save Changes"}
               </button>
             </div>
-
-            <form onSubmit={handleSaveUser} className="p-5 space-y-3.5 text-xs">
-              <div>
-                <label className="block font-bold text-slate-700 mb-1">
-                  Full Name
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={editUser.full_name || ""}
-                  onChange={(e) =>
-                    setEditUser((p) => ({ ...p, full_name: e.target.value }))
-                  }
-                  className="w-full px-3 py-2 border border-slate-200 rounded-lg"
-                />
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="block font-bold text-slate-700 mb-1">
-                    Editorial Role
-                  </label>
-                  <select
-                    value={editUser.normalizedRole}
-                    onChange={(e) =>
-                      setEditUser((p) => ({
-                        ...p,
-                        normalizedRole: e.target.value,
-                      }))
-                    }
-                    className="w-full px-3 py-2 border border-slate-200 rounded-lg bg-white"
-                  >
-                    {EDITORIAL_ROLES.map((r) => (
-                      <option key={r} value={r}>
-                        {r}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block font-bold text-slate-700 mb-1">
-                    Assigned Desk / Section
-                  </label>
-                  <select
-                    value={editUser.assigned_section}
-                    onChange={(e) =>
-                      setEditUser((p) => ({
-                        ...p,
-                        assigned_section: e.target.value,
-                      }))
-                    }
-                    className="w-full px-3 py-2 border border-slate-200 rounded-lg bg-white"
-                  >
-                    <option value="">All / General</option>
-                    {categories.map((c) => (
-                      <option key={c.name} value={c.name}>
-                        {c.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-
-              <div>
-                <label className="block font-bold text-slate-700 mb-1">
-                  Contributor Bio
-                </label>
-                <textarea
-                  rows={2}
-                  value={editUser.bio}
-                  onChange={(e) =>
-                    setEditUser((p) => ({ ...p, bio: e.target.value }))
-                  }
-                  placeholder="Short editorial biography or beat description..."
-                  className="w-full px-3 py-2 border border-slate-200 rounded-lg"
-                />
-              </div>
-
-              <label className="flex items-center gap-2 font-semibold text-slate-700">
-                <input
-                  type="checkbox"
-                  checked={editUser.is_active}
-                  onChange={(e) =>
-                    setEditUser((p) => ({ ...p, is_active: e.target.checked }))
-                  }
-                />
-                Account Active (can access Admin Dashboard)
-              </label>
-
-              <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-3 border-t border-slate-100">
-                <button
-                  type="button"
-                  onClick={() => setEditUser(null)}
-                  className="px-4 py-2.5 rounded-lg border border-slate-200 font-bold text-slate-600 min-h-[42px]"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={saving}
-                  className="px-4 py-2.5 rounded-lg bg-[#7A1424] text-white font-bold hover:bg-[#A52A36] disabled:opacity-50 min-h-[42px]"
-                >
-                  {saving ? "Saving..." : "Save Changes"}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
+          </form>
+        )}
+      </ResponsiveModal>
 
       {/* Contributor Activity Drawer/Modal */}
-      {activityUser && (
-        <div className="fixed inset-0 z-50 bg-slate-900/50 flex items-end sm:items-center justify-center p-0 sm:p-4">
-          <div className="bg-white rounded-t-2xl sm:rounded-2xl max-w-xl w-full max-h-[90dvh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
-            <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
-              <div className="min-w-0 pr-2">
-                <h3 className="text-sm font-black text-slate-900 truncate">
-                  Contributor Activity: {activityUser.full_name || activityUser.email}
-                </h3>
-                <p className="text-[11px] text-slate-500">
-                  {normalizeRole(activityUser.role)} &middot;{" "}
-                  {activityUser.assigned_section || "General Desk"}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setActivityUser(null)}
-                className="p-2 text-slate-400 hover:text-slate-700 rounded-lg min-w-[40px] min-h-[40px] flex items-center justify-center shrink-0"
-                aria-label="Close activity"
-              >
-                <X className="w-4 h-4" />
-              </button>
+      <ResponsiveModal
+        isOpen={Boolean(activityUser)}
+        onClose={() => setActivityUser(null)}
+        title={activityUser ? `Contributor Activity: ${activityUser.full_name || activityUser.email}` : ""}
+        subtitle={activityUser ? `${normalizeRole(activityUser.role)} · ${activityUser.assigned_section || "General Desk"}` : ""}
+        maxWidthClass="max-w-xl"
+      >
+        {activityUser && (
+          <div className="space-y-4 text-xs">
+            <div>
+              <h4 className="font-bold text-slate-900 mb-2">
+                Articles Contributed ({getUserArticles(activityUser).length})
+              </h4>
+              {getUserArticles(activityUser).length === 0 ? (
+                <p className="text-slate-500">No articles attributed yet.</p>
+              ) : (
+                <div className="space-y-1.5">
+                  {getUserArticles(activityUser).map((a) => (
+                    <div
+                      key={a.id}
+                      className="p-2.5 rounded-lg border border-slate-100 bg-slate-50 flex items-center justify-between"
+                    >
+                      <span className="font-semibold text-slate-800 truncate pr-2">
+                        {a.title}
+                      </span>
+                      <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-white border border-slate-200 shrink-0">
+                        {a.status} &middot; {a.views || 0} views
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
-            <div className="p-5 overflow-y-auto space-y-4 text-xs">
-              <div>
-                <h4 className="font-bold text-slate-900 mb-2">
-                  Articles Contributed ({getUserArticles(activityUser).length})
-                </h4>
-                {getUserArticles(activityUser).length === 0 ? (
-                  <p className="text-slate-500">No articles attributed yet.</p>
-                ) : (
-                  <div className="space-y-1.5">
-                    {getUserArticles(activityUser).map((a) => (
+
+            <div>
+              <h4 className="font-bold text-slate-900 mb-2">
+                Recent Audit Actions
+              </h4>
+              {logs.filter((l) => l.user_id === activityUser.id).length ===
+              0 ? (
+                <p className="text-slate-500">No logged actions yet.</p>
+              ) : (
+                <div className="space-y-1.5">
+                  {logs
+                    .filter((l) => l.user_id === activityUser.id)
+                    .slice(0, 10)
+                    .map((l) => (
                       <div
-                        key={a.id}
-                        className="p-2.5 rounded-lg border border-slate-100 bg-slate-50 flex items-center justify-between"
+                        key={l.id}
+                        className="p-2 rounded border border-slate-100 flex items-center justify-between gap-2"
                       >
-                        <span className="font-semibold text-slate-800 truncate pr-2">
-                          {a.title}
-                        </span>
-                        <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-white border border-slate-200 shrink-0">
-                          {a.status} &middot; {a.views || 0} views
+                        <span className="text-slate-700">{l.action}</span>
+                        <span className="text-[10px] text-slate-400 shrink-0">
+                          {formatDate(l.created_at, { short: true })}
                         </span>
                       </div>
                     ))}
-                  </div>
-                )}
-              </div>
-
-              <div>
-                <h4 className="font-bold text-slate-900 mb-2">
-                  Recent Audit Actions
-                </h4>
-                {logs.filter((l) => l.user_id === activityUser.id).length ===
-                0 ? (
-                  <p className="text-slate-500">No logged actions yet.</p>
-                ) : (
-                  <div className="space-y-1.5">
-                    {logs
-                      .filter((l) => l.user_id === activityUser.id)
-                      .slice(0, 10)
-                      .map((l) => (
-                        <div
-                          key={l.id}
-                          className="p-2 rounded border border-slate-100 flex items-center justify-between gap-2"
-                        >
-                          <span className="text-slate-700">{l.action}</span>
-                          <span className="text-[10px] text-slate-400 shrink-0">
-                            {formatDate(l.created_at, { short: true })}
-                          </span>
-                        </div>
-                      ))}
-                  </div>
-                )}
-              </div>
+                </div>
+              )}
             </div>
           </div>
-        </div>
-      )}
+        )}
+      </ResponsiveModal>
     </div>
   );
 }

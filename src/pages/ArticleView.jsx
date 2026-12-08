@@ -23,10 +23,6 @@ import {
   User,
   TrendingUp,
   BookOpen,
-  Maximize2,
-  Minimize2,
-  Printer,
-  Type,
 } from "lucide-react";
 import {
   formatDate,
@@ -120,20 +116,7 @@ export default function ArticleView() {
   const [copied, setCopied] = useState(false);
   const [lightboxImage, setLightboxImage] = useState(null);
   const [readProgress, setReadProgress] = useState(0);
-  const [readingMode, setReadingMode] = useState(false);
-  const [fontScale, setFontScale] = useState(() => localStorage.getItem("bb_reader_font") || "md");
-
-  const updateFontScale = (scale) => {
-    setFontScale(scale);
-    localStorage.setItem("bb_reader_font", scale);
-  };
-
-  const fontSizeClass = {
-    sm: "text-sm sm:text-[15px] leading-[1.75]",
-    md: "text-base sm:text-[17px] leading-[1.85]",
-    lg: "text-lg sm:text-[19px] leading-[1.9]",
-    xl: "text-xl sm:text-[21px] leading-[1.95]",
-  }[fontScale] || "text-base sm:text-[17px] leading-[1.85]";
+  const fontSizeClass = "text-base sm:text-[17px] leading-[1.85]";
 
   const [correctionModalOpen, setCorrectionModalOpen] = useState(false);
   const [correctionForm, setCorrectionForm] = useState({
@@ -478,62 +461,12 @@ export default function ArticleView() {
               All Archives
             </Link>
           </div>
-
-          {/* READER TOOLS: FONT SIZE, READING MODE, PRINT */}
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="inline-flex items-center border border-gray-300 bg-white" title="Adjust reading font size">
-              <span className="px-2 text-gray-400 hidden xs:inline-flex items-center">
-                <Type size={13} />
-              </span>
-              {[
-                { id: "sm", label: "A-" },
-                { id: "md", label: "A" },
-                { id: "lg", label: "A+" },
-                { id: "xl", label: "A++" },
-              ].map((opt) => (
-                <button
-                  key={opt.id}
-                  type="button"
-                  onClick={() => updateFontScale(opt.id)}
-                  className={`px-2.5 py-1.5 text-[11px] font-bold transition min-h-[36px] ${
-                    fontScale === opt.id
-                      ? "bg-[#7A1424] text-white"
-                      : "text-[#20232A] hover:bg-transparent"
-                  }`}
-                >
-                  {opt.label}
-                </button>
-              ))}
-            </div>
-
-            <button
-              type="button"
-              onClick={() => setReadingMode((prev) => !prev)}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider border transition min-h-[36px] ${
-                readingMode
-                  ? "bg-[#20232A] text-white border-[#20232A]"
-                  : "bg-white text-[#20232A] border-gray-300 hover:border-[#7A1424]"
-              }`}
-            >
-              {readingMode ? <Minimize2 size={13} /> : <Maximize2 size={13} />}
-              <span>{readingMode ? "Exit Focus" : "Reading Mode"}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => window.print()}
-              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider border border-gray-300 bg-white text-[#20232A] hover:border-[#7A1424] transition min-h-[36px]"
-              title="Print Edition"
-            >
-              <Printer size={13} /> Print
-            </button>
-          </div>
         </div>
 
-        {/* RESPONSIVE GRID: CENTERED FOCUS MODE OR 12-COLUMN EDITORIAL LAYOUT */}
-        <div className={readingMode ? "max-w-[74ch] mx-auto" : "grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start"}>
+        {/* RESPONSIVE 12-COLUMN EDITORIAL LAYOUT */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
           {/* MAIN ARTICLE COLUMN */}
-          <div className={`${readingMode ? "w-full" : "lg:col-span-8"} space-y-8 min-w-0`}>
+          <div className="lg:col-span-8 space-y-8 min-w-0">
             <article className="glass-panel rounded-xl p-4 sm:p-8 lg:p-10 space-y-6 overflow-hidden">
               {/* CATEGORY, EDITORIAL APPROACH & FACT-CHECK */}
               <div className="flex flex-wrap items-center gap-2">
@@ -672,15 +605,15 @@ export default function ArticleView() {
                 </blockquote>
               )}
 
-              {/* COMPLETE ARTICLE BODY (SUPPORTS BOTH SANITIZED HTML AND MARKDOWN/PLAIN TEXT) */}
+              {/* COMPLETE ARTICLE BODY (RESPONSIVE TWO-COLUMN ON LARGE SCREENS) */}
               {contentIsHtml ? (
                 <div
-                  className={`prose-editorial space-y-4 max-w-[68ch] font-sans ${fontSizeClass} text-[#20232A] break-words [&_h2]:font-serif [&_h2]:font-black [&_h2]:text-xl sm:[&_h2]:text-2xl [&_h2]:text-[#7A1424] [&_h2]:pt-4 [&_h3]:font-serif [&_h3]:font-bold [&_h3]:text-lg sm:[&_h3]:text-xl [&_blockquote]:border-l-4 [&_blockquote]:border-[#7A1424] [&_blockquote]:pl-4 [&_blockquote]:italic [&_blockquote]:font-serif [&_ul]:list-disc [&_ul]:ml-5 [&_ol]:list-decimal [&_ol]:ml-5 [&_a]:text-[#7A1424] [&_a]:underline [&_img]:max-w-full [&_img]:h-auto`}
+                  className={`prose-editorial space-y-4 w-full lg:columns-2 lg:gap-8 font-sans ${fontSizeClass} text-[#20232A] break-words [&_h2]:font-serif [&_h2]:font-black [&_h2]:text-xl sm:[&_h2]:text-2xl [&_h2]:text-[#7A1424] [&_h2]:pt-4 [&_h2]:break-after-avoid [&_h3]:font-serif [&_h3]:font-bold [&_h3]:text-lg sm:[&_h3]:text-xl [&_h3]:break-after-avoid [&_blockquote]:border-l-4 [&_blockquote]:border-[#7A1424] [&_blockquote]:pl-4 [&_blockquote]:italic [&_blockquote]:font-serif [&_blockquote]:break-inside-avoid [&_figure]:break-inside-avoid [&_ul]:list-disc [&_ul]:ml-5 [&_ol]:list-decimal [&_ol]:ml-5 [&_a]:text-[#7A1424] [&_a]:underline [&_img]:max-w-full [&_img]:h-auto [&_img]:object-contain`}
                   dangerouslySetInnerHTML={{ __html: sanitizedHtml }}
                 />
               ) : (
                 <div
-                  className={`space-y-5 max-w-[68ch] break-words ${
+                  className={`space-y-5 w-full lg:columns-2 lg:gap-8 break-words ${
                     isLiterary
                       ? "font-serif italic text-base sm:text-xl leading-[2.0] text-[#20232A] whitespace-pre-line bg-transparent/60 p-4 sm:p-8 border-l-4 border-[#7A1424]"
                       : `font-sans ${fontSizeClass} text-[#20232A]`
@@ -927,8 +860,7 @@ export default function ArticleView() {
             )}
           </div>
 
-          {!readingMode && (
-            <aside className="lg:col-span-4 space-y-6 lg:sticky lg:top-20 no-print">
+          <aside className="lg:col-span-4 space-y-6 lg:sticky lg:top-20 no-print">
             {/* RELATED STORIES */}
             {related.length > 0 && (
               <div className="glass-panel rounded-xl p-5">
@@ -1003,7 +935,6 @@ export default function ArticleView() {
               </div>
             )}
           </aside>
-          )}
         </div>
       </main>
 

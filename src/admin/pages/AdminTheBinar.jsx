@@ -3,7 +3,8 @@ import { useOutletContext } from "react-router-dom";
 import { supabase } from "../../lib/supabase";
 import { hasPermission } from "../../utils/rbac";
 import { logActivity } from "../../utils/cmsService";
-import { Trash2, Plus, Video, Link as LinkIcon, X, Loader2 } from "lucide-react";
+import { Trash2, Plus, Video, Link as LinkIcon, Loader2 } from "lucide-react";
+import ResponsiveModal from "../../components/ResponsiveModal";
 
 export default function AdminTheBinar() {
   const { user, profile, role = "Staff Writer" } = useOutletContext() || {};
@@ -221,97 +222,97 @@ export default function AdminTheBinar() {
       )}
 
       {/* MODAL */}
-      {modalOpen && (
-        <div className="fixed inset-0 bg-[#7A1424]/60 backdrop-blur-sm flex justify-center items-end sm:items-center z-50 p-0 sm:p-4">
-          <div className="bg-white p-5 sm:p-8 rounded-t-2xl sm:rounded-none w-full max-w-lg animate-in zoom-in-95 duration-200 overflow-y-auto max-h-[92dvh]">
-            <div className="flex justify-between items-center mb-6">
-              <h2 className="text-2xl font-black text-gray-900">Add Video Content</h2>
-              <button onClick={() => setModalOpen(false)} className="text-gray-400 hover:text-gray-600"><X /></button>
-            </div>
-
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div className="space-y-1">
-                <label className="text-xs font-bold text-gray-400 uppercase ml-1">Title</label>
-                <input
-                  required
-                  placeholder="Enter video headline"
-                  value={form.title}
-                  onChange={(e) => setForm({ ...form, title: e.target.value })}
-                  className="w-full border-gray-100 bg-gray-50 p-3 rounded-none focus:ring-2 focus:ring-black outline-none border transition"
-                />
-              </div>
-
-              <div className="space-y-1">
-                <label className="text-xs font-bold text-gray-400 uppercase ml-1">Excerpt</label>
-                <textarea
-                  placeholder="Short description..."
-                  value={form.excerpt}
-                  onChange={(e) => setForm({ ...form, excerpt: e.target.value })}
-                  className="w-full border-gray-100 bg-gray-50 p-3 rounded-none focus:ring-2 focus:ring-black outline-none border h-20 transition"
-                />
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="space-y-1">
-                    <label className="text-xs font-bold text-gray-400 uppercase ml-1">Author</label>
-                    <input
-                        placeholder="Name"
-                        value={form.author_name}
-                        onChange={(e) => setForm({ ...form, author_name: e.target.value })}
-                        className="w-full border-gray-100 bg-gray-50 p-3 rounded-none focus:ring-2 focus:ring-black outline-none border transition"
-                    />
-                </div>
-                <div className="space-y-1">
-                    <label className="text-xs font-bold text-gray-400 uppercase ml-1 flex items-center gap-1"><LinkIcon size={12}/> Link</label>
-                    <input
-                        placeholder="YouTube/Vimeo URL"
-                        value={form.video_url}
-                        onChange={(e) => {
-                            setForm({ ...form, video_url: e.target.value });
-                            setFile(null); // Clear file if URL is typed
-                            setPreview("");
-                        }}
-                        className="w-full border-gray-100 bg-gray-50 p-3 rounded-none focus:ring-2 focus:ring-black outline-none border transition"
-                    />
-                </div>
-              </div>
-
-              <div className="relative border-2 border-dashed border-gray-100 rounded-none p-4 bg-gray-50 text-center">
-                <input type="file" accept="video/*" onChange={handleFile} className="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
-                <div className="text-sm text-gray-500">
-                  <Video className="mx-auto mb-2 text-gray-400" />
-                  {file ? <span className="text-[#7A1424] font-bold">{file.name}</span> : "Click to upload video file instead"}
-                </div>
-              </div>
-
-              {preview && (
-                <video src={preview} className="h-32 w-full rounded-none object-cover bg-[#7A1424]" />
-              )}
-
-              <button
-                disabled={loading}
-                className="w-full bg-[#7A1424] text-white py-4 rounded-none font-bold flex items-center justify-center gap-3 hover:bg-gray-800 transition disabled:bg-gray-300  shadow-red-100 mt-4"
-              >
-                {loading ? <Loader2 className="animate-spin" /> : "Publish Video"}
-              </button>
-            </form>
+      <ResponsiveModal
+        isOpen={modalOpen}
+        onClose={() => setModalOpen(false)}
+        title="Add Video Content"
+        subtitle="The Binar Broadcast"
+        maxWidthClass="max-w-lg"
+      >
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div className="space-y-1">
+            <label className="text-xs font-bold text-gray-400 uppercase ml-1">Title</label>
+            <input
+              required
+              placeholder="Enter video headline"
+              value={form.title}
+              onChange={(e) => setForm({ ...form, title: e.target.value })}
+              className="w-full border-gray-200 bg-gray-50 p-3 rounded-lg focus:ring-2 focus:ring-[#7A1424]/20 outline-none border transition"
+            />
           </div>
-        </div>
-      )}
+
+          <div className="space-y-1">
+            <label className="text-xs font-bold text-gray-400 uppercase ml-1">Excerpt</label>
+            <textarea
+              placeholder="Short description..."
+              value={form.excerpt}
+              onChange={(e) => setForm({ ...form, excerpt: e.target.value })}
+              className="w-full border-gray-200 bg-gray-50 p-3 rounded-lg focus:ring-2 focus:ring-[#7A1424]/20 outline-none border h-20 transition"
+            />
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="space-y-1">
+              <label className="text-xs font-bold text-gray-400 uppercase ml-1">Author</label>
+              <input
+                placeholder="Name"
+                value={form.author_name}
+                onChange={(e) => setForm({ ...form, author_name: e.target.value })}
+                className="w-full border-gray-200 bg-gray-50 p-3 rounded-lg focus:ring-2 focus:ring-[#7A1424]/20 outline-none border transition"
+              />
+            </div>
+            <div className="space-y-1">
+              <label className="text-xs font-bold text-gray-400 uppercase ml-1 flex items-center gap-1"><LinkIcon size={12}/> Link</label>
+              <input
+                placeholder="YouTube/Vimeo URL"
+                value={form.video_url}
+                onChange={(e) => {
+                  setForm({ ...form, video_url: e.target.value });
+                  setFile(null);
+                  setPreview("");
+                }}
+                className="w-full border-gray-200 bg-gray-50 p-3 rounded-lg focus:ring-2 focus:ring-[#7A1424]/20 outline-none border transition"
+              />
+            </div>
+          </div>
+
+          <div className="relative border-2 border-dashed border-gray-200 rounded-xl p-4 bg-gray-50 text-center">
+            <input type="file" accept="video/*" onChange={handleFile} className="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
+            <div className="text-sm text-gray-500">
+              <Video className="mx-auto mb-2 text-gray-400" />
+              {file ? <span className="text-[#7A1424] font-bold">{file.name}</span> : "Click to upload video file instead"}
+            </div>
+          </div>
+
+          {preview && (
+            <video src={preview} className="h-32 w-full rounded-lg object-cover bg-[#7A1424]" />
+          )}
+
+          <button
+            disabled={loading}
+            className="w-full bg-[#7A1424] text-white py-3.5 rounded-lg font-bold flex items-center justify-center gap-3 hover:bg-[#5E0E1B] transition disabled:bg-gray-300 mt-4"
+          >
+            {loading ? <Loader2 className="animate-spin" /> : "Publish Video"}
+          </button>
+        </form>
+      </ResponsiveModal>
 
       {/* DELETE MODAL */}
-      {deleteId && (
-        <div className="fixed inset-0 bg-[#7A1424]/60 flex justify-center items-center z-[60] p-4">
-          <div className="bg-white p-8 rounded-none max-w-sm w-full text-center ">
-            <h2 className="text-xl font-bold text-gray-900 mb-2">Delete Video?</h2>
-            <p className="text-gray-500 mb-6">This action is permanent and will remove the video from the site.</p>
-            <div className="flex gap-3">
-              <button onClick={() => setDeleteId(null)} className="flex-1 py-3 font-bold text-gray-400 hover:bg-gray-50 rounded-none transition">Cancel</button>
-              <button onClick={confirmDelete} className="flex-1 py-3 bg-red-500 text-white font-bold rounded-none hover:bg-red-600 transition  shadow-blue-100">Delete</button>
-            </div>
+      <ResponsiveModal
+        isOpen={Boolean(deleteId)}
+        onClose={() => setDeleteId(null)}
+        title="Delete Video?"
+        subtitle="Confirm Removal"
+        maxWidthClass="max-w-sm"
+      >
+        <div className="text-center">
+          <p className="text-sm text-gray-500 mb-6">This action is permanent and will remove the video from the site.</p>
+          <div className="flex gap-3">
+            <button onClick={() => setDeleteId(null)} className="flex-1 py-2.5 rounded-lg border border-slate-200 font-bold text-xs text-gray-600 hover:bg-gray-50 transition">Cancel</button>
+            <button onClick={confirmDelete} className="flex-1 py-2.5 rounded-lg bg-red-600 text-white font-bold text-xs hover:bg-red-700 transition">Delete</button>
           </div>
         </div>
-      )}
+      </ResponsiveModal>
 
     </div>
   );

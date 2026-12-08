@@ -40,7 +40,7 @@ export default function ResponsiveModal({
       aria-modal="true"
     >
       <div
-        className={`bg-white/92 backdrop-blur-2xl w-full ${maxWidthClass} max-h-[94dvh] sm:max-h-[92dvh] rounded-t-2xl sm:rounded-2xl flex flex-col shadow-2xl border border-[#20232A]/20 overflow-hidden`}
+        className={`bg-white/95 backdrop-blur-2xl w-full ${maxWidthClass} max-h-[94dvh] sm:max-h-[92dvh] rounded-t-2xl sm:rounded-2xl flex flex-col shadow-2xl border border-[#20232A]/20 overflow-hidden`}
         onClick={(e) => e.stopPropagation()}
       >
         {(title || subtitle || headerBadge || headerActions || onClose) && (

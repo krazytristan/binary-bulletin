@@ -4,6 +4,7 @@ import { supabase } from "../../lib/supabase";
 import { hasPermission } from "../../utils/rbac";
 import { logActivity } from "../../utils/cmsService";
 import SmartImage from "../../components/SmartImage";
+import ResponsiveModal from "../../components/ResponsiveModal";
 import { ACCEPTED_IMAGE_INPUT, validateImageFile } from "../../utils/imageUtils";
 import { 
   PlusCircle, 
@@ -235,78 +236,72 @@ export default function AdminGallery() {
         </div>
       )}
 
-      {/* MODAL (Matches Dashboard Create Style) */}
-      {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
-          <div className="absolute inset-0 bg-gray-950/20 backdrop-blur-sm" onClick={resetForm} />
-          
-          <div className="relative bg-white w-full max-w-xl rounded-t-xl sm:rounded-none flex flex-col max-h-[92dvh]">
-            <div className="p-4 sm:p-6 border-b border-gray-50 flex justify-between items-center shrink-0">
-              <h2 className="text-lg font-bold text-gray-900">
-                {editing ? "Edit Album" : "Create New Album"}
-              </h2>
-              <button onClick={resetForm} className="text-gray-400 hover:text-gray-600 p-2 min-w-[40px] min-h-[40px] flex items-center justify-center" aria-label="Close modal"><X size={20}/></button>
-            </div>
-
-            <form onSubmit={handleSubmit} className="p-4 sm:p-6 space-y-6 overflow-y-auto">
-              <div>
-                <label className="text-sm font-medium text-gray-700 block mb-2">Album Title</label>
-                <input
-                  required
-                  value={title}
-                  onChange={(e) => setTitle(e.target.value)}
-                  className="w-full px-4 py-2 bg-gray-50 border border-gray-200 rounded-none text-sm font-medium outline-none focus:ring-2 focus:ring-primary/10 transition"
-                  placeholder="e.g. Science Fair 2026"
-                />
-              </div>
-
-              <div>
-                <label className="text-sm font-medium text-gray-700 block mb-2">Upload Assets</label>
-                <div
-                  onDrop={(e) => { e.preventDefault(); processFiles(Array.from(e.dataTransfer.files)); }}
-                  onDragOver={(e) => e.preventDefault()}
-                  onClick={() => fileInputRef.current.click()}
-                  className="border-2 border-dashed border-gray-200 p-8 text-center rounded-none cursor-pointer hover:bg-gray-50 transition"
-                >
-                  <Upload size={24} className="mx-auto text-gray-400 mb-2" />
-                  <p className="text-sm text-gray-500 font-medium">Click to browse or drag and drop</p>
-                  <input type="file" multiple ref={fileInputRef} onChange={(e) => processFiles(Array.from(e.target.files))} className="hidden" accept={ACCEPTED_IMAGE_INPUT} />
-                </div>
-                <p className="text-[11px] text-gray-400 mt-1.5">JPG, JPEG, PNG, or WebP. Original image proportions & quality are preserved.</p>
-                {uploadError && <p className="text-xs text-red-600 mt-1.5 font-medium">{uploadError}</p>}
-              </div>
-
-              {preview.length > 0 && (
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
-                  {preview.map((img, i) => (
-                    <div key={i} className="relative aspect-square rounded-none overflow-hidden border border-gray-100 bg-gray-50">
-                      <SmartImage src={img} alt={`Preview ${i + 1}`} mode="preview" fit="contain" containerClassName="h-full w-full" />
-                      <button type="button" onClick={() => {
-                        const newFiles = files.filter((_, idx) => idx !== i);
-                        setFiles(newFiles);
-                        setPreview(newFiles.map(f => URL.createObjectURL(f)));
-                      }} className="absolute top-1 right-1 bg-red-500 text-white p-1.5 rounded-none z-10 min-w-[28px] min-h-[28px] flex items-center justify-center" aria-label="Remove preview image">
-                        <X size={12} />
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </form>
-
-            <div className="p-4 sm:p-6 border-t border-gray-50 flex flex-col-reverse sm:flex-row sm:justify-end gap-2 sm:gap-3 shrink-0">
-              <button type="button" onClick={resetForm} className="px-4 py-2.5 text-sm font-medium text-gray-400 hover:text-gray-600 transition min-h-[42px]">Cancel</button>
-              <button
-                disabled={actionLoading}
-                onClick={handleSubmit}
-                className="bg-[#7A1424] hover:bg-[#A52A36] text-white px-6 py-2.5 rounded-none font-bold text-sm flex items-center justify-center gap-2 transition min-h-[42px]"
-              >
-                {actionLoading ? <Loader2 size={16} className="animate-spin" /> : "Save Album"}
-              </button>
-            </div>
+      {/* MODAL */}
+      <ResponsiveModal
+        isOpen={modalOpen}
+        onClose={resetForm}
+        title={editing ? "Edit Album" : "Create New Album"}
+        subtitle="Photo Gallery"
+        maxWidthClass="max-w-xl"
+        footer={
+          <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 sm:gap-3">
+            <button type="button" onClick={resetForm} className="px-4 py-2.5 rounded-lg border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-100 transition min-h-[42px]">Cancel</button>
+            <button
+              disabled={actionLoading}
+              onClick={handleSubmit}
+              className="bg-[#7A1424] hover:bg-[#A52A36] text-white px-6 py-2.5 rounded-lg font-bold text-xs flex items-center justify-center gap-2 transition min-h-[42px]"
+            >
+              {actionLoading ? <Loader2 size={16} className="animate-spin" /> : "Save Album"}
+            </button>
           </div>
-        </div>
-      )}
+        }
+      >
+        <form onSubmit={handleSubmit} className="space-y-6">
+          <div>
+            <label className="text-sm font-medium text-gray-700 block mb-2">Album Title</label>
+            <input
+              required
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              className="w-full px-4 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm font-medium outline-none focus:ring-2 focus:ring-primary/10 transition"
+              placeholder="e.g. Science Fair 2026"
+            />
+          </div>
+
+          <div>
+            <label className="text-sm font-medium text-gray-700 block mb-2">Upload Assets</label>
+            <div
+              onDrop={(e) => { e.preventDefault(); processFiles(Array.from(e.dataTransfer.files)); }}
+              onDragOver={(e) => e.preventDefault()}
+              onClick={() => fileInputRef.current.click()}
+              className="border-2 border-dashed border-gray-200 p-8 text-center rounded-xl cursor-pointer hover:bg-gray-50 transition"
+            >
+              <Upload size={24} className="mx-auto text-gray-400 mb-2" />
+              <p className="text-sm text-gray-500 font-medium">Click to browse or drag and drop</p>
+              <input type="file" multiple ref={fileInputRef} onChange={(e) => processFiles(Array.from(e.target.files))} className="hidden" accept={ACCEPTED_IMAGE_INPUT} />
+            </div>
+            <p className="text-[11px] text-gray-400 mt-1.5">JPG, JPEG, PNG, or WebP. Original image proportions & quality are preserved.</p>
+            {uploadError && <p className="text-xs text-red-600 mt-1.5 font-medium">{uploadError}</p>}
+          </div>
+
+          {preview.length > 0 && (
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
+              {preview.map((img, i) => (
+                <div key={i} className="relative aspect-square rounded-lg overflow-hidden border border-gray-100 bg-gray-50">
+                  <SmartImage src={img} alt={`Preview ${i + 1}`} mode="preview" fit="contain" containerClassName="h-full w-full" />
+                  <button type="button" onClick={() => {
+                    const newFiles = files.filter((_, idx) => idx !== i);
+                    setFiles(newFiles);
+                    setPreview(newFiles.map(f => URL.createObjectURL(f)));
+                  }} className="absolute top-1 right-1 bg-red-500 text-white p-1.5 rounded-md z-10 min-w-[28px] min-h-[28px] flex items-center justify-center" aria-label="Remove preview image">
+                    <X size={12} />
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+        </form>
+      </ResponsiveModal>
 
       {/* VIEWER DIALOG */}
       {viewerIndex !== null && (
@@ -334,21 +329,25 @@ export default function AdminGallery() {
       )}
 
       {/* DELETE CONFIRMATION */}
-      {deleteId && (
-        <div className="fixed inset-0 bg-gray-950/20 backdrop-blur-sm flex justify-center items-end sm:items-center z-[70] p-0 sm:p-4">
-          <div className="bg-white p-6 sm:p-8 rounded-t-xl sm:rounded-none text-center max-w-sm w-full border border-gray-50">
-            <div className="w-16 h-16 bg-red-50 text-red-500 rounded-full flex items-center justify-center mx-auto mb-4">
-              <Trash2 size={24} />
-            </div>
-            <h2 className="text-xl font-bold text-gray-900 mb-2">Delete Album?</h2>
-            <p className="text-sm text-gray-500 mb-6">This record will be permanently removed.</p>
-            <div className="flex flex-col-reverse sm:flex-row gap-2 sm:gap-3">
-              <button onClick={() => setDeleteId(null)} className="flex-1 py-2.5 text-sm font-bold text-gray-400 hover:text-gray-600 transition min-h-[42px]">Cancel</button>
-              <button onClick={confirmDelete} className="flex-1 py-2.5 bg-red-500 text-white text-sm font-bold rounded-none shadow-blue-100 active:scale-95 transition min-h-[42px]">Delete</button>
-            </div>
+      <ResponsiveModal
+        isOpen={Boolean(deleteId)}
+        onClose={() => setDeleteId(null)}
+        title="Delete Album?"
+        subtitle="Confirm Removal"
+        maxWidthClass="max-w-sm"
+        zIndexClass="z-[70]"
+      >
+        <div className="text-center">
+          <div className="w-14 h-14 bg-red-50 text-red-500 rounded-full flex items-center justify-center mx-auto mb-3">
+            <Trash2 size={22} />
+          </div>
+          <p className="text-sm text-gray-500 mb-6">This record will be permanently removed.</p>
+          <div className="flex flex-col-reverse sm:flex-row gap-2 sm:gap-3">
+            <button onClick={() => setDeleteId(null)} className="flex-1 py-2.5 rounded-lg border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 transition min-h-[42px]">Cancel</button>
+            <button onClick={confirmDelete} className="flex-1 py-2.5 rounded-lg bg-red-600 text-white text-xs font-bold hover:bg-red-700 transition min-h-[42px]">Delete</button>
           </div>
         </div>
-      )}
+      </ResponsiveModal>
 
     </div>
   );

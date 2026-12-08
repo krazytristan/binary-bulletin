@@ -4,6 +4,7 @@ import { supabase } from "../../lib/supabase";
 import { hasPermission } from "../../utils/rbac";
 import { logActivity } from "../../utils/cmsService";
 import SmartImage from "../../components/SmartImage";
+import ResponsiveModal from "../../components/ResponsiveModal";
 import { ACCEPTED_IMAGE_INPUT, validateImageFile } from "../../utils/imageUtils";
 import { 
   Plus, 
@@ -373,95 +374,95 @@ export default function Events() {
       </div>
 
       {/* MODAL */}
-      {modalOpen && (
-        <div className="fixed inset-0 bg-[#7A1424]/60 backdrop-blur-sm flex justify-center items-end sm:items-center z-50 p-0 sm:p-4">
-          <div className="bg-white p-5 sm:p-6 md:p-8 rounded-t-2xl sm:rounded-none w-full max-w-3xl overflow-y-auto max-h-[94dvh] animate-in zoom-in-95 duration-200">
-            <div className="flex justify-between items-center mb-6">
-              <h2 className="text-2xl font-black text-gray-900">{editing ? 'Edit' : 'New'} Event</h2>
-              <button onClick={() => setModalOpen(false)} className="text-gray-400 hover:text-gray-600"><X /></button>
+      <ResponsiveModal
+        isOpen={modalOpen}
+        onClose={() => setModalOpen(false)}
+        title={editing ? "Edit Event" : "New Event"}
+        subtitle="Campus Calendar"
+        maxWidthClass="max-w-3xl"
+      >
+        <form onSubmit={handleSubmit} className="space-y-6">
+          <div className="grid md:grid-cols-2 gap-6">
+            <div className="space-y-4">
+              <div>
+                <label className="block text-xs font-bold text-gray-400 uppercase mb-1">Title</label>
+                <input required value={form.title} onChange={e => setForm({...form, title: e.target.value})} className="w-full p-3 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#7A1424]/20 outline-none" />
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-bold text-gray-400 uppercase mb-1">Date</label>
+                  <input type="date" required value={form.event_date} onChange={e => setForm({...form, event_date: e.target.value})} className="w-full p-3 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#7A1424]/20 outline-none text-sm" />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-gray-400 uppercase mb-1">Time</label>
+                  <input type="text" placeholder="10:00 AM" required value={form.event_time} onChange={e => setForm({...form, event_time: e.target.value})} className="w-full p-3 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#7A1424]/20 outline-none text-sm" />
+                </div>
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-gray-400 uppercase mb-1">Location</label>
+                <input required value={form.location} onChange={e => setForm({...form, location: e.target.value})} className="w-full p-3 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#7A1424]/20 outline-none" />
+              </div>
             </div>
 
-            <form onSubmit={handleSubmit} className="space-y-6">
-              <div className="grid md:grid-cols-2 gap-6">
-                <div className="space-y-4">
-                  <div>
-                    <label className="block text-xs font-bold text-gray-400 uppercase mb-1">Title</label>
-                    <input required value={form.title} onChange={e => setForm({...form, title: e.target.value})} className="w-full p-3 bg-gray-50 border border-gray-100 rounded-none focus:ring-2 focus:ring-black outline-none" />
-                  </div>
-                  <div className="grid grid-cols-2 gap-4">
-                    <div>
-                      <label className="block text-xs font-bold text-gray-400 uppercase mb-1">Date</label>
-                      <input type="date" required value={form.event_date} onChange={e => setForm({...form, event_date: e.target.value})} className="w-full p-3 bg-gray-50 border border-gray-100 rounded-none focus:ring-2 focus:ring-black outline-none text-sm" />
+            <div className="space-y-2">
+              <label className="block text-xs font-bold text-gray-400 uppercase mb-1">Thumbnail</label>
+              <div className="relative aspect-video bg-gray-50 rounded-xl border-2 border-dashed border-gray-200 flex flex-col items-center justify-center overflow-hidden group">
+                {preview ? (
+                  <>
+                    <SmartImage
+                      src={preview}
+                      alt="Event banner preview"
+                      mode="preview"
+                      fit="contain"
+                      showDimensionsBadge
+                      containerClassName="w-full h-full"
+                    />
+                    <div className="absolute top-2 right-2 z-20">
+                      <button type="button" onClick={() => { setImageFile(null); setPreview(""); }} className="bg-white/95 p-1.5 rounded-full text-red-500 shadow hover:bg-red-50 transition"><X size={16}/></button>
                     </div>
-                    <div>
-                      <label className="block text-xs font-bold text-gray-400 uppercase mb-1">Time</label>
-                      <input type="text" placeholder="10:00 AM" required value={form.event_time} onChange={e => setForm({...form, event_time: e.target.value})} className="w-full p-3 bg-gray-50 border border-gray-100 rounded-none focus:ring-2 focus:ring-black outline-none text-sm" />
-                    </div>
+                  </>
+                ) : (
+                  <div className="text-center p-6">
+                    <ImageIcon className="mx-auto text-gray-300 mb-2" size={32} />
+                    <p className="text-xs text-gray-400 font-bold">Click to upload banner (JPG, PNG, WebP)</p>
                   </div>
-                  <div>
-                    <label className="block text-xs font-bold text-gray-400 uppercase mb-1">Location</label>
-                    <input required value={form.location} onChange={e => setForm({...form, location: e.target.value})} className="w-full p-3 bg-gray-50 border border-gray-100 rounded-none focus:ring-2 focus:ring-black outline-none" />
-                  </div>
-                </div>
-
-                <div className="space-y-2">
-                  <label className="block text-xs font-bold text-gray-400 uppercase mb-1">Thumbnail</label>
-                  <div className="relative aspect-video bg-gray-50 rounded-none border-2 border-dashed border-gray-200 flex flex-col items-center justify-center overflow-hidden group">
-                    {preview ? (
-                      <>
-                        <SmartImage
-                          src={preview}
-                          alt="Event banner preview"
-                          mode="preview"
-                          fit="contain"
-                          showDimensionsBadge
-                          containerClassName="w-full h-full"
-                        />
-                        <div className="absolute top-2 right-2 z-20">
-                          <button type="button" onClick={() => { setImageFile(null); setPreview(""); }} className="bg-white/95 p-1.5 rounded-full text-red-500 shadow hover:bg-red-50 transition"><X size={16}/></button>
-                        </div>
-                      </>
-                    ) : (
-                      <div className="text-center p-6">
-                        <ImageIcon className="mx-auto text-gray-300 mb-2" size={32} />
-                        <p className="text-xs text-gray-400 font-bold">Click to upload banner (JPG, PNG, WebP)</p>
-                      </div>
-                    )}
-                    <input type="file" accept={ACCEPTED_IMAGE_INPUT} onChange={handleImageChange} className="absolute inset-0 z-10 opacity-0 cursor-pointer" />
-                  </div>
-                  {imageError && <p className="text-xs text-red-600 font-medium">{imageError}</p>}
-                </div>
+                )}
+                <input type="file" accept={ACCEPTED_IMAGE_INPUT} onChange={handleImageChange} className="absolute inset-0 z-10 opacity-0 cursor-pointer" />
               </div>
-
-              <div>
-                <label className="block text-xs font-bold text-gray-400 uppercase mb-1">Description</label>
-                <textarea rows="4" value={form.description} onChange={e => setForm({...form, description: e.target.value})} className="w-full p-3 bg-gray-50 border border-gray-100 rounded-none focus:ring-2 focus:ring-black outline-none" placeholder="Provide event details..." />
-              </div>
-
-              <button 
-                disabled={saving}
-                className="w-full bg-[#7A1424] text-white py-4 rounded-none font-bold hover:bg-gray-800 transition flex items-center justify-center gap-2 disabled:bg-gray-300  shadow-red-100"
-              >
-                {saving ? <Loader2 className="animate-spin" size={20} /> : 'Publish Event'}
-              </button>
-            </form>
+              {imageError && <p className="text-xs text-red-600 font-medium">{imageError}</p>}
+            </div>
           </div>
-        </div>
-      )}
+
+          <div>
+            <label className="block text-xs font-bold text-gray-400 uppercase mb-1">Description</label>
+            <textarea rows="4" value={form.description} onChange={e => setForm({...form, description: e.target.value})} className="w-full p-3 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#7A1424]/20 outline-none" placeholder="Provide event details..." />
+          </div>
+
+          <button 
+            disabled={saving}
+            className="w-full bg-[#7A1424] text-white py-3.5 rounded-lg font-bold hover:bg-[#5E0E1B] transition flex items-center justify-center gap-2 disabled:bg-gray-300"
+          >
+            {saving ? <Loader2 className="animate-spin" size={20} /> : (editing ? "Update Event" : "Publish Event")}
+          </button>
+        </form>
+      </ResponsiveModal>
 
       {/* DELETE DIALOG */}
-      {deleteId && (
-        <div className="fixed inset-0 bg-[#7A1424]/60 flex justify-center items-center z-[60] p-4">
-          <div className="bg-white p-8 rounded-none max-w-sm w-full text-center ">
-            <h2 className="text-xl font-bold text-gray-900 mb-2">Cancel Event?</h2>
-            <p className="text-gray-500 mb-6">This will permanently remove the event from The Binary Bulletin events calendar.</p>
-            <div className="flex gap-3">
-              <button onClick={() => setDeleteId(null)} className="flex-1 py-3 font-bold text-gray-400 hover:bg-gray-50 rounded-none">Back</button>
-              <button onClick={confirmDelete} className="flex-1 py-3 bg-red-500 text-white font-bold rounded-none hover:bg-red-600  shadow-blue-100">Delete</button>
-            </div>
+      <ResponsiveModal
+        isOpen={Boolean(deleteId)}
+        onClose={() => setDeleteId(null)}
+        title="Cancel Event?"
+        subtitle="Confirm Removal"
+        maxWidthClass="max-w-sm"
+      >
+        <div className="text-center">
+          <p className="text-sm text-gray-500 mb-6">This will permanently remove the event from The Binary Bulletin events calendar.</p>
+          <div className="flex gap-3">
+            <button onClick={() => setDeleteId(null)} className="flex-1 py-2.5 rounded-lg border border-slate-200 text-xs font-bold text-gray-600 hover:bg-gray-50">Back</button>
+            <button onClick={confirmDelete} className="flex-1 py-2.5 rounded-lg bg-red-600 text-white text-xs font-bold hover:bg-red-700">Delete</button>
           </div>
         </div>
-      )}
+      </ResponsiveModal>
 
     </div>
   );

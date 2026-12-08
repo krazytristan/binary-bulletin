@@ -450,13 +450,14 @@ export default function Home() {
                 {featuredStory ? (
                   <article className="glass-panel rounded-xl overflow-hidden group">
                     {featuredStory.image_url && (
-                      <Link to={articleLink(featuredStory)} className="block bg-[#20232A]">
+                      <Link to={articleLink(featuredStory)} className="block bg-[#20232A] aspect-[16/9] max-h-[460px] w-full overflow-hidden">
                         <SmartImage
                           src={featuredStory.image_url}
                           alt={cleanEditorialText(featuredStory.title)}
                           mode="hero"
-                          fit="contain"
-                          containerClassName="w-full max-h-[440px] bg-[#20232A]"
+                          fit="cover"
+                          containerClassName="w-full h-full bg-[#20232A]"
+                          className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700"
                         />
                       </Link>
                     )}
@@ -586,13 +587,14 @@ export default function Home() {
                       {campusNews.map((item) => (
                         <article key={item.id} className="glass-card rounded-xl hover:border-[#7A1424] transition flex flex-col">
                           {item.image_url && (
-                            <Link to={articleLink(item)} className="bg-transparent block">
+                            <Link to={articleLink(item)} className="bg-slate-100 block aspect-[16/10] w-full overflow-hidden">
                               <SmartImage
                                 src={item.image_url}
                                 alt={cleanEditorialText(item.title)}
                                 mode="card"
-                                fit="contain"
-                                containerClassName="w-full h-44 bg-transparent"
+                                fit="cover"
+                                containerClassName="w-full h-full bg-slate-100"
+                                className="w-full h-full object-cover object-center"
                               />
                             </Link>
                           )}
@@ -842,13 +844,16 @@ export default function Home() {
                         className="glass-panel rounded-xl overflow-hidden group"
                       >
                         {cover && (
-                          <SmartImage
-                            src={cover}
-                            alt={album.title}
-                            mode="card"
-                            fit="contain"
-                            containerClassName="w-full h-44 bg-[#20232A]"
-                          />
+                          <div className="aspect-[4/3] w-full overflow-hidden bg-[#20232A]">
+                            <SmartImage
+                              src={cover}
+                              alt={album.title}
+                              mode="card"
+                              fit="cover"
+                              containerClassName="w-full h-full bg-[#20232A]"
+                              className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700"
+                            />
+                          </div>
                         )}
                         <div className="p-3.5">
                           <h3 className="font-serif font-bold text-sm text-[#20232A] group-hover:text-[#7A1424] truncate">
