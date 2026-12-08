@@ -7,6 +7,7 @@ import ResponsiveModal from "../../components/ResponsiveModal";
 import RichTextEditor from "../../components/RichTextEditor";
 import {
   AdminPageHeader,
+  AdminModal,
   ADMIN_PRIMARY_BTN_CLASS,
   ADMIN_SECONDARY_BTN_CLASS,
 } from "../components/AdminUI";
@@ -769,14 +770,19 @@ export default function AdminAnnouncements() {
         </div>
       )}
 
-      {/* PREVIEW OFFICIAL BULLETIN MODAL (Two-Column Editorial Layout) */}
-      <ResponsiveModal
+      {/* PREVIEW OFFICIAL BULLETIN MODAL (Two-Column Glassmorphic Editorial Preview) */}
+      <AdminModal
         isOpen={Boolean(previewNotice)}
         onClose={() => setPreviewNotice(null)}
-        title="Official Campus Bulletin Preview"
-        subtitle="EDITORIAL • TWO-COLUMN DOCUMENT LAYOUT"
-        maxWidthClass="max-w-4xl"
-        zIndexClass="z-[70]"
+        eyebrow="LIVE EDITORIAL PREVIEW"
+        badge={
+          !previewNotice?.id || previewNotice?.status === "draft"
+            ? "UNSAVED DRAFT"
+            : "PUBLISHED NOTICE"
+        }
+        title={previewNotice?.title || "Official Campus Bulletin Preview"}
+        maxWidth="max-w-5xl"
+        zIndex="z-[70]"
         footer={
           previewNotice && (
             <>
@@ -785,9 +791,9 @@ export default function AdminAnnouncements() {
                 onClick={() => setPreviewNotice(null)}
                 className={ADMIN_SECONDARY_BTN_CLASS}
               >
-                CLOSE PREVIEW
+                BACK TO EDITOR
               </button>
-              {canCreateOrEdit && previewNotice.id && (
+              {canCreateOrEdit && previewNotice.id && !editorOpen && (
                 <button
                   type="button"
                   onClick={() => {
@@ -808,15 +814,15 @@ export default function AdminAnnouncements() {
         {previewNotice && (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             <div className="lg:col-span-5 space-y-4">
-              <div className="aspect-[4/3] w-full bg-[#F3F1EC] dark:bg-[#141416] border border-[#E5E2DC] dark:border-white/10 rounded-xl p-2 flex items-center justify-center overflow-hidden">
+              <div className="aspect-[4/3] w-full bg-[#F3F1EC] dark:bg-[#141416] border border-[#E5E2DC] dark:border-white/10 rounded-xl overflow-hidden flex items-center justify-center">
                 {previewNotice.image_url ? (
                   <img
                     src={previewNotice.image_url}
                     alt={previewNotice.title}
-                    className="w-full h-full object-contain"
+                    className="w-full h-full object-contain p-2"
                   />
                 ) : (
-                  <div className="text-center space-y-1 text-neutral-400">
+                  <div className="text-center space-y-1 text-neutral-400 p-4">
                     <ImageIcon size={24} className="mx-auto" />
                     <span className="block font-mono text-[10px] uppercase tracking-wider">
                       Text Bulletin (No Graphic)
@@ -830,7 +836,7 @@ export default function AdminAnnouncements() {
                   <span className="block text-neutral-400 mb-0.5">STATUS</span>
                   <span className="font-bold text-emerald-700 dark:text-emerald-400">
                     {previewNotice.status ||
-                      (previewNotice.id ? "PUBLISHED" : "DRAFT PREVIEW")}
+                      (previewNotice.id ? "PUBLISHED" : "DRAFT")}
                   </span>
                 </div>
                 <div>
@@ -863,7 +869,7 @@ export default function AdminAnnouncements() {
               </div>
             </div>
 
-            <div className="lg:col-span-7 bg-[#FAF9F6]/90 dark:bg-[#141416]/90 border border-[#E5E2DC] dark:border-white/10 rounded-xl p-5 sm:p-6 space-y-4">
+            <div className="lg:col-span-7 bg-[#FAF9F6] dark:bg-[#141416] border border-[#E5E2DC] dark:border-white/10 rounded-xl p-6 space-y-4">
               <div className="border-b border-[#E5E2DC] dark:border-white/10 pb-4 space-y-2">
                 <div className="flex flex-wrap items-center gap-2 font-mono text-[10px] font-bold uppercase tracking-wider">
                   <span className="text-[#7A1324] dark:text-rose-400">
@@ -874,22 +880,32 @@ export default function AdminAnnouncements() {
                     {previewNotice.reference_no || "MEMO-OFFICIAL"}
                   </span>
                 </div>
-                <h2 className="font-serif text-2xl font-bold tracking-tight text-[#1A1A1A] dark:text-white leading-snug">
+                <h2 className="font-serif text-2xl sm:text-3xl font-bold tracking-tight text-[#1A1A1A] dark:text-white leading-tight">
                   {previewNotice.title || "Untitled Official Notice"}
                 </h2>
+                {previewNotice.summary && (
+                  <p className="font-serif italic text-base text-neutral-600 dark:text-neutral-400">
+                    {previewNotice.summary}
+                  </p>
+                )}
               </div>
 
-              <div
-                className="font-sans text-base leading-[1.75] text-[#2A2A2A] dark:text-neutral-200 prose prose-sm max-w-none"
-                dangerouslySetInnerHTML={{
-                  __html:
-                    previewNotice.content || "<p>No notice body provided yet.</p>",
-                }}
-              />
+              {/<[a-z][\s\S]*>/i.test(previewNotice.content || "") ? (
+                <div
+                  className="font-sans text-base leading-[1.75] text-[#1A1A1A] dark:text-neutral-200 prose prose-sm max-w-none"
+                  dangerouslySetInnerHTML={{
+                    __html: previewNotice.content,
+                  }}
+                />
+              ) : (
+                <div className="font-sans text-base leading-[1.75] text-[#1A1A1A] dark:text-neutral-200 whitespace-pre-line">
+                  {previewNotice.content || "No notice body provided yet."}
+                </div>
+              )}
             </div>
           </div>
         )}
-      </ResponsiveModal>
+      </AdminModal>
     </div>
   );
 }

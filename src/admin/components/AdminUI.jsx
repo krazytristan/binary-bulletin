@@ -573,7 +573,9 @@ export function AdminModal({
   onClose,
   eyebrow,
   title,
+  badge,
   maxWidth = "max-w-2xl",
+  zIndex = "z-50",
   footer,
   children,
 }) {
@@ -590,7 +592,7 @@ export function AdminModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-slate-950/55 backdrop-blur-md animate-in fade-in duration-200 overflow-y-auto"
+      className={`fixed inset-0 ${zIndex} flex items-center justify-center p-4 sm:p-6 bg-slate-950/55 backdrop-blur-md animate-in fade-in duration-200 overflow-y-auto`}
       onClick={() => onClose?.()}
     >
       <div
@@ -604,10 +606,19 @@ export function AdminModal({
         {/* Sticky Modal Header */}
         <div className="relative shrink-0 px-6 py-4 border-b border-[#E2E8F0]/70 dark:border-white/10 flex items-center justify-between gap-4 bg-white/60 dark:bg-[#18181B]/60 backdrop-blur-md">
           <div className="min-w-0">
-            {eyebrow && (
-              <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#7A1324] dark:text-rose-400">
-                {eyebrow}
-              </p>
+            {(eyebrow || badge) && (
+              <div className="flex flex-wrap items-center gap-2 mb-0.5">
+                {eyebrow && (
+                  <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#7A1324] dark:text-rose-400">
+                    {eyebrow}
+                  </p>
+                )}
+                {badge && (
+                  <span className="px-2 py-0.5 rounded bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800/50 font-mono text-[9px] font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300">
+                    {badge}
+                  </span>
+                )}
+              </div>
             )}
             <h2 className="font-serif text-xl font-bold uppercase tracking-tight text-[#1A1A1A] dark:text-white truncate">
               {title}
