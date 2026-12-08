@@ -180,7 +180,7 @@ export default function Gallery() {
               Showing {totalPhotosCount} {totalPhotosCount === 1 ? "Photograph" : "Photographs"}
             </span>
           </div>
-          <h1 className="text-4xl sm:text-5xl font-serif font-black tracking-tight text-[#1A1A1A] dark:text-[#EAEAEA]">
+          <h1 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight leading-[1.15] text-[#1A1A1A] dark:text-[#EAEAEA]">
             Campus Photojournalism
           </h1>
           <p className="font-sans text-sm sm:text-base text-[#4A4742] dark:text-[#B5B5B5] max-w-2xl leading-relaxed">

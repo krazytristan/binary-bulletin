@@ -92,13 +92,13 @@ export default function About() {
     <div className="min-h-screen bg-[#FAF9F6] dark:bg-[#121212] text-[#1A1A1A] dark:text-[#EAEAEA] font-sans antialiased selection:bg-[#7A1424] selection:text-white flex flex-col">
       <Navbar />
 
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-16 flex-1 w-full">
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 flex-1 w-full">
         {/* EDITORIAL STATEMENT HERO */}
         <header className="mb-12 border-b border-[#1A1A1A] dark:border-[#EAEAEA] pb-8 sm:pb-10">
           <p className="font-mono text-xs font-bold uppercase tracking-wider text-[#7A1424] dark:text-[#E06C75] mb-3">
             About The Publication &bull; {PUBLICATION.institution}
           </p>
-          <h1 className="text-4xl md:text-5xl font-serif font-black tracking-tight text-[#1A1A1A] dark:text-[#EAEAEA] leading-[1.1] max-w-4xl">
+          <h1 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight leading-[1.15] text-[#1A1A1A] dark:text-[#EAEAEA] max-w-4xl">
             Independent, student-led campus journalism committed to accuracy and public accountability.
           </h1>
         </header>

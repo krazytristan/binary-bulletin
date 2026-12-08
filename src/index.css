@@ -6,7 +6,7 @@
   --font-serif: "Playfair Display", Georgia, serif;
   --font-sans: "Inter", system-ui, -apple-system, sans-serif;
   --font-mono: "Space Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  --color-maroon: #7A1424;
+  --color-maroon: #7A1324;
   --color-maroon-dark: #5B0E1A;
   --color-accent-red: #A52A36;
   --color-charcoal: #1A1A1A;
@@ -17,7 +17,7 @@
 }
 
 :root {
-  --bb-maroon: #7A1424;
+  --bb-maroon: #7A1324;
   --bb-maroon-dark: #5B0E1A;
   --bb-accent-red: #A52A36;
   --bb-charcoal: #1A1A1A;

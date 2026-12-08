@@ -43,12 +43,12 @@ export default function CorrectionsPage() {
     <div className="min-h-screen bg-transparent text-[#20232A] font-sans flex flex-col">
       <Navbar />
 
-      <main className="max-w-4xl mx-auto px-4 sm:px-6 py-10 sm:py-14 flex-1 w-full space-y-8">
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 flex-1 w-full space-y-8">
         <header className="border-b-4 border-[#20232A] pb-6">
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#7A1424] mb-2">
             Journalistic Accountability
           </p>
-          <h1 className="font-serif font-black text-4xl sm:text-5xl uppercase text-[#20232A]">
+          <h1 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight leading-[1.15] uppercase text-[#1A1A1A] dark:text-[#EAEAEA]">
             Corrections Desk
           </h1>
           <p className="font-serif text-base text-gray-600 mt-3 leading-relaxed">

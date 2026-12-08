@@ -279,7 +279,7 @@ export default function Categories() {
           <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#7A1324] mb-1">
             Editorial Structure
           </p>
-          <h1 className="text-2xl font-black text-slate-900 tracking-tight">
+          <h1 className="font-sans text-2xl sm:text-3xl font-semibold tracking-tight text-slate-900 dark:text-white">
             Categories &amp; Sections
           </h1>
           <p className="text-xs text-slate-500 mt-1">

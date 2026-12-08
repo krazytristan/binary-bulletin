@@ -50,12 +50,12 @@ export default function Contact() {
     <div className="min-h-screen bg-[#FAF9F6] dark:bg-[#121212] text-[#1A1A1A] dark:text-[#EAEAEA] font-sans antialiased selection:bg-[#7A1424] selection:text-white flex flex-col">
       <Navbar />
 
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-16 flex-1 w-full">
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 flex-1 w-full">
         <header className="mb-10 sm:mb-12 border-b border-[#1A1A1A] dark:border-[#EAEAEA] pb-6 sm:pb-8">
           <p className="font-mono text-xs font-bold uppercase tracking-wider text-[#7A1424] dark:text-[#E06C75] mb-2">
             Editorial Board &amp; Correspondence
           </p>
-          <h1 className="text-3xl sm:text-5xl font-serif font-black tracking-tight text-[#1A1A1A] dark:text-[#EAEAEA] mb-3">
+          <h1 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight leading-[1.15] text-[#1A1A1A] dark:text-[#EAEAEA] mb-3">
             Submit a Tip &amp; Contact the Newsroom
           </h1>
           <p className="font-sans text-[#4A4742] dark:text-[#B5B5B5] text-sm sm:text-base max-w-2xl leading-relaxed">

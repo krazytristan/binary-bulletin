@@ -183,7 +183,7 @@ export default function News() {
     <div className="min-h-screen bg-[#FAF9F6] dark:bg-[#121212] text-[#1A1A1A] dark:text-[#EAEAEA] font-sans antialiased selection:bg-[#7A1424] selection:text-white flex flex-col">
       <Navbar />
 
-      <main className="max-w-7xl mx-auto px-3.5 sm:px-6 py-6 sm:py-10 md:py-12 flex-1 w-full">
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 flex-1 w-full">
         {/* --- HEADER --- */}
         <header className="mb-8 md:mb-10 border-b border-[#1A1A1A] dark:border-[#EAEAEA] pb-5 md:pb-8">
           <p className="font-mono text-xs font-bold uppercase tracking-wider text-[#7A1424] dark:text-[#E06C75] mb-2 sm:mb-3">
@@ -191,7 +191,7 @@ export default function News() {
               ? "Campus Reporting & Digital Archives"
               : activeCategoryMeta?.description || "Editorial Section Archive"}
           </p>
-          <h1 className="text-3xl sm:text-5xl md:text-6xl font-serif font-black tracking-tight mb-4 sm:mb-6 text-[#1A1A1A] dark:text-[#EAEAEA]">
+          <h1 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight leading-[1.15] mb-4 sm:mb-6 text-[#1A1A1A] dark:text-[#EAEAEA]">
             {category === "All" ? "News & Archive" : category}
           </h1>
 

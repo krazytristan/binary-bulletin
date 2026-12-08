@@ -52,7 +52,7 @@ export default function AuthorPortfolio() {
     <div className="min-h-screen bg-transparent text-[#20232A] font-sans flex flex-col">
       <Navbar />
 
-      <main className="max-w-5xl mx-auto px-4 sm:px-6 py-10 flex-1 w-full space-y-8">
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 flex-1 w-full space-y-8">
         <Link
           to="/editorial-board"
           className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-[#7A1424] hover:underline"
@@ -78,7 +78,7 @@ export default function AuthorPortfolio() {
             <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#7A1424]">
               {boardProfile?.position || "Contributor Portfolio"}
             </p>
-            <h1 className="font-serif font-black text-3xl sm:text-4xl text-[#20232A] mt-1">
+            <h1 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight leading-[1.15] text-[#1A1A1A] dark:text-[#EAEAEA] mt-1">
               {decodedName}
             </h1>
             {boardProfile?.bio && (

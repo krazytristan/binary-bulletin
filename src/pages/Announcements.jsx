@@ -171,7 +171,7 @@ export default function Announcements() {
     <div className="min-h-screen bg-[#FAF9F6] dark:bg-[#121212] text-[#1A1A1A] dark:text-[#EAEAEA] font-sans antialiased selection:bg-[#7A1324] selection:text-white flex flex-col">
       <Navbar />
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12 flex-1 w-full flex flex-col relative">
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 flex-1 w-full flex flex-col relative">
         {/* EDITORIAL HEADER & CONTROLS */}
         <header className="mb-10 border-b border-[#1A1A1A] dark:border-[#EAEAEA] pb-6 sm:pb-8 flex flex-col gap-6 shrink-0">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
@@ -179,7 +179,7 @@ export default function Announcements() {
               <p className="font-mono text-xs font-bold uppercase tracking-wider text-[#7A1324] dark:text-[#E06C75] mb-2">
                 Official Advisories &amp; Campus Bulletins
               </p>
-              <h1 className="text-4xl md:text-6xl font-serif font-black tracking-tight text-[#1A1A1A] dark:text-[#EAEAEA]">
+              <h1 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight leading-[1.15] text-[#1A1A1A] dark:text-[#EAEAEA]">
                 Announcements
               </h1>
               <p className="mt-2 font-sans text-sm sm:text-base text-[#4A4742] dark:text-[#B5B5B5] max-w-2xl">

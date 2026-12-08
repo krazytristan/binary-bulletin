@@ -54,12 +54,12 @@ export default function EditorialBoardPage() {
     <div className="min-h-screen bg-[#FAF9F6] dark:bg-[#121212] text-[#1A1A1A] dark:text-[#EAEAEA] font-sans flex flex-col">
       <Navbar />
 
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-14 flex-1 w-full space-y-12">
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 flex-1 w-full space-y-12">
         <header className="text-center border-b border-[#1A1A1A] dark:border-[#EAEAEA] pb-8">
           <p className="font-mono text-xs font-bold uppercase tracking-wider text-[#7A1424] dark:text-[#E06C75] mb-2">
             Editorial Board &mdash; A.Y. 2026&ndash;2027 &bull; {PUBLICATION.institution}
           </p>
-          <h1 className="font-serif font-black text-4xl sm:text-5xl tracking-tight text-[#1A1A1A] dark:text-[#EAEAEA]">
+          <h1 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight leading-[1.15] text-[#1A1A1A] dark:text-[#EAEAEA]">
             Editorial Board &amp; Staff Masthead
           </h1>
           <p className="font-sans text-sm sm:text-base text-[#4A4742] dark:text-[#B5B5B5] max-w-2xl mx-auto mt-3 leading-relaxed">

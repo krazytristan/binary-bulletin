@@ -310,7 +310,7 @@ export default function Dashboard() {
           <p className="font-mono text-[11px] font-medium uppercase tracking-wider text-[#7A1324] dark:text-[#E06C75] mb-1">
             Newsroom Operations Center &bull; Live Database
           </p>
-          <h1 className="text-xl md:text-2xl font-sans font-semibold text-neutral-900 dark:text-neutral-100 tracking-tight">
+          <h1 className="font-sans text-2xl sm:text-3xl font-semibold tracking-tight text-slate-900 dark:text-white">
             Editorial Dashboard
           </h1>
           <p className="text-xs sm:text-sm text-neutral-500 dark:text-neutral-400 mt-1">
