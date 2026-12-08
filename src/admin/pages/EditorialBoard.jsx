@@ -372,174 +372,196 @@ export default function EditorialBoard() {
       <ResponsiveModal
         open={modalOpen}
         onClose={() => setModalOpen(false)}
+        subtitle="EDITORIAL BOARD • MASTHEAD"
+        maxWidthClass="max-w-5xl"
         title={form.id ? "Edit Editorial Board Member" : "Add Verified Editorial Board Member"}
       >
-        <form onSubmit={handleSave} className="space-y-4">
-          <div>
-            <label className="block text-[11px] font-bold uppercase tracking-wider mb-1">
-              Link Existing Newsroom Account (Optional)
-            </label>
-            <select
-              value={form.profile_id}
-              onChange={(e) => {
-                const prof = profiles.find((p) => p.id === e.target.value);
-                setForm((prev) => ({
-                  ...prev,
-                  profile_id: e.target.value,
-                  full_name: prof?.full_name || prev.full_name,
-                  photo_url: prof?.avatar_url || prev.photo_url,
-                  bio: prof?.bio || prev.bio,
-                  assigned_section: prof?.assigned_section || prev.assigned_section,
-                }));
-              }}
-              className="w-full border-2 border-gray-300 px-3 py-2 text-sm bg-white"
-            >
-              <option value="">-- Manual Entry / External Contributor --</option>
-              {profiles.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.full_name}
-                </option>
-              ))}
-            </select>
+        <form onSubmit={handleSave} className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          {/* Left Column (lg:col-span-5): Portrait Preview & Classification */}
+          <div className="lg:col-span-5 space-y-4">
+            <div className="aspect-[4/3] w-full bg-[#F3F1EC] dark:bg-[#141416] border border-[#E5E2DC] dark:border-neutral-800 rounded-xl overflow-hidden flex items-center justify-center">
+              {form.photo_url ? (
+                <img
+                  src={form.photo_url}
+                  alt={form.full_name || "Member portrait"}
+                  className="w-full h-full object-contain p-2"
+                />
+              ) : (
+                <span className="font-mono text-[10px] uppercase tracking-wider text-neutral-400">
+                  No Portrait Uploaded
+                </span>
+              )}
+            </div>
+
+            <div>
+              <label className="block font-mono text-[10px] font-bold uppercase tracking-wider text-neutral-500 mb-1">
+                Profile Photograph
+              </label>
+              <div className="flex items-center gap-2">
+                <input
+                  type="text"
+                  value={form.photo_url}
+                  onChange={(e) => setForm({ ...form, photo_url: e.target.value })}
+                  placeholder="https://..."
+                  className="flex-1 border border-[#E2E8F0] dark:border-neutral-700 rounded-lg px-3 py-2 text-xs bg-white dark:bg-neutral-900"
+                />
+                <label className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#20232A] font-mono text-[10px] font-bold uppercase cursor-pointer hover:bg-[#F5F3EF]">
+                  <Upload size={13} /> {uploading ? "..." : "Upload"}
+                  <input type="file" accept={ACCEPTED_IMAGE_INPUT} onChange={handlePhotoUpload} className="hidden" />
+                </label>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block font-mono text-[10px] font-bold uppercase tracking-wider text-neutral-500 mb-1">
+                  Assigned Section
+                </label>
+                <select
+                  value={form.assigned_section}
+                  onChange={(e) => setForm({ ...form, assigned_section: e.target.value })}
+                  className="w-full border border-[#E2E8F0] dark:border-neutral-700 rounded-lg px-3 py-2 text-xs bg-white dark:bg-neutral-900"
+                >
+                  <option value="">All / General</option>
+                  {EDITORIAL_SECTIONS.map((s) => (
+                    <option key={s.name} value={s.name}>
+                      {s.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="block font-mono text-[10px] font-bold uppercase tracking-wider text-neutral-500 mb-1">
+                  Academic Term
+                </label>
+                <input
+                  type="text"
+                  value={form.term_label}
+                  onChange={(e) => setForm({ ...form, term_label: e.target.value })}
+                  className="w-full border border-[#E2E8F0] dark:border-neutral-700 rounded-lg px-3 py-2 text-xs bg-white dark:bg-neutral-900"
+                />
+              </div>
+            </div>
+
+            <div className="space-y-2 pt-1">
+              <label className="flex items-center justify-between p-2.5 rounded-lg bg-slate-50 dark:bg-neutral-900/60 border border-[#E2E8F0] dark:border-neutral-800 text-xs font-bold cursor-pointer">
+                <span>Verified Official Appointment</span>
+                <input
+                  type="checkbox"
+                  checked={form.is_verified}
+                  onChange={(e) => setForm({ ...form, is_verified: e.target.checked })}
+                  className="accent-[#7A1324]"
+                />
+              </label>
+              <label className="flex items-center justify-between p-2.5 rounded-lg bg-slate-50 dark:bg-neutral-900/60 border border-[#E2E8F0] dark:border-neutral-800 text-xs font-bold cursor-pointer">
+                <span>Active Member</span>
+                <input
+                  type="checkbox"
+                  checked={form.is_active}
+                  onChange={(e) => setForm({ ...form, is_active: e.target.checked })}
+                  className="accent-[#7A1324]"
+                />
+              </label>
+            </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          {/* Right Column (lg:col-span-7): Identity & Biography */}
+          <div className="lg:col-span-7 space-y-4">
             <div>
-              <label className="block text-[11px] font-bold uppercase tracking-wider mb-1">
-                Full Name *
-              </label>
-              <input
-                type="text"
-                required
-                value={form.full_name}
-                onChange={(e) => setForm({ ...form, full_name: e.target.value })}
-                className="w-full border-2 border-gray-300 px-3 py-2 text-sm"
-              />
-            </div>
-            <div>
-              <label className="block text-[11px] font-bold uppercase tracking-wider mb-1">
-                Official Position *
+              <label className="block font-mono text-[10px] font-bold uppercase tracking-wider text-neutral-500 mb-1">
+                Link Existing Newsroom Account (Optional)
               </label>
               <select
-                value={form.position}
-                onChange={(e) => setForm({ ...form, position: e.target.value })}
-                className="w-full border-2 border-gray-300 px-3 py-2 text-sm bg-white"
+                value={form.profile_id}
+                onChange={(e) => {
+                  const prof = profiles.find((p) => p.id === e.target.value);
+                  setForm((prev) => ({
+                    ...prev,
+                    profile_id: e.target.value,
+                    full_name: prof?.full_name || prev.full_name,
+                    photo_url: prof?.avatar_url || prev.photo_url,
+                    bio: prof?.bio || prev.bio,
+                    assigned_section: prof?.assigned_section || prev.assigned_section,
+                  }));
+                }}
+                className="w-full border border-[#E2E8F0] dark:border-neutral-700 rounded-lg px-3 py-2 text-xs bg-white dark:bg-neutral-900"
               >
-                {EDITORIAL_BOARD_POSITIONS.map((p) => (
-                  <option key={p.title} value={p.title}>
-                    {p.title}
+                <option value="">-- Manual Entry / External Contributor --</option>
+                {profiles.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.full_name}
                   </option>
                 ))}
               </select>
             </div>
-          </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className="block font-mono text-[10px] font-bold uppercase tracking-wider text-neutral-500 mb-1">
+                  Full Name *
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={form.full_name}
+                  onChange={(e) => setForm({ ...form, full_name: e.target.value })}
+                  className="w-full border border-[#E2E8F0] dark:border-neutral-700 rounded-lg px-3 py-2 text-sm font-serif font-bold bg-white dark:bg-neutral-900"
+                />
+              </div>
+              <div>
+                <label className="block font-mono text-[10px] font-bold uppercase tracking-wider text-neutral-500 mb-1">
+                  Official Position *
+                </label>
+                <select
+                  value={form.position}
+                  onChange={(e) => setForm({ ...form, position: e.target.value })}
+                  className="w-full border border-[#E2E8F0] dark:border-neutral-700 rounded-lg px-3 py-2 text-sm bg-white dark:bg-neutral-900"
+                >
+                  {EDITORIAL_BOARD_POSITIONS.map((p) => (
+                    <option key={p.title} value={p.title}>
+                      {p.title}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
             <div>
-              <label className="block text-[11px] font-bold uppercase tracking-wider mb-1">
-                Assigned Section
+              <label className="block font-mono text-[10px] font-bold uppercase tracking-wider text-neutral-500 mb-1">
+                Editorial Biography &amp; Beat Background
               </label>
-              <select
-                value={form.assigned_section}
-                onChange={(e) => setForm({ ...form, assigned_section: e.target.value })}
-                className="w-full border-2 border-gray-300 px-3 py-2 text-sm bg-white"
+              <textarea
+                rows={8}
+                value={form.bio}
+                onChange={(e) => setForm({ ...form, bio: e.target.value })}
+                placeholder="Academic program, editorial beat, and journalism background..."
+                className="w-full border border-[#E2E8F0] dark:border-neutral-700 rounded-lg px-3.5 py-2.5 text-sm leading-relaxed bg-white dark:bg-neutral-900"
+              />
+            </div>
+
+            <div className="flex justify-end gap-3 pt-3 border-t border-[#E2E8F0] dark:border-neutral-800">
+              <button
+                type="button"
+                onClick={() => setPreviewMember(form)}
+                className="px-4 py-2 rounded-lg border border-[#E2E8F0] dark:border-neutral-700 font-mono text-xs font-bold uppercase inline-flex items-center gap-1.5 hover:border-[#7A1324] hover:text-[#7A1324]"
               >
-                <option value="">All / General</option>
-                {EDITORIAL_SECTIONS.map((s) => (
-                  <option key={s.name} value={s.name}>
-                    {s.name}
-                  </option>
-                ))}
-              </select>
+                <Eye size={13} /> Preview
+              </button>
+              <button
+                type="button"
+                onClick={() => setModalOpen(false)}
+                className="px-4 py-2 rounded-lg border border-[#E2E8F0] dark:border-neutral-700 font-mono text-xs font-bold uppercase"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={saving}
+                className="px-5 py-2 rounded-lg bg-[#7A1324] text-white font-mono text-xs font-bold uppercase tracking-widest hover:bg-[#5E0E1B]"
+              >
+                {saving ? "Saving..." : "Save Member"}
+              </button>
             </div>
-            <div>
-              <label className="block text-[11px] font-bold uppercase tracking-wider mb-1">
-                Academic Term
-              </label>
-              <input
-                type="text"
-                value={form.term_label}
-                onChange={(e) => setForm({ ...form, term_label: e.target.value })}
-                className="w-full border-2 border-gray-300 px-3 py-2 text-sm"
-              />
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-[11px] font-bold uppercase tracking-wider mb-1">
-              Profile Photograph
-            </label>
-            <div className="flex items-center gap-3">
-              <input
-                type="text"
-                value={form.photo_url}
-                onChange={(e) => setForm({ ...form, photo_url: e.target.value })}
-                placeholder="https://..."
-                className="flex-1 border-2 border-gray-300 px-3 py-2 text-sm"
-              />
-              <label className="inline-flex items-center gap-1.5 px-3 py-2 border-2 border-[#20232A] text-xs font-bold uppercase cursor-pointer hover:bg-[#F5F3EF]">
-                <Upload size={14} /> {uploading ? "Uploading..." : "Upload"}
-                <input type="file" accept={ACCEPTED_IMAGE_INPUT} onChange={handlePhotoUpload} className="hidden" />
-              </label>
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-[11px] font-bold uppercase tracking-wider mb-1">
-              Short Biography
-            </label>
-            <textarea
-              rows={3}
-              value={form.bio}
-              onChange={(e) => setForm({ ...form, bio: e.target.value })}
-              placeholder="Academic program, editorial beat, and journalism background..."
-              className="w-full border-2 border-gray-300 px-3 py-2 text-sm"
-            />
-          </div>
-
-          <div className="flex flex-wrap gap-6 pt-1">
-            <label className="flex items-center gap-2 text-xs font-bold cursor-pointer">
-              <input
-                type="checkbox"
-                checked={form.is_verified}
-                onChange={(e) => setForm({ ...form, is_verified: e.target.checked })}
-                className="accent-[#7A1324]"
-              />
-              Verified Official Appointment (Visible on Public Site)
-            </label>
-            <label className="flex items-center gap-2 text-xs font-bold cursor-pointer">
-              <input
-                type="checkbox"
-                checked={form.is_active}
-                onChange={(e) => setForm({ ...form, is_active: e.target.checked })}
-                className="accent-[#7A1324]"
-              />
-              Active Member
-            </label>
-          </div>
-
-          <div className="flex justify-end gap-3 pt-3 border-t border-gray-200">
-            <button
-              type="button"
-              onClick={() => setPreviewMember(form)}
-              className="px-4 py-2 border border-gray-300 text-xs font-bold uppercase inline-flex items-center gap-1.5 hover:border-[#7A1324] hover:text-[#7A1324]"
-            >
-              <Eye size={13} /> Preview
-            </button>
-            <button
-              type="button"
-              onClick={() => setModalOpen(false)}
-              className="px-4 py-2 border border-gray-300 text-xs font-bold uppercase"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              disabled={saving}
-              className="px-5 py-2 bg-[#7A1324] text-white text-xs font-bold uppercase tracking-widest hover:bg-[#A52A36]"
-            >
-              {saving ? "Saving..." : "Save Member"}
-            </button>
           </div>
         </form>
       </ResponsiveModal>

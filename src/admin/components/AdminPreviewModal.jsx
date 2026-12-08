@@ -22,7 +22,8 @@ export function resolvePreviewImage(item, explicitUrl) {
 }
 
 /**
- * Shared centered glassmorphic two-column Preview modal used across all Admin Panel pages.
+ * Shared centered glassmorphic two-column Broadsheet Preview modal
+ * replicating the public ArticleView ("Read Full Article") reading architecture.
  */
 export default function AdminPreviewModal({
   isOpen,
@@ -32,6 +33,8 @@ export default function AdminPreviewModal({
   title,
   subtitle,
   category,
+  author,
+  dateLabel,
   body,
   imageUrl,
   imageAlt,
@@ -60,11 +63,41 @@ export default function AdminPreviewModal({
   const resolvedTitle =
     title || item?.title || item?.name || item?.full_name || "Untitled Preview";
   const resolvedSubtitle =
-    subtitle ?? item?.subheadline ?? item?.subtitle ?? item?.summary ?? item?.excerpt ?? "";
+    subtitle ??
+    item?.subheadline ??
+    item?.subtitle ??
+    item?.summary ??
+    item?.excerpt ??
+    "";
   const resolvedCategory =
     category || item?.category || item?.section || item?.priority || "EDITORIAL";
+  const resolvedAuthor =
+    author ||
+    item?.author_name ||
+    item?.organizer ||
+    item?.issuing_office ||
+    "Editorial Staff";
+  const resolvedDate =
+    dateLabel ||
+    item?.event_date ||
+    item?.effective_date ||
+    (item?.published_at || item?.created_at
+      ? new Date(item.published_at || item.created_at).toLocaleDateString(
+          "en-US",
+          { month: "short", day: "numeric", year: "numeric" }
+        )
+      : new Date().toLocaleDateString("en-US", {
+          month: "short",
+          day: "numeric",
+          year: "numeric",
+        }));
   const resolvedBody =
-    body ?? item?.content ?? item?.description ?? item?.message ?? item?.bio ?? "";
+    body ??
+    item?.content ??
+    item?.description ??
+    item?.message ??
+    item?.bio ??
+    "";
   const resolvedImg = resolvePreviewImage(item, imageUrl);
   const hasHtml = /<[a-z][\s\S]*>/i.test(resolvedBody || "");
 
@@ -75,7 +108,7 @@ export default function AdminPreviewModal({
   const briefParagraph =
     leftBrief?.paragraph ||
     resolvedSubtitle ||
-    `Editorial preview for ${resolvedCategory.toLowerCase()} content prepared for publication on The Binary Bulletin.`;
+    `Editorial preview for ${resolvedCategory.toLowerCase()} prepared for publication on The Binary Bulletin.`;
 
   return (
     <div
@@ -91,14 +124,14 @@ export default function AdminPreviewModal({
         {/* Subtle top maroon ambient glow */}
         <div className="pointer-events-none absolute -top-12 left-1/2 -translate-x-1/2 h-24 w-72 rounded-full bg-[#7A1324]/15 blur-2xl" />
 
-        {/* Sticky Top Preview Bar (Concise Space Mono Context — Zero Headline Truncation) */}
+        {/* Clean Sticky Top Preview Header (No Truncated Headlines) */}
         <div className="relative shrink-0 px-6 py-3.5 border-b border-[#E2E8F0]/70 dark:border-white/10 bg-white/60 dark:bg-[#18181B]/60 backdrop-blur-md flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2.5 min-w-0">
             <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-[#7A1324] text-white font-mono text-[10px] font-bold uppercase tracking-wider shrink-0">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-300 animate-pulse" />
               {isUnsaved
-                ? "LIVE PREVIEW • UNSAVED DRAFT"
-                : "LIVE PREVIEW • PUBLIC RENDERING"}
+                ? "LIVE EDITORIAL PREVIEW • UNSAVED DRAFT"
+                : "LIVE EDITORIAL PREVIEW • PUBLIC BROADSHEET VIEW"}
             </span>
             <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-neutral-700 dark:text-neutral-200">
               {headerContextLabel}
@@ -137,53 +170,70 @@ export default function AdminPreviewModal({
           </div>
         </div>
 
-        {/* Vertically Balanced Two-Column Body */}
+        {/* Balanced Two-Column Broadsheet Body */}
         <div className="relative flex-1 overflow-y-auto p-6">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:items-stretch">
-            {/* Left Column (lg:col-span-5): Media + Brief + Bottom-Anchored Metadata */}
-            <div className="lg:col-span-5 flex flex-col gap-4">
-              {/* Auto-Fit Aspect-[4/3] Matte Frame */}
-              <div className="aspect-[4/3] w-full bg-[#F3F1EC] dark:bg-[#141416] border border-[#E5E2DC] dark:border-white/10 rounded-xl overflow-hidden flex items-center justify-center shrink-0">
-                {videoEmbed ? (
-                  videoEmbed
-                ) : resolvedImg ? (
-                  <img
-                    src={resolvedImg}
-                    alt={imageAlt || resolvedTitle}
-                    className="w-full h-full object-contain p-2"
-                  />
-                ) : (
-                  <div className="text-center space-y-1.5 text-neutral-400 p-4">
-                    <ImageIcon className="w-7 h-7 mx-auto" strokeWidth={1.5} />
-                    <span className="block font-mono text-[10px] uppercase tracking-wider">
-                      No Visual Attached
-                    </span>
-                  </div>
-                )}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:items-stretch">
+            {/* Left Column (lg:col-span-5): Visual & Editorial Context Rail */}
+            <div className="lg:col-span-5 flex flex-col gap-5">
+              {/* Featured Image / Poster Frame */}
+              <div className="space-y-2 shrink-0">
+                <div className="aspect-[4/3] w-full bg-[#F3F1EC] dark:bg-[#141416] border border-[#E5E2DC] dark:border-white/10 rounded-xl overflow-hidden flex items-center justify-center">
+                  {videoEmbed ? (
+                    videoEmbed
+                  ) : resolvedImg ? (
+                    <img
+                      src={resolvedImg}
+                      alt={imageAlt || resolvedTitle}
+                      className="w-full h-full object-contain p-2"
+                    />
+                  ) : (
+                    <div className="text-center space-y-1.5 text-neutral-400 p-4">
+                      <ImageIcon className="w-7 h-7 mx-auto" strokeWidth={1.5} />
+                      <span className="block font-mono text-[10px] uppercase tracking-wider">
+                        No Visual Attached
+                      </span>
+                    </div>
+                  )}
+                </div>
+
+                {/* Editorial Space Mono Caption Bar */}
+                <div className="font-mono text-[10px] uppercase tracking-wider text-[#76726B] dark:text-neutral-400 break-words">
+                  {imageCaption ? (
+                    <>
+                      <span>{imageCaption}</span>
+                      {imageCredit && (
+                        <strong className="text-[#1A1A1A] dark:text-neutral-200">
+                          {" "}
+                          ({imageCredit})
+                        </strong>
+                      )}
+                      {" • "}
+                    </>
+                  ) : imageCredit ? (
+                    <>
+                      <strong className="text-[#1A1A1A] dark:text-neutral-200">
+                        {imageCredit}
+                      </strong>
+                      {" • "}
+                    </>
+                  ) : null}
+                  <span className="text-[#7A1324] dark:text-rose-400 font-bold">
+                    {resolvedCategory}
+                  </span>
+                </div>
               </div>
 
-              {(imageCaption || imageCredit) && (
-                <p className="font-mono text-[10px] uppercase tracking-wider text-neutral-500 dark:text-neutral-400 break-words">
-                  {imageCaption}{" "}
-                  {imageCredit && (
-                    <strong className="text-neutral-800 dark:text-neutral-200">
-                      ({imageCredit})
-                    </strong>
-                  )}
-                </p>
-              )}
-
-              {/* Middle Editorial Brief / Context Summary Card */}
-              <div className="bg-[#FAF9F6]/90 dark:bg-[#141416]/90 border border-[#E5E2DC] dark:border-white/10 rounded-xl p-4 space-y-2">
-                <span className="block font-mono text-[10px] font-bold uppercase tracking-wider text-[#7A1324] dark:text-rose-400">
-                  {leftBrief?.eyebrow || "EDITORIAL BRIEF & CONTEXT"}
+              {/* Balanced Editorial Lead / Summary Block */}
+              <div className="bg-[#FAF9F6]/90 dark:bg-[#141416]/90 border border-[#E5E2DC] dark:border-white/10 rounded-xl p-5 space-y-2">
+                <span className="block font-mono text-[10px] font-bold uppercase tracking-widest text-[#7A1324] dark:text-rose-400">
+                  {leftBrief?.eyebrow || "EDITORIAL LEAD & CONTEXT"}
                 </span>
-                <p className="font-sans text-sm leading-[1.7] text-neutral-600 dark:text-neutral-300 break-words">
+                <p className="font-serif italic text-[15px] leading-[1.7] text-neutral-700 dark:text-neutral-300 break-words">
                   {briefParagraph}
                 </p>
               </div>
 
-              {/* Bottom-Anchored Metadata & Logistics Card (Zero Mid-Word Truncation) */}
+              {/* Bottom-Anchored Publication & Logistics Metadata Grid */}
               {metadata && metadata.length > 0 && (
                 <div className="flex-1 flex flex-col justify-between rounded-xl bg-slate-50/90 dark:bg-neutral-900/70 border border-[#E2E8F0] dark:border-white/10 p-4">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 font-mono text-[10px] uppercase tracking-wider">
@@ -215,35 +265,49 @@ export default function AdminPreviewModal({
               )}
             </div>
 
-            {/* Right Column (lg:col-span-7): Full-Height Warm Paper Editorial Reading Pane */}
+            {/* Right Column (lg:col-span-7): Broadsheet Story & Paragraph Reading Pane */}
             <div className="lg:col-span-7 flex flex-col">
-              <div className="flex-1 bg-[#FAF9F6]/90 dark:bg-[#141416]/90 border border-[#E5E2DC] dark:border-white/10 rounded-xl p-6 space-y-4 flex flex-col justify-between">
+              <div className="flex-1 bg-[#FAF9F6] dark:bg-[#141416] border border-[#E5E2DC] dark:border-white/10 rounded-xl p-6 sm:p-8 space-y-5 flex flex-col justify-between">
                 <div className="space-y-4">
-                  <div className="space-y-2 border-b border-[#E5E2DC] dark:border-white/10 pb-4">
-                    <span className="block font-mono text-[11px] font-bold uppercase tracking-wider text-[#7A1324] dark:text-rose-400">
+                  {/* Editorial Header */}
+                  <div className="space-y-2.5">
+                    <span className="block font-mono text-[11px] font-bold uppercase tracking-widest text-[#7A1324] dark:text-rose-400">
                       {resolvedCategory}
                     </span>
-                    <h1 className="font-serif text-2xl sm:text-3xl font-bold leading-tight text-[#1A1A1A] dark:text-white break-words">
+                    <h1 className="font-serif text-2xl sm:text-3xl lg:text-[32px] font-bold leading-[1.2] tracking-tight text-[#1A1A1A] dark:text-white break-words">
                       {resolvedTitle}
                     </h1>
                     {resolvedSubtitle && (
-                      <p className="font-serif italic text-base text-neutral-600 dark:text-neutral-400 leading-snug">
+                      <p className="font-serif italic text-base sm:text-lg text-[#4A4742] dark:text-neutral-400 leading-relaxed">
                         {resolvedSubtitle}
                       </p>
                     )}
                   </div>
 
+                  {/* Space Mono Dateline / Byline Strip */}
+                  <div className="border-y border-[#E5E2DC] dark:border-white/10 py-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[11px] uppercase tracking-wider text-[#76726B] dark:text-neutral-400">
+                    <span>
+                      BY{" "}
+                      <strong className="text-[#1A1A1A] dark:text-white">
+                        {resolvedAuthor}
+                      </strong>
+                    </span>
+                    <span>&bull;</span>
+                    <span>{resolvedDate}</span>
+                  </div>
+
+                  {/* Balanced Multi-Paragraph Body Flow */}
                   {children ? (
-                    <div className="font-sans text-base leading-[1.75] text-[#1A1A1A] dark:text-neutral-200 space-y-4">
+                    <div className="font-sans text-[16px] leading-[1.8] text-[#1A1A1A] dark:text-neutral-200 space-y-4 [&>p]:mb-4">
                       {children}
                     </div>
                   ) : hasHtml ? (
                     <div
-                      className="font-sans text-base leading-[1.75] text-[#1A1A1A] dark:text-neutral-200 prose prose-sm max-w-none space-y-4"
+                      className="font-sans text-[16px] leading-[1.8] text-[#1A1A1A] dark:text-neutral-200 prose prose-sm max-w-none space-y-4 [&>p]:mb-4 [&>blockquote]:border-l-4 [&>blockquote]:border-[#7A1324] [&>blockquote]:pl-4 [&>blockquote]:italic [&>blockquote]:font-serif [&>ul]:list-disc [&>ul]:pl-5 [&>ol]:list-decimal [&>ol]:pl-5"
                       dangerouslySetInnerHTML={{ __html: resolvedBody }}
                     />
                   ) : (
-                    <div className="font-sans text-base leading-[1.75] text-[#1A1A1A] dark:text-neutral-200 whitespace-pre-line space-y-4">
+                    <div className="font-sans text-[16px] leading-[1.8] text-[#1A1A1A] dark:text-neutral-200 whitespace-pre-line space-y-4">
                       {resolvedBody || "No body content provided yet."}
                     </div>
                   )}

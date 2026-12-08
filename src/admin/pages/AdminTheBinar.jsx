@@ -231,79 +231,132 @@ export default function AdminTheBinar() {
         </div>
       )}
 
-      {/* MODAL */}
+      {/* MODAL — Two-Column Centered Glassmorphic Composer */}
       <ResponsiveModal
         isOpen={modalOpen}
         onClose={() => setModalOpen(false)}
         title="Add Video Content"
-        subtitle="The Binary Broadcast"
-        maxWidthClass="max-w-lg"
+        subtitle="THE BINARY BROADCAST"
+        maxWidthClass="max-w-5xl"
       >
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="space-y-1">
-            <label className="text-xs font-bold text-gray-400 uppercase ml-1">Title</label>
-            <input
-              required
-              placeholder="Enter video headline"
-              value={form.title}
-              onChange={(e) => setForm({ ...form, title: e.target.value })}
-              className="w-full border-gray-200 bg-gray-50 p-3 rounded-lg focus:ring-2 focus:ring-[#7A1324]/20 outline-none border transition"
-            />
-          </div>
-
-          <div className="space-y-1">
-            <label className="text-xs font-bold text-gray-400 uppercase ml-1">Excerpt</label>
-            <textarea
-              placeholder="Short description..."
-              value={form.excerpt}
-              onChange={(e) => setForm({ ...form, excerpt: e.target.value })}
-              className="w-full border-gray-200 bg-gray-50 p-3 rounded-lg focus:ring-2 focus:ring-[#7A1324]/20 outline-none border h-20 transition"
-            />
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="space-y-1">
-              <label className="text-xs font-bold text-gray-400 uppercase ml-1">Author</label>
-              <input
-                placeholder="Name"
-                value={form.author_name}
-                onChange={(e) => setForm({ ...form, author_name: e.target.value })}
-                className="w-full border-gray-200 bg-gray-50 p-3 rounded-lg focus:ring-2 focus:ring-[#7A1324]/20 outline-none border transition"
-              />
+        <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          {/* Left Column (lg:col-span-5): Media Uploader & Preview */}
+          <div className="lg:col-span-5 space-y-4">
+            <div className="aspect-[4/3] w-full bg-[#F3F1EC] dark:bg-[#141416] border border-[#E5E2DC] dark:border-neutral-800 rounded-xl overflow-hidden flex items-center justify-center">
+              {preview ? (
+                <video src={preview} controls className="w-full h-full object-contain p-2" />
+              ) : isYouTube(form.video_url) ? (
+                <iframe
+                  src={getYouTubeEmbed(form.video_url)}
+                  title={form.title || "Video preview"}
+                  className="w-full h-full"
+                  allowFullScreen
+                />
+              ) : (
+                <div className="text-center p-6 space-y-2 text-neutral-400">
+                  <Video className="mx-auto" size={28} />
+                  <p className="font-mono text-[10px] uppercase tracking-wider">
+                    Video Preview Frame (aspect-[4/3])
+                  </p>
+                </div>
+              )}
             </div>
+
+            <div className="relative border-2 border-dashed border-[#CBD5E1] dark:border-neutral-700 hover:border-[#7A1324] rounded-xl p-5 bg-white/60 dark:bg-neutral-900/50 text-center transition-colors">
+              <input type="file" accept="video/*" onChange={handleFile} className="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
+              <div className="text-xs text-neutral-600 dark:text-neutral-300 space-y-1">
+                <Video className="mx-auto text-[#7A1324]" size={20} />
+                <p className="font-mono font-bold uppercase tracking-wider">
+                  {file ? file.name : "Upload Video File"}
+                </p>
+              </div>
+            </div>
+
             <div className="space-y-1">
-              <label className="text-xs font-bold text-gray-400 uppercase ml-1 flex items-center gap-1"><LinkIcon size={12}/> Link</label>
+              <label className="font-mono text-[10px] font-bold text-neutral-500 uppercase flex items-center gap-1">
+                <LinkIcon size={12} /> External YouTube / Vimeo URL
+              </label>
               <input
-                placeholder="YouTube/Vimeo URL"
+                placeholder="https://youtube.com/watch?v=..."
                 value={form.video_url}
                 onChange={(e) => {
                   setForm({ ...form, video_url: e.target.value });
                   setFile(null);
                   setPreview("");
                 }}
-                className="w-full border-gray-200 bg-gray-50 p-3 rounded-lg focus:ring-2 focus:ring-[#7A1324]/20 outline-none border transition"
+                className="w-full border border-[#E2E8F0] dark:border-neutral-700 bg-white dark:bg-neutral-900 px-3 py-2 rounded-lg text-xs focus:outline-none focus:border-[#7A1324]"
+              />
+            </div>
+
+            <div className="space-y-1">
+              <label className="font-mono text-[10px] font-bold text-neutral-500 uppercase">
+                Author / Producer
+              </label>
+              <input
+                placeholder="Name"
+                value={form.author_name}
+                onChange={(e) => setForm({ ...form, author_name: e.target.value })}
+                className="w-full border border-[#E2E8F0] dark:border-neutral-700 bg-white dark:bg-neutral-900 px-3 py-2 rounded-lg text-xs focus:outline-none focus:border-[#7A1324]"
               />
             </div>
           </div>
 
-          <div className="relative border-2 border-dashed border-gray-200 rounded-xl p-4 bg-gray-50 text-center">
-            <input type="file" accept="video/*" onChange={handleFile} className="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
-            <div className="text-sm text-gray-500">
-              <Video className="mx-auto mb-2 text-gray-400" />
-              {file ? <span className="text-[#7A1324] font-bold">{file.name}</span> : "Click to upload video file instead"}
+          {/* Right Column (lg:col-span-7): Headline & Program Copy */}
+          <div className="lg:col-span-7 space-y-4">
+            <div className="space-y-1">
+              <label className="font-mono text-[10px] font-bold text-neutral-500 uppercase">
+                Broadcast Title *
+              </label>
+              <input
+                required
+                placeholder="Enter video headline"
+                value={form.title}
+                onChange={(e) => setForm({ ...form, title: e.target.value })}
+                className="w-full border border-[#E2E8F0] dark:border-neutral-700 bg-white dark:bg-neutral-900 p-3 rounded-lg font-serif text-xl font-bold focus:outline-none focus:border-[#7A1324]"
+              />
+            </div>
+
+            <div className="space-y-1">
+              <label className="font-mono text-[10px] font-bold text-neutral-500 uppercase">
+                Summary / Lead Excerpt
+              </label>
+              <textarea
+                placeholder="Short broadcast summary..."
+                value={form.excerpt}
+                onChange={(e) => setForm({ ...form, excerpt: e.target.value })}
+                className="w-full border border-[#E2E8F0] dark:border-neutral-700 bg-white dark:bg-neutral-900 p-3 rounded-lg text-sm h-24 focus:outline-none focus:border-[#7A1324]"
+              />
+            </div>
+
+            <div className="space-y-1">
+              <label className="font-mono text-[10px] font-bold text-neutral-500 uppercase">
+                Full Broadcast Notes / Transcript
+              </label>
+              <textarea
+                placeholder="Detailed episode notes or coverage overview..."
+                value={form.content}
+                onChange={(e) => setForm({ ...form, content: e.target.value })}
+                className="w-full border border-[#E2E8F0] dark:border-neutral-700 bg-white dark:bg-neutral-900 p-3 rounded-lg text-sm h-40 focus:outline-none focus:border-[#7A1324]"
+              />
+            </div>
+
+            <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-[#E2E8F0] dark:border-neutral-800">
+              <button
+                type="button"
+                onClick={() => setPreviewVideoItem(form)}
+                className="px-4 py-2.5 rounded-lg border border-[#E2E8F0] dark:border-neutral-700 font-mono text-xs font-bold uppercase tracking-wider hover:border-[#7A1324] hover:text-[#7A1324] inline-flex items-center gap-1.5"
+              >
+                <Eye size={13} /> PREVIEW
+              </button>
+              <button
+                type="submit"
+                disabled={loading}
+                className="bg-[#7A1324] text-white px-5 py-2.5 rounded-lg font-mono text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 hover:bg-[#5E0E1B] transition disabled:bg-gray-300"
+              >
+                {loading ? <Loader2 className="animate-spin" size={14} /> : "PUBLISH VIDEO"}
+              </button>
             </div>
           </div>
-
-          {preview && (
-            <video src={preview} className="h-32 w-full rounded-lg object-cover bg-[#7A1324]" />
-          )}
-
-          <button
-            disabled={loading}
-            className="w-full bg-[#7A1324] text-white py-3.5 rounded-lg font-bold flex items-center justify-center gap-3 hover:bg-[#5E0E1B] transition disabled:bg-gray-300 mt-4"
-          >
-            {loading ? <Loader2 className="animate-spin" /> : "Publish Video"}
-          </button>
         </form>
       </ResponsiveModal>
 
