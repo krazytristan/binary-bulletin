@@ -73,7 +73,15 @@ export const PERMISSIONS = {
     "Section Editor",
     "Adviser",
   ],
-  approveArticles: ["Super Admin", "Editor-in-Chief", "Managing Editor", "News Editor"],
+  approveArticles: [
+    "Super Admin",
+    "Editor-in-Chief",
+    "Managing Editor",
+    "News Editor",
+    "Adviser",
+  ],
+  adviserSignOff: ["Super Admin", "Editor-in-Chief", "Adviser"],
+  emergencyHold: ["Super Admin", "Editor-in-Chief", "Adviser"],
   publishArticles: ["Super Admin", "Editor-in-Chief", "Managing Editor", "News Editor"],
   deleteArticles: ["Super Admin", "Editor-in-Chief", "Managing Editor"],
   manageCategories: ["Super Admin", "Editor-in-Chief", "Managing Editor"],
@@ -95,7 +103,7 @@ export const PERMISSIONS = {
     "News Editor",
     "Section Editor",
   ],
-  manageUsers: ["Super Admin", "Editor-in-Chief"],
+  manageUsers: ["Super Admin", "Editor-in-Chief", "Adviser"],
   manageSettings: ["Super Admin", "Editor-in-Chief"],
   viewAnalytics: [
     "Super Admin",
@@ -185,7 +193,13 @@ export const ARTICLE_STATUSES = [
 ];
 
 export function getStatusMeta(status) {
-  const normalized = (status || "draft").toLowerCase();
+  const raw = (status || "draft").toLowerCase();
+  const normalized =
+    raw === "needs_revision"
+      ? "revision_required"
+      : raw === "adviser_review"
+      ? "pending_review"
+      : raw;
   return (
     ARTICLE_STATUSES.find((s) => s.value === normalized) || {
       value: normalized,

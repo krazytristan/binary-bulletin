@@ -88,6 +88,8 @@ const EMPTY_FORM = {
   status: "draft",
   is_featured: false,
   is_breaking: false,
+  requires_adviser_signoff: false,
+  adviser_approved_by: null,
   published_at: "",
   scheduled_at: "",
   seo_title: "",
@@ -330,6 +332,8 @@ export default function Articles() {
       status: art.status || "draft",
       is_featured: Boolean(art.is_featured),
       is_breaking: Boolean(art.is_breaking),
+      requires_adviser_signoff: Boolean(art.requires_adviser_signoff),
+      adviser_approved_by: art.adviser_approved_by || null,
       published_at: art.published_at
         ? new Date(art.published_at).toISOString().slice(0, 16)
         : "",
@@ -563,6 +567,11 @@ export default function Articles() {
       editor_name: form.assigned_editor_name || null,
       is_featured: Boolean(form.is_featured),
       is_breaking: Boolean(form.is_breaking),
+      requires_adviser_signoff: Boolean(form.requires_adviser_signoff),
+      adviser_approved_by:
+        hasPermission(role, "adviserSignOff") && finalStatus === "approved"
+          ? user?.id || form.adviser_approved_by || null
+          : form.adviser_approved_by || null,
       seo_title: form.seo_title.trim() || null,
       seo_description: form.seo_description.trim() || null,
       tags: parsedTags,
@@ -1616,7 +1625,7 @@ export default function Articles() {
                         />
                       </div>
 
-                      <div className="flex items-center gap-4 pt-1">
+                      <div className="flex flex-wrap items-center gap-4 pt-1">
                         <label className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 cursor-pointer">
                           <input
                             type="checkbox"
@@ -1639,7 +1648,26 @@ export default function Articles() {
                           />
                           Breaking News
                         </label>
+                        <label className="flex items-center gap-1.5 text-xs font-semibold text-amber-800 cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={Boolean(form.requires_adviser_signoff)}
+                            onChange={(e) =>
+                              handleFieldChange(
+                                "requires_adviser_signoff",
+                                e.target.checked
+                              )
+                            }
+                            className="rounded border-slate-300"
+                          />
+                          Requires Adviser Sign-Off
+                        </label>
                       </div>
+                      {form.adviser_approved_by && (
+                        <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-emerald-50 border border-emerald-200 font-mono text-[10px] font-bold text-emerald-800">
+                          <CheckCircle2 className="w-3 h-3" /> Adviser Sign-Off Recorded
+                        </div>
+                      )}
                     </div>
 
                     {/* Featured Image */}
@@ -2021,6 +2049,24 @@ export default function Articles() {
                     </button>
                   </>
                 )}
+
+                {hasPermission(role, "emergencyHold") &&
+                  form.status === "published" && (
+                    <button
+                      type="button"
+                      disabled={saving}
+                      onClick={() =>
+                        persistArticle(
+                          "revision_required",
+                          workflowNote || "Emergency hold placed by Adviser / EIC"
+                        )
+                      }
+                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-red-700 text-white text-xs font-bold hover:bg-red-800 disabled:opacity-50"
+                    >
+                      <XCircle className="w-3.5 h-3.5" />
+                      Emergency Hold
+                    </button>
+                  )}
               </div>
             </div>
           </div>
