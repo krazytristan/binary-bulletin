@@ -28,7 +28,7 @@ import {
   Moon,
   ExternalLink,
 } from "lucide-react";
-import { hasPermission } from "../utils/rbac";
+import { hasPermission, getRoleBadgeLabel } from "../utils/rbac";
 
 export default function Sidebar({
   setSidebarOpen,
@@ -80,13 +80,13 @@ export default function Sidebar({
           name: "Announcements",
           path: "/admin-panel/announcements",
           icon: <Bell size={18} />,
-          perm: "createArticle",
+          perm: "viewDashboard",
         },
         {
           name: "Events",
           path: "/admin-panel/events",
           icon: <Calendar size={18} />,
-          perm: "createArticle",
+          perm: "viewDashboard",
         },
       ],
     },
@@ -157,7 +157,7 @@ export default function Sidebar({
           name: "Activity Logs",
           path: "/admin-panel/activity",
           icon: <Activity size={18} />,
-          perm: "viewDashboard",
+          perm: "viewActivityLogs",
         },
       ],
     },
@@ -285,9 +285,9 @@ export default function Sidebar({
               <p className="text-xs font-semibold text-neutral-900 dark:text-neutral-100 truncate leading-tight">
                 {displayName}
               </p>
-              <p className="font-mono text-[10px] text-neutral-500 dark:text-neutral-400 truncate">
-                {role}
-              </p>
+              <span className="inline-block mt-1 font-mono text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-[#7A1324]/10 text-[#7A1324] dark:bg-[#7A1324]/25 dark:text-[#E06C75] border border-[#7A1324]/25 truncate max-w-full">
+                {getRoleBadgeLabel(role)}
+              </span>
             </div>
           </div>
         )}

@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from "react";
-import { useNavigate, Outlet, useLocation, Link } from "react-router-dom";
+import { useNavigate, Outlet, useLocation, Link, Navigate } from "react-router-dom";
 import Sidebar from "./Sidebar";
 import { supabase } from "../lib/supabase";
 import {
@@ -14,7 +14,7 @@ import {
   Plus,
   ChevronRight,
 } from "lucide-react";
-import { normalizeRole, hasPermission } from "../utils/rbac";
+import { normalizeRole, hasPermission, canAccessPage } from "../utils/rbac";
 import { logActivity } from "../utils/cmsService";
 import { formatDate } from "../utils/editorial";
 import SmartImage from "../components/SmartImage";
@@ -256,6 +256,11 @@ export default function AdminLayout() {
         </div>
       </div>
     );
+  }
+
+  const currentSegment = location.pathname.split("/").pop() || "dashboard";
+  if (!canAccessPage(profileData.role, currentSegment)) {
+    return <Navigate to="/admin-panel/dashboard" replace />;
   }
 
   return (

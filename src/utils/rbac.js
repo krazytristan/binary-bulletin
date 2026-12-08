@@ -23,13 +23,19 @@ export function normalizeRole(rawRole) {
   if (lower === "admin" || lower === "administrator" || lower === "super admin") {
     return "Super Admin";
   }
-  if (lower === "editor in chief" || lower === "editor-in-chief") {
+  if (lower === "eic" || lower === "editor in chief" || lower === "editor-in-chief") {
     return "Editor-in-Chief";
   }
   if (lower === "editor" || lower === "content editor" || lower === "managing editor") {
     return "Managing Editor";
   }
-  if (lower === "news writer" || lower === "user" || lower === "staff writer" || lower === "reader") {
+  if (lower === "section_editor" || lower === "section editor") {
+    return "Section Editor";
+  }
+  if (lower === "adviser" || lower === "faculty adviser") {
+    return "Adviser";
+  }
+  if (lower === "writer" || lower === "news writer" || lower === "user" || lower === "staff writer" || lower === "reader") {
     return "Staff Writer";
   }
   const exact = EDITORIAL_ROLES.find((role) => role.toLowerCase() === lower);
@@ -84,32 +90,43 @@ export const PERMISSIONS = {
   emergencyHold: ["Super Admin", "Editor-in-Chief", "Adviser"],
   publishArticles: ["Super Admin", "Editor-in-Chief", "Managing Editor", "News Editor"],
   deleteArticles: ["Super Admin", "Editor-in-Chief", "Managing Editor"],
-  manageCategories: ["Super Admin", "Editor-in-Chief", "Managing Editor"],
+  manageCategories: ["Super Admin", "Editor-in-Chief", "Managing Editor", "Adviser"],
   manageMedia: [
     "Super Admin",
     "Editor-in-Chief",
     "Managing Editor",
     "News Editor",
     "Section Editor",
+    "Staff Writer",
     "Photojournalist",
     "Layout Artist",
+    "Adviser",
   ],
-  deleteMedia: ["Super Admin", "Editor-in-Chief", "Managing Editor", "Photojournalist"],
-  manageHomepage: ["Super Admin", "Editor-in-Chief", "Managing Editor", "Layout Artist"],
+  deleteMedia: [
+    "Super Admin",
+    "Editor-in-Chief",
+    "Managing Editor",
+    "Section Editor",
+    "Photojournalist",
+    "Adviser",
+  ],
+  manageHomepage: ["Super Admin", "Editor-in-Chief", "Managing Editor", "Adviser"],
   moderateComments: [
     "Super Admin",
     "Editor-in-Chief",
     "Managing Editor",
     "News Editor",
     "Section Editor",
+    "Adviser",
   ],
   manageUsers: ["Super Admin", "Editor-in-Chief", "Adviser"],
-  manageSettings: ["Super Admin", "Editor-in-Chief"],
+  manageSettings: ["Super Admin", "Editor-in-Chief", "Adviser"],
   viewAnalytics: [
     "Super Admin",
     "Editor-in-Chief",
     "Managing Editor",
     "News Editor",
+    "Section Editor",
     "Adviser",
   ],
   viewActivityLogs: [
@@ -131,13 +148,16 @@ export const PERMISSIONS = {
     "Managing Editor",
     "News Editor",
     "Section Editor",
+    "Adviser",
   ],
-  manageBoard: ["Super Admin", "Editor-in-Chief", "Managing Editor"],
+  manageBoard: ["Super Admin", "Editor-in-Chief", "Managing Editor", "Adviser"],
   manageCorrections: [
     "Super Admin",
     "Editor-in-Chief",
     "Managing Editor",
     "News Editor",
+    "Section Editor",
+    "Adviser",
   ],
 };
 
@@ -146,6 +166,49 @@ export function hasPermission(role, permissionKey) {
   const allowed = PERMISSIONS[permissionKey];
   if (!allowed) return false;
   return allowed.includes(normalized);
+}
+
+const PAGE_PERMISSION_MAP = {
+  dashboard: "viewDashboard",
+  articles: "viewDashboard",
+  assignments: "viewDashboard",
+  calendar: "viewDashboard",
+  announcements: "viewDashboard",
+  events: "viewDashboard",
+  media: "manageMedia",
+  admingallery: "manageMedia",
+  adminthebinar: "manageMedia",
+  "review-center": "reviewArticles",
+  corrections: "manageCorrections",
+  comments: "moderateComments",
+  messages: "reviewArticles",
+  analytics: "viewAnalytics",
+  categories: "manageCategories",
+  homepage: "manageHomepage",
+  activity: "viewActivityLogs",
+  "editorial-board": "manageBoard",
+  users: "manageUsers",
+  settings: "manageSettings",
+};
+
+export function canAccessPage(role, pageSegment) {
+  const perm = PAGE_PERMISSION_MAP[pageSegment];
+  if (!perm) return true;
+  return hasPermission(role, perm);
+}
+
+export function canPublish(role) {
+  return hasPermission(role, "publishArticles");
+}
+
+export function canSignOff(role) {
+  return hasPermission(role, "adviserSignOff");
+}
+
+export function getRoleBadgeLabel(role) {
+  const normalized = normalizeRole(role);
+  if (normalized === "Adviser") return "FACULTY ADVISER";
+  return normalized.toUpperCase();
 }
 
 export const ARTICLE_STATUSES = [
