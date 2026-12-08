@@ -5,6 +5,7 @@ import { formatDate } from "../utils/editorial";
 import {
   getStatusMeta,
   hasPermission,
+  normalizeRole,
 } from "../utils/rbac";
 import { checkTableExists } from "../utils/cmsService";
 import ResponsiveModal from "../components/ResponsiveModal";
@@ -13,24 +14,24 @@ import {
   Clock,
   CheckCircle2,
   CalendarClock,
-  XCircle,
-  Users,
   Eye,
   MessageSquare,
   BookOpen,
-  ArrowUpRight,
   AlertTriangle,
   RefreshCw,
   Activity,
   PenTool,
   Calendar,
   Megaphone,
+  ClipboardList,
+  Image as ImageIcon,
+  Video,
   TrendingUp,
 } from "lucide-react";
 
 export default function Dashboard() {
   const outlet = useOutletContext() || {};
-  const { role = "Staff Writer", profile } = outlet;
+  const { role = "Staff Writer", profile, user } = outlet;
 
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -44,7 +45,9 @@ export default function Dashboard() {
   const [eventsCount, setEventsCount] = useState(0);
   const [announcementsCount, setAnnouncementsCount] = useState(0);
   const [messagesCount, setMessagesCount] = useState(0);
-  const [monthlyReadership, setMonthlyReadership] = useState(0);
+  const [mediaTotalCount, setMediaTotalCount] = useState(0);
+  const [videosCount, setVideosCount] = useState(0);
+  const [activeAssignmentsCount, setActiveAssignmentsCount] = useState(0);
   const [overdueAssignmentsCount, setOverdueAssignmentsCount] = useState(0);
 
   const loadDashboard = useCallback(async (isRefresh = false) => {
@@ -52,7 +55,6 @@ export default function Dashboard() {
     else setLoading(true);
 
     try {
-      const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
       const [
         artRes,
         profRes,
@@ -61,9 +63,11 @@ export default function Dashboard() {
         evRes,
         annRes,
         msgRes,
+        medRes,
+        galRes,
+        vidRes,
         hasSiteSettings,
         hasRevisions,
-        hasPageViews,
         hasAssignments,
       ] = await Promise.all([
         supabase
@@ -86,31 +90,29 @@ export default function Dashboard() {
           .from("announcements")
           .select("*", { count: "exact", head: true }),
         supabase.from("messages").select("*", { count: "exact", head: true }),
+        supabase.from("media").select("*", { count: "exact", head: true }),
+        supabase.from("gallery").select("*", { count: "exact", head: true }),
+        supabase.from("videos").select("*", { count: "exact", head: true }),
         checkTableExists("site_settings"),
         checkTableExists("article_revisions"),
-        checkTableExists("page_views"),
         checkTableExists("editorial_assignments"),
       ]);
-
-      if (hasPageViews) {
-        const { count: pvCount } = await supabase
-          .from("page_views")
-          .select("*", { count: "exact", head: true })
-          .gte("created_at", thirtyDaysAgo);
-        setMonthlyReadership(pvCount || 0);
-      }
 
       if (hasAssignments) {
         const { data: assignRows } = await supabase
           .from("editorial_assignments")
           .select("deadline, status");
         const now = new Date();
+        const activeCount = (assignRows || []).filter(
+          (a) => !["completed", "cancelled"].includes(a.status)
+        ).length;
         const overdue = (assignRows || []).filter(
           (a) =>
             !["completed", "cancelled", "submitted"].includes(a.status) &&
             a.deadline &&
             new Date(a.deadline) < now
         ).length;
+        setActiveAssignmentsCount(activeCount);
         setOverdueAssignmentsCount(overdue);
       }
 
@@ -121,6 +123,8 @@ export default function Dashboard() {
       setEventsCount(evRes.count || 0);
       setAnnouncementsCount(annRes.count || 0);
       setMessagesCount(msgRes.count || 0);
+      setMediaTotalCount((medRes.count || 0) + (galRes.count || 0));
+      setVideosCount(vidRes.count || 0);
       setMigrationReady(Boolean(hasSiteSettings && hasRevisions));
     } catch (err) {
       console.error("Dashboard load error:", err);
@@ -135,7 +139,6 @@ export default function Dashboard() {
   }, [loadDashboard]);
 
   // Compute all real KPI counts from DB records
-  const totalArticles = articles.length;
   const totalPublished = articles.filter(
     (a) => (a.status || "published") === "published"
   ).length;
@@ -153,12 +156,88 @@ export default function Dashboard() {
   const totalArchived = articles.filter((a) => a.status === "archived").length;
 
   const totalContributors = profiles.length;
-
-  const totalViews = articles.reduce(
-    (sum, a) => sum + (Number(a.views) || 0),
-    0
-  );
+  const isWriterRole = normalizeRole(role) === "Staff Writer";
+  const writerPublishedCount = articles.filter(
+    (a) =>
+      (a.status || "published") === "published" &&
+      (!user?.id || a.author_id === user.id)
+  ).length;
   const totalEngagement = comments.length + messagesCount;
+
+  const kpiCards = [
+    // Row 1 — Editorial & Publishing Pipeline
+    {
+      label: isWriterRole ? "MY PUBLISHED" : "PUBLISHED ARTICLES",
+      sub: "Live on site",
+      value: isWriterRole ? writerPublishedCount : totalPublished,
+      icon: CheckCircle2,
+      to: "/admin-panel/articles?status=published",
+    },
+    {
+      label: "IN REVIEW",
+      sub: "Pending review",
+      value: totalPendingReview,
+      icon: Clock,
+      to: "/admin-panel/review-center",
+    },
+    {
+      label: "NEEDS REVISION",
+      sub: "Returned drafts",
+      value: totalRevisionRequired,
+      icon: AlertTriangle,
+      to: "/admin-panel/review-center",
+    },
+    {
+      label: "ACTIVE DRAFTS",
+      sub: "Work in progress",
+      value: totalDrafts,
+      icon: FileText,
+      to: "/admin-panel/articles?status=draft",
+    },
+    {
+      label: "ASSIGNMENTS",
+      sub: overdueAssignmentsCount > 0 ? `${overdueAssignmentsCount} overdue` : "Active pitches",
+      value: activeAssignmentsCount,
+      icon: ClipboardList,
+      to: "/admin-panel/assignments",
+    },
+    // Row 2 — Campus Operations, Media & Engagement
+    {
+      label: "UPCOMING EVENTS",
+      sub: "Campus calendar",
+      value: eventsCount,
+      icon: Calendar,
+      to: "/admin-panel/events",
+    },
+    {
+      label: "ACTIVE NOTICES",
+      sub: "Official bulletins",
+      value: announcementsCount,
+      icon: Megaphone,
+      to: "/admin-panel/announcements",
+    },
+    {
+      label: "GALLERY & MEDIA",
+      sub: "Visual assets",
+      value: mediaTotalCount,
+      icon: ImageIcon,
+      to: "/admin-panel/media",
+    },
+    {
+      label: "THE BINARY ISSUES",
+      sub: "Video & digital",
+      value: videosCount,
+      icon: Video,
+      to: "/admin-panel/adminthebinar",
+    },
+    {
+      label: "PENDING MODERATION",
+      sub: `${totalContributors} staff`,
+      value: totalEngagement,
+      icon: MessageSquare,
+      to: "/admin-panel/comments",
+    },
+  ];
 
   const pendingQueue = articles.filter((a) =>
     ["pending_review", "in_review", "revision_required", "approved"].includes(
@@ -203,99 +282,6 @@ export default function Dashboard() {
     { label: "Archived", value: totalArchived, color: "#334155" },
   ];
   const maxStatusCount = Math.max(1, ...statusBuckets.map((s) => s.value));
-
-  const kpiCards = [
-    {
-      label: "Total Articles",
-      sub: "All newsroom records",
-      value: totalArticles,
-      icon: FileText,
-      tone: "text-[#7A1324] bg-[#7A1324]/10 border-[#7A1324]/20",
-      bar: "bg-[#7A1324]",
-      to: "/admin-panel/articles",
-    },
-    {
-      label: "Published Articles",
-      sub: "Live on publication",
-      value: totalPublished,
-      icon: CheckCircle2,
-      tone: "text-emerald-700 bg-emerald-50 border-emerald-200",
-      bar: "bg-emerald-600",
-      to: "/admin-panel/articles?status=published",
-    },
-    {
-      label: "Pending Submissions",
-      sub: "Awaiting editorial review",
-      value: totalPendingReview,
-      icon: Clock,
-      tone: "text-amber-700 bg-amber-50 border-amber-200",
-      bar: "bg-amber-500",
-      to: "/admin-panel/review-center",
-    },
-    {
-      label: "Draft Articles",
-      sub: "In writer workspace",
-      value: totalDrafts,
-      icon: FileText,
-      tone: "text-slate-700 bg-slate-100 border-slate-200",
-      bar: "bg-slate-500",
-      to: "/admin-panel/articles?status=draft",
-    },
-    {
-      label: "Scheduled",
-      sub: "Queued for release",
-      value: totalScheduled,
-      icon: CalendarClock,
-      tone: "text-indigo-700 bg-indigo-50 border-indigo-200",
-      bar: "bg-indigo-600",
-      to: "/admin-panel/calendar",
-    },
-    {
-      label: "Requiring Revisions",
-      sub: "Returned to writers",
-      value: totalRevisionRequired,
-      icon: AlertTriangle,
-      tone: "text-orange-700 bg-orange-50 border-orange-200",
-      bar: "bg-orange-500",
-      to: "/admin-panel/review-center",
-    },
-    {
-      label: "Total Contributors",
-      sub: "Registered newsroom staff",
-      value: totalContributors,
-      icon: Users,
-      tone: "text-[#20232A] bg-[#20232A]/10 border-[#20232A]/20",
-      bar: "bg-[#20232A]",
-      to: "/admin-panel/users",
-    },
-    {
-      label: "Monthly Readership",
-      sub: "Views & reader sessions",
-      value: (monthlyReadership || totalViews).toLocaleString(),
-      icon: TrendingUp,
-      tone: "text-sky-700 bg-sky-50 border-sky-200",
-      bar: "bg-sky-600",
-      to: "/admin-panel/analytics",
-    },
-    {
-      label: "Overdue Assignments",
-      sub: overdueAssignmentsCount > 0 ? "Needs follow-up" : "All on schedule",
-      value: overdueAssignmentsCount,
-      icon: XCircle,
-      tone: overdueAssignmentsCount > 0 ? "text-red-700 bg-red-50 border-red-300" : "text-slate-600 bg-slate-50 border-slate-200",
-      bar: overdueAssignmentsCount > 0 ? "bg-red-600" : "bg-slate-400",
-      to: "/admin-panel/assignments",
-    },
-    {
-      label: "Reader Engagement",
-      sub: "Comments & letters",
-      value: totalEngagement,
-      icon: MessageSquare,
-      tone: "text-rose-700 bg-rose-50 border-rose-200",
-      bar: "bg-rose-600",
-      to: "/admin-panel/comments",
-    },
-  ];
 
   const getArticleTitleById = (articleId) => {
     const found = articles.find((a) => a.id === articleId);
@@ -407,99 +393,35 @@ export default function Dashboard() {
         </div>
       )}
 
-      {/* Compact Studio KPI Cards */}
-      <div className="grid grid-cols-1 min-[360px]:grid-cols-2 lg:grid-cols-4 gap-3.5">
+      {/* 5x2 (10-Card) Newsroom KPI Matrix */}
+      <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
         {kpiCards.map((card) => {
           const Icon = card.icon;
           return (
             <Link
               key={card.label}
               to={card.to}
-              className="group bg-white dark:bg-[#18181B] border border-neutral-200 dark:border-neutral-800 hover:border-[#7A1324] dark:hover:border-[#7A1324] rounded-xl p-4 flex flex-col justify-between transition-colors"
+              className="bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-lg p-4 flex flex-col justify-between transition-colors hover:border-[#7A1324]/40"
             >
-              <div className="flex items-center justify-between mb-3">
-                <span
-                  className={`inline-flex items-center justify-center w-8 h-8 rounded-lg border ${card.tone}`}
-                >
-                  <Icon className="w-4 h-4" />
+              <div className="flex items-start justify-between gap-2">
+                <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-neutral-500 dark:text-neutral-400 leading-tight">
+                  {card.label}
                 </span>
-                <ArrowUpRight className="w-4 h-4 text-neutral-300 dark:text-neutral-600 group-hover:text-[#7A1324] transition-colors" />
+                <Icon className="w-4 h-4 text-neutral-400 shrink-0" />
               </div>
-              <div>
-                <p className="font-mono text-2xl sm:text-3xl font-bold text-neutral-900 dark:text-neutral-100 tracking-tight tabular-nums">
+              <div className="mt-3">
+                <p className="font-mono text-2xl font-bold tabular-nums text-[#1A1A1A] dark:text-white">
                   {loading ? "—" : card.value}
                 </p>
-                <p className="text-xs font-semibold text-neutral-800 dark:text-neutral-200 mt-1">
-                  {card.label}
-                </p>
-                <p className="text-[11px] text-neutral-500 dark:text-neutral-400 mt-0.5">{card.sub}</p>
+                {card.sub && (
+                  <p className="font-mono text-[10px] uppercase tracking-wider text-neutral-400 dark:text-neutral-500 mt-1 truncate">
+                    {card.sub}
+                  </p>
+                )}
               </div>
             </Link>
           );
         })}
-      </div>
-
-      {/* Quick Bulletin Operational Strip */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-        <Link
-          to="/admin-panel/events"
-          className="glass-card rounded-xl px-4 py-3.5 flex items-center justify-between"
-        >
-          <div className="flex items-center gap-3">
-            <span className="p-2 rounded-lg bg-[#7A1324]/10 text-[#7A1324]">
-              <Calendar className="w-4 h-4" />
-            </span>
-            <span className="text-xs font-bold text-[#20232A]">Campus Events</span>
-          </div>
-          <span className="text-base font-serif font-black text-[#20232A] tabular-nums">
-            {loading ? "—" : eventsCount}
-          </span>
-        </Link>
-
-        <Link
-          to="/admin-panel/announcements"
-          className="glass-card rounded-xl px-4 py-3.5 flex items-center justify-between"
-        >
-          <div className="flex items-center gap-3">
-            <span className="p-2 rounded-lg bg-amber-500/15 text-amber-700">
-              <Megaphone className="w-4 h-4" />
-            </span>
-            <span className="text-xs font-bold text-[#20232A]">Published Advisories</span>
-          </div>
-          <span className="text-base font-serif font-black text-[#20232A] tabular-nums">
-            {loading ? "—" : announcementsCount}
-          </span>
-        </Link>
-
-        <Link
-          to="/admin-panel/messages"
-          className="glass-card rounded-xl px-4 py-3.5 flex items-center justify-between"
-        >
-          <div className="flex items-center gap-3">
-            <span className="p-2 rounded-lg bg-emerald-500/15 text-emerald-700">
-              <MessageSquare className="w-4 h-4" />
-            </span>
-            <span className="text-xs font-bold text-[#20232A]">Reader Inquiries</span>
-          </div>
-          <span className="text-base font-serif font-black text-[#20232A] tabular-nums">
-            {loading ? "—" : messagesCount}
-          </span>
-        </Link>
-
-        <Link
-          to="/admin-panel/calendar"
-          className="glass-card rounded-xl px-4 py-3.5 flex items-center justify-between"
-        >
-          <div className="flex items-center gap-3">
-            <span className="p-2 rounded-lg bg-indigo-500/15 text-indigo-700">
-              <CalendarClock className="w-4 h-4" />
-            </span>
-            <span className="text-xs font-bold text-[#20232A]">Publication Calendar</span>
-          </div>
-          <span className="text-[11px] font-bold uppercase tracking-wider text-[#7A1324]">
-            Open &rarr;
-          </span>
-        </Link>
       </div>
 
       {/* Publication Charts Row */}
