@@ -424,14 +424,14 @@ export default function Announcements() {
           onClick={() => setSelectedItem(null)}
         >
           <div
-            className="bg-[#FAF9F6] dark:bg-[#18181B] w-[95vw] max-w-3xl max-h-[90vh] overflow-y-auto shadow-2xl border border-[#E5E2DC] dark:border-neutral-800 border-t-4 border-t-[#7A1324] relative flex flex-col custom-scrollbar"
+            className="bg-[#FAF9F6] dark:bg-[#18181B] w-[95vw] max-w-5xl max-h-[90vh] overflow-y-auto shadow-2xl border border-[#E5E2DC] dark:border-neutral-800 border-t-4 border-t-[#7A1324] relative flex flex-col custom-scrollbar"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Sticky Top Close Bar */}
-            <div className="sticky top-0 z-10 bg-[#FAF9F6]/95 dark:bg-[#18181B]/95 backdrop-blur border-b border-[#E5E2DC] dark:border-neutral-800 px-5 sm:px-8 py-3.5 flex items-center justify-between gap-3">
+            <div className="sticky top-0 z-10 bg-[#FAF9F6]/95 dark:bg-[#18181B]/95 backdrop-blur-sm border-b border-[#E5E2DC] dark:border-neutral-800 px-5 sm:px-8 py-3.5 flex items-center justify-between gap-3">
               <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#7A1324] dark:text-[#E06C75] inline-flex items-center gap-1.5 truncate">
                 <Bell size={12} className="shrink-0" />
-                Official Campus Bulletin &bull; {selectedMeta.memoNumber}
+                Official Campus Bulletin &bull; {formatDate(selectedItem.created_at)}
               </span>
               <button
                 type="button"
@@ -443,9 +443,9 @@ export default function Announcements() {
               </button>
             </div>
 
-            {/* Document Body */}
-            <div className="p-6 sm:p-10 flex flex-col flex-1">
-              <div className="mb-6 pb-6 border-b border-[#E5E2DC] dark:border-neutral-800">
+            {/* Full-Width Editorial Title & 4-Cell Metadata Header */}
+            <div className="p-5 sm:p-8 lg:p-10 pb-0 sm:pb-0 lg:pb-0">
+              <div className="border-b border-[#E5E2DC] dark:border-neutral-800 pb-6 mb-6">
                 <div className="flex flex-wrap items-center gap-2.5 mb-3 font-mono text-[10px] font-bold uppercase tracking-wider">
                   <span className="text-[#7A1324] dark:text-[#E06C75]">
                     Official Campus Bulletin
@@ -466,9 +466,9 @@ export default function Announcements() {
                   {cleanEditorialText(selectedItem.title)}
                 </h2>
 
-                {/* 1px Bordered Space Mono Metadata Bar */}
-                <div className="mt-5 grid grid-cols-1 sm:grid-cols-3 gap-3 p-4 bg-white dark:bg-[#1E1E1E] border border-[#E5E2DC] dark:border-neutral-800 font-mono text-[11px] uppercase tracking-wider tabular-nums">
-                  <div>
+                {/* 4-Cell Space Mono Metadata Strip */}
+                <div className="mt-5 grid grid-cols-2 lg:grid-cols-4 gap-3 font-mono text-[11px] uppercase tracking-wider tabular-nums">
+                  <div className="p-3 bg-white dark:bg-[#1E1E1E] border border-[#E5E2DC] dark:border-neutral-800">
                     <span className="block text-[10px] text-[#76726B] dark:text-[#A3A3A3] mb-0.5">
                       Date Issued
                     </span>
@@ -476,7 +476,7 @@ export default function Announcements() {
                       {formatDate(selectedItem.created_at)}
                     </span>
                   </div>
-                  <div>
+                  <div className="p-3 bg-white dark:bg-[#1E1E1E] border border-[#E5E2DC] dark:border-neutral-800">
                     <span className="block text-[10px] text-[#76726B] dark:text-[#A3A3A3] mb-0.5">
                       Issuing Office
                     </span>
@@ -484,7 +484,7 @@ export default function Announcements() {
                       {selectedMeta.issuingOffice}
                     </span>
                   </div>
-                  <div>
+                  <div className="p-3 bg-white dark:bg-[#1E1E1E] border border-[#E5E2DC] dark:border-neutral-800">
                     <span className="block text-[10px] text-[#76726B] dark:text-[#A3A3A3] mb-0.5">
                       Reference No.
                     </span>
@@ -492,100 +492,184 @@ export default function Announcements() {
                       {selectedMeta.memoNumber}
                     </span>
                   </div>
-                </div>
-              </div>
-
-              {/* Optional Attached Graphic / Memo Image (Auto-Fit, Zero Cropping) */}
-              {selectedItem.image_url && (
-                <figure className="mb-8">
-                  <div
-                    onClick={() => setViewerImage(selectedItem.image_url)}
-                    className="bg-[#F3F1EC] dark:bg-[#141416] border border-[#E5E2DC] dark:border-neutral-800 flex items-center justify-center overflow-hidden cursor-zoom-in group"
-                  >
-                    <img
-                      src={selectedItem.image_url}
-                      alt={cleanEditorialText(selectedItem.title)}
-                      className="w-full h-auto max-h-[70vh] object-contain group-hover:scale-[1.01] transition-transform duration-200"
-                    />
+                  <div className="p-3 bg-white dark:bg-[#1E1E1E] border border-[#E5E2DC] dark:border-neutral-800">
+                    <span className="block text-[10px] text-[#76726B] dark:text-[#A3A3A3] mb-0.5">
+                      Classification
+                    </span>
+                    <span className="font-bold text-[#1A1A1A] dark:text-[#EAEAEA]">
+                      {selectedMeta.categoryLabel}
+                    </span>
                   </div>
-                  <figcaption className="mt-2 font-mono text-[10px] uppercase tracking-wider text-[#76726B] dark:text-[#A3A3A3] text-right">
-                    Official Notice Graphic &mdash; Click image to enlarge full resolution
-                  </figcaption>
-                </figure>
-              )}
-
-              {/* Document Body (max-w-[65ch]) */}
-              <div className="max-w-[65ch] font-sans text-[#2A2A2A] dark:text-[#D4D4D4] text-[17px] sm:text-lg leading-[1.75] space-y-4">
-                {selectedBlocks.map((block, i) => {
-                  if (block.type === "heading") {
-                    return (
-                      <div
-                        key={i}
-                        className="bg-[#F3F1EC] dark:bg-[#1E1E1E] border-l-2 border-[#7A1324] px-4 py-3 my-2"
-                      >
-                        <h3 className="text-lg font-serif font-bold text-[#1A1A1A] dark:text-[#EAEAEA]">
-                          {block.text}
-                        </h3>
-                      </div>
-                    );
-                  }
-                  if (block.type === "bullet") {
-                    return (
-                      <div key={i} className="flex items-start gap-3 pl-2">
-                        <span className="mt-3 w-1.5 h-1.5 bg-[#7A1324] shrink-0 rounded-full" />
-                        <p>{block.text}</p>
-                      </div>
-                    );
-                  }
-                  return <p key={i}>{block.text}</p>;
-                })}
-              </div>
-
-              {(selectedItem.attachment_url || selectedItem.pdf_url) && (
-                <div className="mt-6 pt-4 border-t border-[#E5E2DC] dark:border-neutral-800">
-                  <a
-                    href={selectedItem.attachment_url || selectedItem.pdf_url}
-                    target="_blank"
-                    rel="noreferrer"
-                    download
-                    className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#F3F1EC] dark:bg-[#1E1E1E] border border-[#E5E2DC] dark:border-neutral-800 font-mono text-xs font-bold uppercase tracking-wider text-[#7A1324] dark:text-[#E06C75] hover:border-[#7A1324] transition-colors"
-                  >
-                    <Download size={14} />
-                    Download Official Attachment
-                  </a>
                 </div>
-              )}
-
-              {/* Action Footer */}
-              <div className="mt-8 pt-6 border-t border-[#E5E2DC] dark:border-neutral-800 flex flex-wrap items-center justify-between gap-3">
-                <div className="flex flex-wrap items-center gap-2.5">
-                  <button
-                    type="button"
-                    onClick={handleCopyNoticeLink}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white dark:bg-[#1E1E1E] border border-[#E5E2DC] dark:border-neutral-800 font-mono text-[11px] font-bold uppercase tracking-wider text-[#1A1A1A] dark:text-[#EAEAEA] hover:border-[#7A1324] hover:text-[#7A1324] transition-colors"
-                  >
-                    {copiedLink ? <Check size={13} className="text-[#7A1324]" /> : <Link2 size={13} />}
-                    {copiedLink ? "Link Copied" : "Copy Notice Link"}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => window.print()}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white dark:bg-[#1E1E1E] border border-[#E5E2DC] dark:border-neutral-800 font-mono text-[11px] font-bold uppercase tracking-wider text-[#1A1A1A] dark:text-[#EAEAEA] hover:border-[#7A1324] hover:text-[#7A1324] transition-colors"
-                  >
-                    <Printer size={13} />
-                    Print
-                  </button>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => setSelectedItem(null)}
-                  className="px-4 py-2 bg-[#7A1324] text-white font-mono text-[11px] font-bold uppercase tracking-wider hover:bg-[#5E0E1B] transition-colors"
-                >
-                  Back / Close
-                </button>
               </div>
             </div>
+
+            {/* Balanced Two-Column Document Body */}
+            {(() => {
+              const renderBlock = (block, i, withDropCap = false) => {
+                if (block.type === "heading") {
+                  return (
+                    <div
+                      key={i}
+                      className="bg-[#F3F1EC] dark:bg-[#1E1E1E] border-l-2 border-[#7A1324] px-4 py-3 my-2"
+                    >
+                      <h3 className="text-lg font-serif font-bold text-[#1A1A1A] dark:text-[#EAEAEA]">
+                        {block.text}
+                      </h3>
+                    </div>
+                  );
+                }
+                if (block.type === "bullet") {
+                  return (
+                    <div key={i} className="flex items-start gap-3 pl-2">
+                      <span className="mt-3 w-1.5 h-1.5 bg-[#7A1324] shrink-0 rounded-full" />
+                      <p>{block.text}</p>
+                    </div>
+                  );
+                }
+                return (
+                  <p
+                    key={i}
+                    className={
+                      withDropCap
+                        ? "first-letter:float-left first-letter:text-5xl first-letter:font-serif first-letter:font-black first-letter:leading-[0.82] first-letter:mr-3 first-letter:mt-1 first-letter:text-[#7A1324] dark:first-letter:text-[#E06C75]"
+                        : ""
+                    }
+                  >
+                    {block.text}
+                  </p>
+                );
+              };
+
+              const hasImg = Boolean(selectedItem.image_url);
+              let leftBlocks = [];
+              let rightBlocks = selectedBlocks;
+              if (hasImg && selectedBlocks.length >= 2) {
+                const splitAt = Math.max(1, Math.floor(selectedBlocks.length * 0.35));
+                leftBlocks = selectedBlocks.slice(0, splitAt);
+                rightBlocks = selectedBlocks.slice(splitAt);
+              } else if (hasImg && selectedBlocks.length === 1 && selectedBlocks[0].type === "paragraph") {
+                const sentences = selectedBlocks[0].text.match(/[^.!?]+[.!?]+/g) || [selectedBlocks[0].text];
+                if (sentences.length >= 2) {
+                  const mid = Math.max(1, Math.floor(sentences.length / 2));
+                  leftBlocks = [{ type: "paragraph", text: sentences.slice(0, mid).join(" ").trim() }];
+                  rightBlocks = [{ type: "paragraph", text: sentences.slice(mid).join(" ").trim() }];
+                }
+              }
+              const firstRightParaIdx = rightBlocks.findIndex((b) => b.type === "paragraph");
+
+              const renderFooter = () => (
+                <div className="mt-8 pt-6 border-t border-[#E5E2DC] dark:border-neutral-800 flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <button
+                      type="button"
+                      onClick={handleCopyNoticeLink}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white dark:bg-[#1E1E1E] border border-[#E5E2DC] dark:border-neutral-800 font-mono text-[11px] font-bold uppercase tracking-wider text-[#1A1A1A] dark:text-[#EAEAEA] hover:border-[#7A1324] hover:text-[#7A1324] transition-colors"
+                    >
+                      {copiedLink ? <Check size={13} className="text-[#7A1324]" /> : <Link2 size={13} />}
+                      {copiedLink ? "Link Copied" : "Copy Notice Link"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => window.print()}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white dark:bg-[#1E1E1E] border border-[#E5E2DC] dark:border-neutral-800 font-mono text-[11px] font-bold uppercase tracking-wider text-[#1A1A1A] dark:text-[#EAEAEA] hover:border-[#7A1324] hover:text-[#7A1324] transition-colors"
+                    >
+                      <Printer size={13} />
+                      Print
+                    </button>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => setSelectedItem(null)}
+                    className="px-4 py-2 bg-[#7A1324] text-white font-mono text-[11px] font-bold uppercase tracking-wider hover:bg-[#5E0E1B] transition-colors"
+                  >
+                    Back / Close
+                  </button>
+                </div>
+              );
+
+              return (
+                <div className="px-5 sm:px-8 lg:px-10 pb-6 sm:pb-8 lg:pb-10">
+                  {hasImg ? (
+                    <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
+                      {/* Left Column: Auto-Fit Graphic + Opening Paragraphs */}
+                      <div className="md:col-span-5 space-y-5">
+                        <figure className="flex flex-col">
+                          <div
+                            onClick={() => setViewerImage(selectedItem.image_url)}
+                            className="bg-[#F3F1EC] dark:bg-[#141416] border border-[#E5E2DC] dark:border-neutral-800 flex items-center justify-center overflow-hidden cursor-zoom-in group"
+                          >
+                            <img
+                              src={selectedItem.image_url}
+                              alt={cleanEditorialText(selectedItem.title)}
+                              className="w-full h-auto max-h-[55vh] object-contain group-hover:scale-[1.01] transition-transform duration-200"
+                            />
+                          </div>
+                          <figcaption className="mt-2 font-mono text-[10px] uppercase tracking-wider text-[#76726B] dark:text-[#A3A3A3] flex items-center justify-between gap-2">
+                            <span>{selectedMeta.memoNumber}</span>
+                            <span>Click graphic to enlarge</span>
+                          </figcaption>
+                        </figure>
+
+                        {leftBlocks.length > 0 && (
+                          <div className="pt-4 border-t border-[#E5E2DC] dark:border-neutral-800 font-sans text-[#2A2A2A] dark:text-[#D4D4D4] text-base leading-[1.75] space-y-4">
+                            {leftBlocks.map((b, i) => renderBlock(b, i, false))}
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Right Column: Remaining Narrative + Drop Cap + Action Footer */}
+                      <div className="md:col-span-7 md:border-l md:border-[#E5E2DC] dark:md:border-neutral-800 md:pl-8 flex flex-col">
+                        <div className="font-sans text-[#2A2A2A] dark:text-[#D4D4D4] text-base sm:text-[17px] leading-[1.75] space-y-4">
+                          {rightBlocks.map((b, i) => renderBlock(b, i, i === firstRightParaIdx))}
+                        </div>
+
+                        {(selectedItem.attachment_url || selectedItem.pdf_url) && (
+                          <div className="mt-6 pt-4 border-t border-[#E5E2DC] dark:border-neutral-800">
+                            <a
+                              href={selectedItem.attachment_url || selectedItem.pdf_url}
+                              target="_blank"
+                              rel="noreferrer"
+                              download
+                              className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#F3F1EC] dark:bg-[#1E1E1E] border border-[#E5E2DC] dark:border-neutral-800 font-mono text-xs font-bold uppercase tracking-wider text-[#7A1324] dark:text-[#E06C75] hover:border-[#7A1324] transition-colors"
+                            >
+                              <Download size={14} />
+                              Download Official Attachment
+                            </a>
+                          </div>
+                        )}
+
+                        {renderFooter()}
+                      </div>
+                    </div>
+                  ) : (
+                    <div>
+                      <div className="columns-1 md:columns-2 md:gap-10 md:[column-rule:1px_solid_#E5E2DC] dark:md:[column-rule:1px_solid_#262626] font-sans text-[#2A2A2A] dark:text-[#D4D4D4] text-base sm:text-[17px] leading-[1.75] space-y-4">
+                        {selectedBlocks.map((b, i) => renderBlock(b, i, i === firstRightParaIdx))}
+                      </div>
+
+                      {(selectedItem.attachment_url || selectedItem.pdf_url) && (
+                        <div className="mt-6 pt-4 border-t border-[#E5E2DC] dark:border-neutral-800">
+                          <a
+                            href={selectedItem.attachment_url || selectedItem.pdf_url}
+                            target="_blank"
+                            rel="noreferrer"
+                            download
+                            className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#F3F1EC] dark:bg-[#1E1E1E] border border-[#E5E2DC] dark:border-neutral-800 font-mono text-xs font-bold uppercase tracking-wider text-[#7A1324] dark:text-[#E06C75] hover:border-[#7A1324] transition-colors"
+                          >
+                            <Download size={14} />
+                            Download Official Attachment
+                          </a>
+                        </div>
+                      )}
+
+                      {renderFooter()}
+                    </div>
+                  )}
+                </div>
+              );
+            })()}
           </div>
         </div>
       )}

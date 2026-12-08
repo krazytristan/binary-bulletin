@@ -491,28 +491,9 @@ export default function Events() {
                 </button>
               </div>
 
-              {/* Two-Column Split on Desktop, Single Column on Mobile */}
-              <div className="p-5 sm:p-8 lg:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-                {selectedItem.image_url && (
-                  <figure className="lg:col-span-5 flex flex-col">
-                    <div
-                      onClick={() => setViewerImage(selectedItem.image_url)}
-                      className="bg-[#F3F1EC] dark:bg-[#141416] border border-[#E5E2DC] dark:border-neutral-800 flex items-center justify-center overflow-hidden cursor-zoom-in group"
-                    >
-                      <img
-                        src={selectedItem.image_url}
-                        alt={selectedItem.title}
-                        className="w-full h-auto max-h-[75vh] object-contain group-hover:scale-[1.01] transition-transform duration-200"
-                      />
-                    </div>
-                    <figcaption className="mt-2.5 font-mono text-[10px] uppercase tracking-wider text-[#76726B] dark:text-[#A3A3A3] flex items-center justify-between gap-2">
-                      <span>{selectedItem.organizer || PUBLICATION.institution}</span>
-                      <span>Click poster to enlarge</span>
-                    </figcaption>
-                  </figure>
-                )}
-
-                <div className={selectedItem.image_url ? "lg:col-span-7 flex flex-col" : "lg:col-span-12 flex flex-col"}>
+              {/* Full-Width Editorial Title & 4-Cell Logistics Header */}
+              <div className="p-5 sm:p-8 lg:p-10 pb-0 sm:pb-0 lg:pb-0">
+                <div className="border-b border-[#E5E2DC] dark:border-neutral-800 pb-6 mb-6">
                   <div className="flex flex-wrap items-center gap-2 mb-3 font-mono text-[10px] font-bold uppercase tracking-wider">
                     <span className="bg-[#7A1324] text-white px-2.5 py-0.5">
                       {selectedItem.category || "Campus Event"}
@@ -526,8 +507,8 @@ export default function Events() {
                     {selectedItem.title}
                   </h2>
 
-                  {/* Structured Logistics Grid */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 border-y border-[#E5E2DC] dark:border-neutral-800 py-4 my-5 font-mono text-[11px] uppercase tracking-wider tabular-nums">
+                  {/* 4-Cell Structured Logistics Strip */}
+                  <div className="mt-5 grid grid-cols-2 lg:grid-cols-4 gap-3 font-mono text-[11px] uppercase tracking-wider tabular-nums">
                     <div className="p-3 bg-white dark:bg-[#1E1E1E] border border-[#E5E2DC] dark:border-neutral-800">
                       <span className="block text-[10px] text-[#76726B] dark:text-[#A3A3A3] mb-0.5">
                         Date
@@ -546,7 +527,7 @@ export default function Events() {
                     </div>
                     <div className="p-3 bg-white dark:bg-[#1E1E1E] border border-[#E5E2DC] dark:border-neutral-800">
                       <span className="block text-[10px] text-[#76726B] dark:text-[#A3A3A3] mb-0.5">
-                        Venue / Campus Location
+                        Venue / Location
                       </span>
                       <span className="font-bold text-[#1A1A1A] dark:text-[#EAEAEA]">
                         {selectedItem.location || "Campus TBA"}
@@ -561,63 +542,166 @@ export default function Events() {
                       </span>
                     </div>
                   </div>
-
-                  {/* Event Description */}
-                  <div className="font-sans text-[#2A2A2A] dark:text-[#D4D4D4] text-base leading-[1.75] space-y-4">
-                    {selectedBlocks.map((block, i) => {
-                      if (block.type === "heading") {
-                        return (
-                          <h3
-                            key={i}
-                            className="text-lg sm:text-xl font-serif font-bold text-[#1A1A1A] dark:text-[#EAEAEA] pt-3 border-l-2 border-[#7A1324] pl-3"
-                          >
-                            {block.text}
-                          </h3>
-                        );
-                      }
-                      if (block.type === "bullet") {
-                        return (
-                          <div key={i} className="flex items-start gap-3 pl-2">
-                            <span className="mt-2.5 w-1.5 h-1.5 bg-[#7A1324] shrink-0 rounded-full" />
-                            <p>{block.text}</p>
-                          </div>
-                        );
-                      }
-                      return <p key={i}>{block.text}</p>;
-                    })}
-                  </div>
-
-                  {/* Action Footer */}
-                  <div className="mt-8 pt-6 border-t border-[#E5E2DC] dark:border-neutral-800 flex flex-wrap items-center justify-between gap-3">
-                    <div className="flex flex-wrap items-center gap-2.5">
-                      <button
-                        type="button"
-                        onClick={handleCopyEventLink}
-                        className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white dark:bg-[#1E1E1E] border border-[#E5E2DC] dark:border-neutral-800 font-mono text-[11px] font-bold uppercase tracking-wider text-[#1A1A1A] dark:text-[#EAEAEA] hover:border-[#7A1324] hover:text-[#7A1324] transition-colors"
-                      >
-                        {copiedLink ? <Check size={13} className="text-[#7A1324]" /> : <Link2 size={13} />}
-                        {copiedLink ? "Link Copied" : "Copy Event Link"}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={handleAddToCalendar}
-                        className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white dark:bg-[#1E1E1E] border border-[#E5E2DC] dark:border-neutral-800 font-mono text-[11px] font-bold uppercase tracking-wider text-[#1A1A1A] dark:text-[#EAEAEA] hover:border-[#7A1324] hover:text-[#7A1324] transition-colors"
-                      >
-                        <CalendarPlus size={13} />
-                        Add to Calendar
-                      </button>
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={() => setSelectedItem(null)}
-                      className="px-4 py-2 bg-[#7A1324] text-white font-mono text-[11px] font-bold uppercase tracking-wider hover:bg-[#5E0E1B] transition-colors"
-                    >
-                      Back / Close
-                    </button>
-                  </div>
                 </div>
               </div>
+
+              {/* Balanced Two-Column Content Body */}
+              {(() => {
+                const renderBlock = (block, i, withDropCap = false) => {
+                  if (block.type === "heading") {
+                    return (
+                      <h3
+                        key={i}
+                        className="text-lg sm:text-xl font-serif font-bold text-[#1A1A1A] dark:text-[#EAEAEA] pt-2 border-l-2 border-[#7A1324] pl-3"
+                      >
+                        {block.text}
+                      </h3>
+                    );
+                  }
+                  if (block.type === "bullet") {
+                    return (
+                      <div key={i} className="flex items-start gap-3 pl-2">
+                        <span className="mt-2.5 w-1.5 h-1.5 bg-[#7A1324] shrink-0 rounded-full" />
+                        <p>{block.text}</p>
+                      </div>
+                    );
+                  }
+                  return (
+                    <p
+                      key={i}
+                      className={
+                        withDropCap
+                          ? "first-letter:float-left first-letter:text-5xl first-letter:font-serif first-letter:font-black first-letter:leading-[0.82] first-letter:mr-3 first-letter:mt-1 first-letter:text-[#7A1324] dark:first-letter:text-[#E06C75]"
+                          : ""
+                      }
+                    >
+                      {block.text}
+                    </p>
+                  );
+                };
+
+                const hasImg = Boolean(selectedItem.image_url);
+                let leftBlocks = [];
+                let rightBlocks = selectedBlocks;
+                if (hasImg && selectedBlocks.length >= 2) {
+                  const splitAt = Math.max(1, Math.floor(selectedBlocks.length * 0.35));
+                  leftBlocks = selectedBlocks.slice(0, splitAt);
+                  rightBlocks = selectedBlocks.slice(splitAt);
+                } else if (hasImg && selectedBlocks.length === 1 && selectedBlocks[0].type === "paragraph") {
+                  const sentences = selectedBlocks[0].text.match(/[^.!?]+[.!?]+/g) || [selectedBlocks[0].text];
+                  if (sentences.length >= 2) {
+                    const mid = Math.max(1, Math.floor(sentences.length / 2));
+                    leftBlocks = [{ type: "paragraph", text: sentences.slice(0, mid).join(" ").trim() }];
+                    rightBlocks = [{ type: "paragraph", text: sentences.slice(mid).join(" ").trim() }];
+                  }
+                }
+                const firstRightParaIdx = rightBlocks.findIndex((b) => b.type === "paragraph");
+
+                return (
+                  <div className="px-5 sm:px-8 lg:px-10 pb-6 sm:pb-8 lg:pb-10">
+                    {hasImg ? (
+                      <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
+                        {/* Left Column: Auto-Fit Poster + Opening Paragraphs */}
+                        <div className="md:col-span-5 space-y-5">
+                          <figure className="flex flex-col">
+                            <div
+                              onClick={() => setViewerImage(selectedItem.image_url)}
+                              className="bg-[#F3F1EC] dark:bg-[#141416] border border-[#E5E2DC] dark:border-neutral-800 flex items-center justify-center overflow-hidden cursor-zoom-in group"
+                            >
+                              <img
+                                src={selectedItem.image_url}
+                                alt={selectedItem.title}
+                                className="w-full h-auto max-h-[55vh] object-contain group-hover:scale-[1.01] transition-transform duration-200"
+                              />
+                            </div>
+                            <figcaption className="mt-2 font-mono text-[10px] uppercase tracking-wider text-[#76726B] dark:text-[#A3A3A3] flex items-center justify-between gap-2">
+                              <span>{selectedItem.organizer || PUBLICATION.institution}</span>
+                              <span>Click poster to enlarge</span>
+                            </figcaption>
+                          </figure>
+
+                          {leftBlocks.length > 0 && (
+                            <div className="pt-4 border-t border-[#E5E2DC] dark:border-neutral-800 font-sans text-[#2A2A2A] dark:text-[#D4D4D4] text-base leading-[1.75] space-y-4">
+                              {leftBlocks.map((b, i) => renderBlock(b, i, false))}
+                            </div>
+                          )}
+                        </div>
+
+                        {/* Right Column: Remaining Narrative + Drop Cap + Action Footer */}
+                        <div className="md:col-span-7 md:border-l md:border-[#E5E2DC] dark:md:border-neutral-800 md:pl-8 flex flex-col">
+                          <div className="font-sans text-[#2A2A2A] dark:text-[#D4D4D4] text-base sm:text-[17px] leading-[1.75] space-y-4">
+                            {rightBlocks.map((b, i) => renderBlock(b, i, i === firstRightParaIdx))}
+                          </div>
+
+                          <div className="mt-8 pt-6 border-t border-[#E5E2DC] dark:border-neutral-800 flex flex-wrap items-center justify-between gap-3">
+                            <div className="flex flex-wrap items-center gap-2.5">
+                              <button
+                                type="button"
+                                onClick={handleCopyEventLink}
+                                className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white dark:bg-[#1E1E1E] border border-[#E5E2DC] dark:border-neutral-800 font-mono text-[11px] font-bold uppercase tracking-wider text-[#1A1A1A] dark:text-[#EAEAEA] hover:border-[#7A1324] hover:text-[#7A1324] transition-colors"
+                              >
+                                {copiedLink ? <Check size={13} className="text-[#7A1324]" /> : <Link2 size={13} />}
+                                {copiedLink ? "Link Copied" : "Copy Event Link"}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={handleAddToCalendar}
+                                className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white dark:bg-[#1E1E1E] border border-[#E5E2DC] dark:border-neutral-800 font-mono text-[11px] font-bold uppercase tracking-wider text-[#1A1A1A] dark:text-[#EAEAEA] hover:border-[#7A1324] hover:text-[#7A1324] transition-colors"
+                              >
+                                <CalendarPlus size={13} />
+                                Add to Calendar
+                              </button>
+                            </div>
+
+                            <button
+                              type="button"
+                              onClick={() => setSelectedItem(null)}
+                              className="px-4 py-2 bg-[#7A1324] text-white font-mono text-[11px] font-bold uppercase tracking-wider hover:bg-[#5E0E1B] transition-colors"
+                            >
+                              Back / Close
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    ) : (
+                      <div>
+                        <div className="columns-1 md:columns-2 md:gap-10 md:[column-rule:1px_solid_#E5E2DC] dark:md:[column-rule:1px_solid_#262626] font-sans text-[#2A2A2A] dark:text-[#D4D4D4] text-base sm:text-[17px] leading-[1.75] space-y-4">
+                          {selectedBlocks.map((b, i) => renderBlock(b, i, i === firstRightParaIdx))}
+                        </div>
+
+                        <div className="mt-8 pt-6 border-t border-[#E5E2DC] dark:border-neutral-800 flex flex-wrap items-center justify-between gap-3">
+                          <div className="flex flex-wrap items-center gap-2.5">
+                            <button
+                              type="button"
+                              onClick={handleCopyEventLink}
+                              className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white dark:bg-[#1E1E1E] border border-[#E5E2DC] dark:border-neutral-800 font-mono text-[11px] font-bold uppercase tracking-wider text-[#1A1A1A] dark:text-[#EAEAEA] hover:border-[#7A1324] hover:text-[#7A1324] transition-colors"
+                            >
+                              {copiedLink ? <Check size={13} className="text-[#7A1324]" /> : <Link2 size={13} />}
+                              {copiedLink ? "Link Copied" : "Copy Event Link"}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={handleAddToCalendar}
+                              className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white dark:bg-[#1E1E1E] border border-[#E5E2DC] dark:border-neutral-800 font-mono text-[11px] font-bold uppercase tracking-wider text-[#1A1A1A] dark:text-[#EAEAEA] hover:border-[#7A1324] hover:text-[#7A1324] transition-colors"
+                            >
+                              <CalendarPlus size={13} />
+                              Add to Calendar
+                            </button>
+                          </div>
+
+                          <button
+                            type="button"
+                            onClick={() => setSelectedItem(null)}
+                            className="px-4 py-2 bg-[#7A1324] text-white font-mono text-[11px] font-bold uppercase tracking-wider hover:bg-[#5E0E1B] transition-colors"
+                          >
+                            Back / Close
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                );
+              })()}
             </div>
           </div>
         );
