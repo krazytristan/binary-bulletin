@@ -327,6 +327,7 @@ export default function AdminTheBinar() {
       <AdminPreviewModal
         isOpen={Boolean(previewVideoItem)}
         onClose={() => setPreviewVideoItem(null)}
+        previewLabel="ISSUE PREVIEW"
         item={previewVideoItem}
         category="THE BINARY BROADCAST"
         isUnsaved={!previewVideoItem?.id}

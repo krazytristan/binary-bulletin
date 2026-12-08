@@ -547,6 +547,7 @@ export default function EditorialBoard() {
       <AdminPreviewModal
         isOpen={Boolean(previewMember)}
         onClose={() => setPreviewMember(null)}
+        previewLabel="MEMBER PREVIEW"
         item={previewMember}
         title={previewMember?.full_name || "Editorial Board Member"}
         subtitle={previewMember?.position}

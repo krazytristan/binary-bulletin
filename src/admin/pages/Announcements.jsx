@@ -774,6 +774,7 @@ export default function AdminAnnouncements() {
       <AdminPreviewModal
         isOpen={Boolean(previewNotice)}
         onClose={() => setPreviewNotice(null)}
+        previewLabel="ANNOUNCEMENT PREVIEW"
         item={previewNotice}
         category={previewNotice?.category || "CAMPUS ADVISORY"}
         isUnsaved={!previewNotice?.id || previewNotice?.status === "draft"}

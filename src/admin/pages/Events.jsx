@@ -1539,6 +1539,7 @@ export default function Events() {
       <AdminPreviewModal
         isOpen={Boolean(previewEventItem)}
         onClose={() => setPreviewEventItem(null)}
+        previewLabel="EVENT PREVIEW"
         item={previewEventItem}
         category={`CAMPUS EVENTS • ${(
           previewEventItem?.category || "Campus-Wide"

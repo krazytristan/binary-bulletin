@@ -2076,6 +2076,7 @@ export default function Articles() {
       <AdminPreviewModal
         isOpen={Boolean(previewArticle)}
         onClose={() => setPreviewArticle(null)}
+        previewLabel="ARTICLE PREVIEW"
         item={previewArticle}
         isUnsaved={!previewArticle?.id || previewArticle?.status === "draft"}
         publicUrl={previewArticle?.id ? `/article/${previewArticle.id}` : undefined}
