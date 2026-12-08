@@ -64,18 +64,31 @@ const CATEGORY_OPTIONS = [
 
 function extractStorageLocation(item) {
   if (!item) return { bucket: null, path: null };
-  const rawUrl = item.file_url || "";
+  const rawUrl = item.file_url || item.url || "";
   const match = rawUrl.match(
     /\/storage\/v1\/object\/(?:public|sign)\/([^/]+)\/(.+?)(?:\?|$)/
   );
   if (match) {
-    return {
-      bucket: decodeURIComponent(match[1]),
-      path: decodeURIComponent(match[2]),
-    };
+    const bucket = decodeURIComponent(match[1]);
+    let path = decodeURIComponent(match[2]);
+    if (path.startsWith(`${bucket}/`)) {
+      path = path.slice(bucket.length + 1);
+    }
+    return { bucket, path };
   }
   const bucket = item.bucket || item.folder || "articles";
-  let path = item.storage_path || item.file_name || "";
+  let path =
+    item.file_path ||
+    item.path ||
+    item.storage_path ||
+    item.file_name ||
+    item.name ||
+    "";
+  try {
+    path = decodeURIComponent(path);
+  } catch {
+    // keep raw path if not URI-encoded
+  }
   if (path.startsWith(`${bucket}/`)) {
     path = path.slice(bucket.length + 1);
   }
@@ -524,9 +537,9 @@ export default function MediaLibrary() {
             `Storage delete failed (${bucket}/${path}): ${storageErr.message}`
           );
         }
-        if (!storageData || storageData.length === 0) {
+        if (target.isStorageOnly && (!storageData || storageData.length === 0)) {
           throw new Error(
-            `Storage delete blocked by Supabase Storage RLS (${bucket}/${path}).`
+            `Storage delete blocked by Supabase Storage RLS policy (0 objects removed for ${bucket}/${path}).`
           );
         }
       }
@@ -547,18 +560,18 @@ export default function MediaLibrary() {
           .from("media")
           .delete()
           .eq("id", target.id)
-          .select("id");
+          .select();
         if (dbErr) {
           if (dbErr.code === "23503") {
             throw new Error(
-              "Cannot delete: this image is still referenced by another record."
+              "Cannot delete: this image is still referenced as an article cover image."
             );
           }
           throw dbErr;
         }
         if (!deletedRows || deletedRows.length === 0) {
           throw new Error(
-            "Database delete returned 0 rows. Ensure the media DELETE RLS policy is enabled."
+            "Delete blocked by Supabase RLS policy (0 rows affected)"
           );
         }
       }
@@ -572,9 +585,13 @@ export default function MediaLibrary() {
         entityId: target.id ? String(target.id) : null,
       });
 
-      // Update local state immediately
-      setMediaRecords((prev) => prev.filter((m) => m.id !== target.id));
-      setBucketFiles((prev) => prev.filter((b) => b.id !== target.id));
+      // Update local state immediately (filter both mediaRecords and bucketFiles by id & file_url)
+      setMediaRecords((prev) =>
+        prev.filter((m) => m.id !== target.id && m.file_url !== target.file_url)
+      );
+      setBucketFiles((prev) =>
+        prev.filter((b) => b.id !== target.id && b.file_url !== target.file_url)
+      );
       setSelectedIds((prev) => prev.filter((sid) => sid !== String(target.id)));
       if (inspectorItem?.id === target.id) setInspectorItem(null);
 
@@ -748,8 +765,13 @@ export default function MediaLibrary() {
       });
 
       const idSet = new Set(selectedIds);
-      setMediaRecords((prev) => prev.filter((m) => !idSet.has(String(m.id))));
-      setBucketFiles((prev) => prev.filter((b) => !idSet.has(String(b.id))));
+      const urlSet = new Set(selectedItems.map((it) => it.file_url).filter(Boolean));
+      setMediaRecords((prev) =>
+        prev.filter((m) => !idSet.has(String(m.id)) && !urlSet.has(m.file_url))
+      );
+      setBucketFiles((prev) =>
+        prev.filter((b) => !idSet.has(String(b.id)) && !urlSet.has(b.file_url))
+      );
       if (inspectorItem && idSet.has(String(inspectorItem.id))) {
         setInspectorItem(null);
       }
@@ -776,7 +798,7 @@ export default function MediaLibrary() {
       {/* Toast Notification */}
       {toast && (
         <div
-          className={`fixed bottom-5 right-5 z-50 px-4 py-3 rounded-xl shadow-xl border backdrop-blur-md text-xs font-mono uppercase tracking-wider flex items-center gap-2.5 animate-in fade-in slide-in-from-bottom-2 ${
+          className={`fixed bottom-5 right-5 z-[70] px-4 py-3 rounded-xl shadow-xl border backdrop-blur-md text-xs font-mono uppercase tracking-wider flex items-center gap-2.5 animate-in fade-in slide-in-from-bottom-2 ${
             toast.type === "error"
               ? "bg-red-950/95 border-red-700 text-red-100"
               : "bg-[#18181B]/95 border-[#7A1324]/60 text-white"
