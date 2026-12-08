@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useMemo } from "react";
 import { Edit3, ExternalLink, Image as ImageIcon, X } from "lucide-react";
 
 /**
@@ -22,8 +22,60 @@ export function resolvePreviewImage(item, explicitUrl) {
 }
 
 /**
- * Shared centered glassmorphic two-column Broadsheet Preview modal
- * replicating the public ArticleView ("Read Full Article") reading architecture.
+ * Splits HTML or plain-text body into clean paragraph/block units for 50/50 broadsheet flow.
+ */
+function splitBodyIntoBlocks(rawBody) {
+  const text = (rawBody || "").trim();
+  if (!text) return [];
+
+  const isHtml = /<[a-z][\s\S]*>/i.test(text);
+  if (isHtml && typeof DOMParser !== "undefined") {
+    try {
+      const doc = new DOMParser().parseFromString(text, "text/html");
+      const nodes = Array.from(doc.body.children)
+        .map((el) => ({
+          isHtml: true,
+          html: el.outerHTML,
+          plain: (el.textContent || "").trim(),
+        }))
+        .filter((b) => b.plain.length > 0 || /<img|<iframe|<hr/i.test(b.html));
+      if (nodes.length > 0) return nodes;
+    } catch {
+      // fall through to plain text split
+    }
+  }
+
+  let parts = text
+    .split(/\n\s*\n/)
+    .map((p) => p.trim())
+    .filter(Boolean);
+  if (parts.length <= 1 && text.includes("\n")) {
+    parts = text
+      .split(/\n/)
+      .map((p) => p.trim())
+      .filter(Boolean);
+  }
+  return parts.map((p) => ({ isHtml: false, plain: p }));
+}
+
+function splitForSpread(items, hasVisual) {
+  if (!items || items.length === 0) return { left: [], right: [] };
+  if (hasVisual) {
+    if (items.length >= 4) {
+      return { left: items.slice(0, 2), right: items.slice(2) };
+    }
+    if (items.length >= 2) {
+      return { left: items.slice(0, 1), right: items.slice(1) };
+    }
+    return { left: [], right: items };
+  }
+  const mid = Math.ceil(items.length / 2);
+  return { left: items.slice(0, mid), right: items.slice(mid) };
+}
+
+/**
+ * Shared centered glassmorphic 50/50 Broadsheet Spread Preview modal
+ * used across all Admin Panel modules.
  */
 export default function AdminPreviewModal({
   isOpen,
@@ -57,8 +109,6 @@ export default function AdminPreviewModal({
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [isOpen, onClose]);
-
-  if (!isOpen) return null;
 
   const resolvedTitle =
     title || item?.title || item?.name || item?.full_name || "Untitled Preview";
@@ -99,13 +149,49 @@ export default function AdminPreviewModal({
     item?.bio ??
     "";
   const resolvedImg = resolvePreviewImage(item, imageUrl);
-  const hasHtml = /<[a-z][\s\S]*>/i.test(resolvedBody || "");
+  const hasVisual = Boolean(videoEmbed || resolvedImg);
+
+  const { leftNodes, rightNodes } = useMemo(() => {
+    if (children) {
+      const childArr = React.Children.toArray(children);
+      const { left, right } = splitForSpread(childArr, hasVisual);
+      return { leftNodes: left, rightNodes: right };
+    }
+    const blocks = splitBodyIntoBlocks(resolvedBody);
+    const { left, right } = splitForSpread(blocks, hasVisual);
+    return {
+      leftNodes: left.map((b, idx) =>
+        b.isHtml ? (
+          <div
+            key={`l-${idx}`}
+            className="prose prose-sm max-w-none [&>p]:mb-0 [&>blockquote]:border-l-4 [&>blockquote]:border-[#7A1324] [&>blockquote]:pl-4 [&>blockquote]:italic"
+            dangerouslySetInnerHTML={{ __html: b.html }}
+          />
+        ) : (
+          <p key={`l-${idx}`}>{b.plain}</p>
+        )
+      ),
+      rightNodes: right.map((b, idx) =>
+        b.isHtml ? (
+          <div
+            key={`r-${idx}`}
+            className="prose prose-sm max-w-none [&>p]:mb-0 [&>blockquote]:border-l-4 [&>blockquote]:border-[#7A1324] [&>blockquote]:pl-4 [&>blockquote]:italic"
+            dangerouslySetInnerHTML={{ __html: b.html }}
+          />
+        ) : (
+          <p key={`r-${idx}`}>{b.plain}</p>
+        )
+      ),
+    };
+  }, [children, resolvedBody, hasVisual]);
+
+  if (!isOpen) return null;
 
   const headerContextLabel =
     previewLabel ||
     `${String(resolvedCategory).split("•")[0].trim().toUpperCase()} PREVIEW`;
 
-  const briefParagraph =
+  const fallbackLead =
     leftBrief?.paragraph ||
     resolvedSubtitle ||
     `Editorial preview for ${resolvedCategory.toLowerCase()} prepared for publication on The Binary Bulletin.`;
@@ -170,70 +256,64 @@ export default function AdminPreviewModal({
           </div>
         </div>
 
-        {/* Balanced Two-Column Broadsheet Body */}
+        {/* Exact 50/50 Broadsheet Spread (lg:col-span-6 + lg:col-span-6) */}
         <div className="relative flex-1 overflow-y-auto p-6">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:items-stretch">
-            {/* Left Column (lg:col-span-5): Visual & Editorial Context Rail */}
-            <div className="lg:col-span-5 flex flex-col gap-5">
-              {/* Featured Image / Poster Frame */}
-              <div className="space-y-2 shrink-0">
-                <div className="aspect-[4/3] w-full bg-[#F3F1EC] dark:bg-[#141416] border border-[#E5E2DC] dark:border-white/10 rounded-xl overflow-hidden flex items-center justify-center">
-                  {videoEmbed ? (
-                    videoEmbed
-                  ) : resolvedImg ? (
-                    <img
-                      src={resolvedImg}
-                      alt={imageAlt || resolvedTitle}
-                      className="w-full h-full object-contain p-2"
-                    />
-                  ) : (
-                    <div className="text-center space-y-1.5 text-neutral-400 p-4">
-                      <ImageIcon className="w-7 h-7 mx-auto" strokeWidth={1.5} />
-                      <span className="block font-mono text-[10px] uppercase tracking-wider">
-                        No Visual Attached
-                      </span>
-                    </div>
-                  )}
-                </div>
+            {/* Left Column (lg:col-span-6): Poster/Image + Opening Paragraphs + Metadata Strip */}
+            <div className="lg:col-span-6 flex flex-col gap-5">
+              {/* Auto-Fit Poster / Image Matte Frame */}
+              {hasVisual && (
+                <div className="space-y-2 shrink-0">
+                  <div className="aspect-[4/3] w-full bg-[#F3F1EC] dark:bg-[#141416] border border-[#E5E2DC] dark:border-white/10 rounded-xl overflow-hidden flex items-center justify-center p-2">
+                    {videoEmbed ? (
+                      videoEmbed
+                    ) : (
+                      <img
+                        src={resolvedImg}
+                        alt={imageAlt || resolvedTitle}
+                        className="w-full h-full object-contain"
+                      />
+                    )}
+                  </div>
 
-                {/* Editorial Space Mono Caption Bar */}
-                <div className="font-mono text-[10px] uppercase tracking-wider text-[#76726B] dark:text-neutral-400 break-words">
-                  {imageCaption ? (
-                    <>
-                      <span>{imageCaption}</span>
+                  {(imageCaption || imageCredit) && (
+                    <p className="font-mono text-[10px] uppercase tracking-wider text-[#76726B] dark:text-neutral-400 break-words">
+                      {imageCaption}{" "}
                       {imageCredit && (
                         <strong className="text-[#1A1A1A] dark:text-neutral-200">
-                          {" "}
                           ({imageCredit})
                         </strong>
                       )}
-                      {" • "}
-                    </>
-                  ) : imageCredit ? (
-                    <>
-                      <strong className="text-[#1A1A1A] dark:text-neutral-200">
-                        {imageCredit}
-                      </strong>
-                      {" • "}
-                    </>
-                  ) : null}
-                  <span className="text-[#7A1324] dark:text-rose-400 font-bold">
-                    {resolvedCategory}
-                  </span>
+                    </p>
+                  )}
+                </div>
+              )}
+
+              {!hasVisual && (
+                <div className="aspect-[4/3] w-full bg-[#F3F1EC] dark:bg-[#141416] border border-[#E5E2DC] dark:border-white/10 rounded-xl overflow-hidden flex items-center justify-center p-4 shrink-0">
+                  <div className="text-center space-y-1.5 text-neutral-400">
+                    <ImageIcon className="w-7 h-7 mx-auto" strokeWidth={1.5} />
+                    <span className="block font-mono text-[10px] uppercase tracking-wider">
+                      Text-Only Broadsheet View
+                    </span>
+                  </div>
+                </div>
+              )}
+
+              {/* Middle (Opening Story Paragraphs 1–2) */}
+              <div className="bg-[#FAF9F6]/90 dark:bg-[#141416]/90 border border-[#E5E2DC] dark:border-white/10 rounded-xl p-5 space-y-4">
+                <div className="font-sans text-[16px] leading-[1.8] text-[#1A1A1A] dark:text-neutral-200 space-y-4">
+                  {leftNodes.length > 0 ? (
+                    leftNodes
+                  ) : (
+                    <p className="font-serif italic text-neutral-600 dark:text-neutral-300">
+                      {fallbackLead}
+                    </p>
+                  )}
                 </div>
               </div>
 
-              {/* Balanced Editorial Lead / Summary Block */}
-              <div className="bg-[#FAF9F6]/90 dark:bg-[#141416]/90 border border-[#E5E2DC] dark:border-white/10 rounded-xl p-5 space-y-2">
-                <span className="block font-mono text-[10px] font-bold uppercase tracking-widest text-[#7A1324] dark:text-rose-400">
-                  {leftBrief?.eyebrow || "EDITORIAL LEAD & CONTEXT"}
-                </span>
-                <p className="font-serif italic text-[15px] leading-[1.7] text-neutral-700 dark:text-neutral-300 break-words">
-                  {briefParagraph}
-                </p>
-              </div>
-
-              {/* Bottom-Anchored Publication & Logistics Metadata Grid */}
+              {/* Bottom: Compact Space Mono Metadata & Logistics Strip */}
               {metadata && metadata.length > 0 && (
                 <div className="flex-1 flex flex-col justify-between rounded-xl bg-slate-50/90 dark:bg-neutral-900/70 border border-[#E2E8F0] dark:border-white/10 p-4">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 font-mono text-[10px] uppercase tracking-wider">
@@ -265,8 +345,8 @@ export default function AdminPreviewModal({
               )}
             </div>
 
-            {/* Right Column (lg:col-span-7): Broadsheet Story & Paragraph Reading Pane */}
-            <div className="lg:col-span-7 flex flex-col">
+            {/* Right Column (lg:col-span-6): Headline + Remaining Story Paragraphs */}
+            <div className="lg:col-span-6 flex flex-col">
               <div className="flex-1 bg-[#FAF9F6] dark:bg-[#141416] border border-[#E5E2DC] dark:border-white/10 rounded-xl p-6 sm:p-8 space-y-5 flex flex-col justify-between">
                 <div className="space-y-4">
                   {/* Editorial Header */}
@@ -274,11 +354,11 @@ export default function AdminPreviewModal({
                     <span className="block font-mono text-[11px] font-bold uppercase tracking-widest text-[#7A1324] dark:text-rose-400">
                       {resolvedCategory}
                     </span>
-                    <h1 className="font-serif text-2xl sm:text-3xl lg:text-[32px] font-bold leading-[1.2] tracking-tight text-[#1A1A1A] dark:text-white break-words">
+                    <h1 className="font-serif text-2xl sm:text-3xl font-bold leading-tight text-[#1A1A1A] dark:text-white break-words">
                       {resolvedTitle}
                     </h1>
                     {resolvedSubtitle && (
-                      <p className="font-serif italic text-base sm:text-lg text-[#4A4742] dark:text-neutral-400 leading-relaxed">
+                      <p className="font-serif italic text-base text-[#4A4742] dark:text-neutral-400 leading-relaxed">
                         {resolvedSubtitle}
                       </p>
                     )}
@@ -296,21 +376,20 @@ export default function AdminPreviewModal({
                     <span>{resolvedDate}</span>
                   </div>
 
-                  {/* Balanced Multi-Paragraph Body Flow */}
-                  {children ? (
-                    <div className="font-sans text-[16px] leading-[1.8] text-[#1A1A1A] dark:text-neutral-200 space-y-4 [&>p]:mb-4">
-                      {children}
-                    </div>
-                  ) : hasHtml ? (
-                    <div
-                      className="font-sans text-[16px] leading-[1.8] text-[#1A1A1A] dark:text-neutral-200 prose prose-sm max-w-none space-y-4 [&>p]:mb-4 [&>blockquote]:border-l-4 [&>blockquote]:border-[#7A1324] [&>blockquote]:pl-4 [&>blockquote]:italic [&>blockquote]:font-serif [&>ul]:list-disc [&>ul]:pl-5 [&>ol]:list-decimal [&>ol]:pl-5"
-                      dangerouslySetInnerHTML={{ __html: resolvedBody }}
-                    />
-                  ) : (
-                    <div className="font-sans text-[16px] leading-[1.8] text-[#1A1A1A] dark:text-neutral-200 whitespace-pre-line space-y-4">
-                      {resolvedBody || "No body content provided yet."}
-                    </div>
-                  )}
+                  {/* Remaining Body Paragraphs (Paragraphs 3+) */}
+                  <div className="font-sans text-[16px] leading-[1.8] text-[#1A1A1A] dark:text-neutral-200 space-y-4">
+                    {rightNodes.length > 0 ? (
+                      rightNodes
+                    ) : leftNodes.length === 0 ? (
+                      <p className="italic text-neutral-400">
+                        No body content provided yet.
+                      </p>
+                    ) : (
+                      <p className="font-serif italic text-sm text-neutral-500 dark:text-neutral-400">
+                        Full notice text appears in the opening column alongside the attached visual.
+                      </p>
+                    )}
+                  </div>
                 </div>
 
                 {actionFooter && (
