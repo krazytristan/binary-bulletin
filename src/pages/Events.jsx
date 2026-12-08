@@ -4,13 +4,21 @@ import { supabase } from "../lib/supabase";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import SmartImage from "../components/SmartImage";
-import { Calendar, MapPin, Clock, X, Maximize2 } from "lucide-react";
+import { Calendar, MapPin, Clock, X, Maximize2, ArrowRight } from "lucide-react";
 import {
   PUBLICATION,
   formatEventDateParts,
   cleanEditorialText,
   parseArticleBlocks,
 } from "../utils/editorial";
+
+const CATEGORY_PILLS = [
+  { id: "all", label: "All Events" },
+  { id: "academic", label: "Academic" },
+  { id: "student-org", label: "Student Org" },
+  { id: "sports", label: "Sports" },
+  { id: "cultural", label: "Cultural" },
+];
 
 export default function Events() {
   const [events, setEvents] = useState([]);
@@ -19,6 +27,7 @@ export default function Events() {
   const [selectedItem, setSelectedItem] = useState(null);
   const [showAll, setShowAll] = useState(false);
   const [eventFilter, setEventFilter] = useState("all");
+  const [categoryFilter, setCategoryFilter] = useState("all");
   const [searchParams, setSearchParams] = useSearchParams();
 
   useEffect(() => {
@@ -65,16 +74,40 @@ export default function Events() {
   const filteredEvents = useMemo(() => {
     const todayStart = new Date();
     todayStart.setHours(0, 0, 0, 0);
-    if (eventFilter === "upcoming") {
-      return events.filter((e) => !e.event_date || new Date(e.event_date) >= todayStart);
-    }
-    if (eventFilter === "past") {
-      return events.filter((e) => e.event_date && new Date(e.event_date) < todayStart);
-    }
-    return events;
-  }, [events, eventFilter]);
 
-  const visibleItems = showAll ? filteredEvents : filteredEvents.slice(0, 6);
+    let list = events;
+
+    if (eventFilter === "upcoming") {
+      list = list.filter((e) => !e.event_date || new Date(e.event_date) >= todayStart);
+    } else if (eventFilter === "past") {
+      list = list.filter((e) => e.event_date && new Date(e.event_date) < todayStart);
+    }
+
+    if (categoryFilter !== "all") {
+      list = list.filter((e) => {
+        const haystack = `${e.category || ""} ${e.title || ""} ${e.description || ""}`.toLowerCase();
+        if (categoryFilter === "academic") {
+          return /academic|lecture|seminar|symposium|colloquium|research|workshop|forum|exam|enrollment/.test(haystack);
+        }
+        if (categoryFilter === "student-org") {
+          return /org|council|club|assembly|society|student|guild|recruitment|orientation/.test(haystack);
+        }
+        if (categoryFilter === "sports") {
+          return /sport|intramural|athletic|tournament|game|varsity|match|championship|cup/.test(haystack);
+        }
+        if (categoryFilter === "cultural") {
+          return /cultural|art|music|concert|festival|exhibit|theater|film|gallery|pageant/.test(haystack);
+        }
+        return true;
+      });
+    }
+
+    return list;
+  }, [events, eventFilter, categoryFilter]);
+
+  const featuredEvent = filteredEvents.length > 0 ? filteredEvents[0] : null;
+  const remainingEvents = filteredEvents.length > 1 ? filteredEvents.slice(1) : [];
+  const visibleItems = showAll ? remainingEvents : remainingEvents.slice(0, 6);
 
   const selectedBlocks = useMemo(() => {
     if (!selectedItem) return [];
@@ -85,147 +118,280 @@ export default function Events() {
     <div className="min-h-screen bg-[#FAF9F6] dark:bg-[#121212] text-[#1A1A1A] dark:text-[#EAEAEA] font-sans antialiased selection:bg-[#7A1324] selection:text-white flex flex-col">
       <Navbar />
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 py-10 sm:py-12 flex-1 w-full flex flex-col relative">
-        <header className="mb-10 border-b border-[#1A1A1A] dark:border-[#EAEAEA] pb-6 sm:pb-8 flex flex-col md:flex-row md:items-end justify-between gap-4 shrink-0">
-          <div>
-            <p className="font-mono text-xs font-bold uppercase tracking-wider text-[#7A1324] dark:text-[#E06C75] mb-2">
-              {PUBLICATION.institution} &bull; Official Calendar
-            </p>
-            <h1 className="text-4xl md:text-6xl font-serif font-black tracking-tight text-[#1A1A1A] dark:text-[#EAEAEA]">
-              Campus Events
-            </h1>
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12 flex-1 w-full flex flex-col relative">
+        {/* EDITORIAL MASTHEAD & FILTER BAR */}
+        <header className="mb-10 border-b border-[#1A1A1A] dark:border-[#EAEAEA] pb-6 sm:pb-8 flex flex-col gap-6 shrink-0">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-5">
+            <div>
+              <p className="font-mono text-xs font-bold uppercase tracking-wider text-[#7A1324] dark:text-[#E06C75] mb-2">
+                Campus Pulse &amp; Activities &bull; {PUBLICATION.institution}
+              </p>
+              <h1 className="text-4xl md:text-6xl font-serif font-black tracking-tight text-[#1A1A1A] dark:text-[#EAEAEA]">
+                Campus Events
+              </h1>
+              <p className="mt-2 font-sans text-sm sm:text-base text-[#4A4742] dark:text-[#B5B5B5] max-w-2xl">
+                Official calendar of academic symposia, student organization assemblies, athletics, and cultural gatherings.
+              </p>
+            </div>
+
+            {/* Upcoming vs. Past Toggle */}
+            <div className="inline-flex border border-[#E5E2DC] dark:border-[#2A2A2A] bg-white dark:bg-[#1E1E1E] shrink-0 self-start md:self-auto">
+              {[
+                { id: "all", label: "All" },
+                { id: "upcoming", label: "Upcoming" },
+                { id: "past", label: "Past" },
+              ].map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => {
+                    setEventFilter(tab.id);
+                    setShowAll(false);
+                  }}
+                  className={`px-4 py-2 font-mono text-xs uppercase tracking-wider transition-colors ${
+                    eventFilter === tab.id
+                      ? "bg-[#7A1324] text-white font-bold"
+                      : "text-[#76726B] dark:text-[#A3A3A3] hover:text-[#1A1A1A] dark:hover:text-white"
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
           </div>
 
-          <div className="inline-flex border border-[#E5E2DC] dark:border-[#2A2A2A] bg-white dark:bg-[#1E1E1E] shrink-0">
-            {[
-              { id: "all", label: "All Events" },
-              { id: "upcoming", label: "Upcoming" },
-              { id: "past", label: "Past" },
-            ].map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => {
-                  setEventFilter(tab.id);
-                  setShowAll(false);
-                }}
-                className={`px-3.5 py-2 font-mono text-xs uppercase tracking-wider transition-colors ${
-                  eventFilter === tab.id
-                    ? "bg-[#7A1324] text-white font-bold"
-                    : "text-[#76726B] dark:text-[#A3A3A3] hover:text-[#1A1A1A] dark:hover:text-white"
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
-          </div>
-        </header>
-
-        {loading ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 animate-pulse">
-            {[1, 2, 3].map((i) => (
-              <div key={i} className="h-96 bg-neutral-200 dark:bg-neutral-800 border border-[#E5E2DC] dark:border-[#2A2A2A]" />
-            ))}
-          </div>
-        ) : filteredEvents.length === 0 ? (
-          <div className="text-center py-20 border border-[#E5E2DC] dark:border-[#2A2A2A] bg-white dark:bg-[#1E1E1E] flex-1">
-            <p className="font-serif italic text-[#76726B] dark:text-[#A3A3A3] text-lg">
-              No {eventFilter === "all" ? "" : eventFilter} campus events found.
-            </p>
-          </div>
-        ) : (
-          <div className="flex flex-col w-full pb-10">
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 w-full">
-              {visibleItems.map((item) => {
-                const dateParts = formatEventDateParts(item.event_date);
+          {/* Category Filter Pills */}
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-[#E5E2DC] dark:border-[#2A2A2A]">
+            <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label="Filter events by category">
+              {CATEGORY_PILLS.map((pill) => {
+                const active = categoryFilter === pill.id;
                 return (
-                  <article
-                    key={item.id}
-                    className="border border-[#E5E2DC] dark:border-[#2A2A2A] bg-white dark:bg-[#1E1E1E] hover:border-[#7A1324] dark:hover:border-[#E06C75] flex flex-col transition-colors group overflow-hidden"
+                  <button
+                    key={pill.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => {
+                      setCategoryFilter(pill.id);
+                      setShowAll(false);
+                    }}
+                    className={`px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-wider border transition-colors ${
+                      active
+                        ? "bg-[#1A1A1A] dark:bg-[#EAEAEA] text-white dark:text-[#121212] border-[#1A1A1A] dark:border-[#EAEAEA] font-bold"
+                        : "bg-white dark:bg-[#1E1E1E] text-[#76726B] dark:text-[#A3A3A3] border-[#E5E2DC] dark:border-[#2A2A2A] hover:border-[#7A1324] dark:hover:border-[#E06C75] hover:text-[#1A1A1A] dark:hover:text-white"
+                    }`}
                   >
-                    {/* Image Top */}
-                    {item.image_url ? (
-                      <div
-                        className="w-full aspect-[16/10] border-b border-[#E5E2DC] dark:border-[#2A2A2A] relative cursor-pointer bg-[#1A1A1A] overflow-hidden shrink-0"
-                        onClick={() => setViewerImage(item.image_url)}
-                      >
-                        <SmartImage
-                          src={item.image_url}
-                          alt={item.title}
-                          mode="card"
-                          fit="cover"
-                          containerClassName="w-full h-full bg-[#1A1A1A]"
-                          className="w-full h-full object-cover object-center group-hover:scale-[1.02] transition-transform duration-300"
-                          fallbackLabel="Campus Event"
-                          fallbackIcon={Calendar}
-                        />
-                        <div className="absolute inset-0 bg-black/25 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                          <Maximize2 className="text-white" size={22} />
-                        </div>
-                      </div>
-                    ) : (
-                      <div
-                        className="w-full aspect-[16/10] bg-[#FAF9F6] dark:bg-[#181818] flex flex-col items-center justify-center border-b border-[#E5E2DC] dark:border-[#2A2A2A] p-8 text-center shrink-0 cursor-pointer"
-                        onClick={() => setSelectedItem(item)}
-                      >
-                        <Calendar size={28} className="text-[#7A1324]/50 mb-2" />
-                        <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#7A1324]/70">
-                          Campus Event
-                        </p>
-                      </div>
-                    )}
-
-                    {/* Content Bottom */}
-                    <div className="p-5 flex flex-col flex-1">
-                      <div className="flex items-start gap-3.5 mb-4 pb-4 border-b border-[#E5E2DC] dark:border-[#2A2A2A]">
-                        <div className="w-12 h-12 bg-[#7A1324] text-white flex flex-col items-center justify-center shrink-0">
-                          <span className="font-mono text-[9px] font-bold uppercase">{dateParts.monthShort}</span>
-                          <span className="font-serif text-lg font-black leading-none">{dateParts.day}</span>
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <h2
-                            className="text-lg font-serif font-bold tracking-tight leading-snug text-[#1A1A1A] dark:text-[#EAEAEA] group-hover:text-[#7A1324] dark:group-hover:text-[#E06C75] transition-colors line-clamp-2 cursor-pointer"
-                            title="Click to read full event details"
-                            onClick={() => setSelectedItem(item)}
-                          >
-                            {item.title}
-                          </h2>
-                          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[10px] uppercase tracking-wider text-[#76726B] dark:text-[#A3A3A3] mt-1.5">
-                            <span className="flex items-center gap-1">
-                              <Clock size={11} /> {item.event_time || "Time TBA"}
-                            </span>
-                            <span className="flex items-center gap-1">
-                              <MapPin size={11} /> {item.location || "Campus TBA"}
-                            </span>
-                          </div>
-                        </div>
-                      </div>
-
-                      <p className="text-sm text-[#4A4742] dark:text-[#B5B5B5] leading-relaxed flex-1 line-clamp-3">
-                        {cleanEditorialText(item.description)}
-                      </p>
-
-                      <button
-                        type="button"
-                        onClick={() => setSelectedItem(item)}
-                        className="mt-4 self-start font-mono text-xs font-bold uppercase tracking-wider text-[#7A1324] dark:text-[#E06C75] hover:underline underline-offset-4"
-                      >
-                        Read Full Details &rarr;
-                      </button>
-                    </div>
-                  </article>
+                    {pill.label}
+                  </button>
                 );
               })}
             </div>
 
-            {filteredEvents.length > 6 && (
+            <span className="font-mono text-[11px] uppercase tracking-wider tabular-nums text-[#76726B] dark:text-[#A3A3A3]">
+              {filteredEvents.length} {filteredEvents.length === 1 ? "Event" : "Events"} Listed
+            </span>
+          </div>
+        </header>
+
+        {loading ? (
+          <div className="space-y-8 animate-pulse">
+            <div className="h-80 bg-neutral-200 dark:bg-neutral-800 border border-[#E5E2DC] dark:border-[#2A2A2A]" />
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+              {[1, 2, 3, 4].map((i) => (
+                <div key={i} className="h-56 bg-neutral-200 dark:bg-neutral-800 border border-[#E5E2DC] dark:border-[#2A2A2A]" />
+              ))}
+            </div>
+          </div>
+        ) : filteredEvents.length === 0 ? (
+          <div className="text-center py-20 border border-[#E5E2DC] dark:border-[#2A2A2A] bg-white dark:bg-[#1E1E1E] flex-1">
+            <p className="font-serif italic text-[#76726B] dark:text-[#A3A3A3] text-lg">
+              No {eventFilter === "all" ? "" : `${eventFilter} `}campus events matched this filter.
+            </p>
+          </div>
+        ) : (
+          <div className="flex flex-col w-full pb-10">
+            {/* FEATURED HIGHLIGHT EVENT (TWO-COLUMN SPLIT) */}
+            {featuredEvent && (() => {
+              const featDate = formatEventDateParts(featuredEvent.event_date);
+              return (
+                <section
+                  aria-label="Featured event"
+                  className="mb-10 border border-[#E5E2DC] dark:border-[#2A2A2A] bg-white dark:bg-[#1E1E1E] grid grid-cols-1 lg:grid-cols-12 overflow-hidden group"
+                >
+                  <div className="lg:col-span-7 border-b lg:border-b-0 lg:border-r border-[#E5E2DC] dark:border-[#2A2A2A] relative bg-[#1A1A1A]">
+                    {featuredEvent.image_url ? (
+                      <div
+                        className="w-full h-full min-h-[260px] aspect-[16/10] lg:aspect-auto relative cursor-pointer overflow-hidden"
+                        onClick={() => setViewerImage(featuredEvent.image_url)}
+                      >
+                        <SmartImage
+                          src={featuredEvent.image_url}
+                          alt={featuredEvent.title}
+                          mode="card"
+                          fit="cover"
+                          containerClassName="w-full h-full bg-[#1A1A1A]"
+                          className="w-full h-full object-cover object-center group-hover:scale-[1.02] transition-transform duration-300"
+                          fallbackLabel="Featured Campus Event"
+                          fallbackIcon={Calendar}
+                        />
+                        <div className="absolute inset-0 bg-black/25 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                          <Maximize2 className="text-white" size={24} />
+                        </div>
+                      </div>
+                    ) : (
+                      <div
+                        className="w-full h-full min-h-[260px] bg-[#FAF9F6] dark:bg-[#181818] flex flex-col items-center justify-center p-10 text-center cursor-pointer"
+                        onClick={() => setSelectedItem(featuredEvent)}
+                      >
+                        <Calendar size={34} className="text-[#7A1324]/50 mb-3" />
+                        <p className="font-mono text-xs font-bold uppercase tracking-wider text-[#7A1324]/75">
+                          Featured Campus Event
+                        </p>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="lg:col-span-5 p-6 sm:p-8 flex flex-col justify-between gap-6">
+                    <div>
+                      <div className="flex flex-wrap items-center justify-between gap-2 mb-4 pb-4 border-b border-[#E5E2DC] dark:border-[#2A2A2A]">
+                        <span className="bg-[#7A1324] text-white font-mono text-[10px] font-bold uppercase tracking-wider px-2.5 py-1">
+                          Featured Event
+                        </span>
+                        <span className="font-mono text-xs font-bold uppercase tracking-wider tabular-nums text-[#7A1324] dark:text-[#E06C75]">
+                          {featDate.monthShort} {featDate.day}
+                        </span>
+                      </div>
+
+                      <h2
+                        onClick={() => setSelectedItem(featuredEvent)}
+                        className="text-2xl sm:text-3xl font-serif font-bold tracking-tight leading-[1.15] text-[#1A1A1A] dark:text-[#EAEAEA] hover:text-[#7A1324] dark:hover:text-[#E06C75] transition-colors cursor-pointer mb-4"
+                      >
+                        {featuredEvent.title}
+                      </h2>
+
+                      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 font-mono text-[11px] uppercase tracking-wider tabular-nums text-[#76726B] dark:text-[#A3A3A3] mb-4">
+                        <span className="inline-flex items-center gap-1.5">
+                          <Clock size={12} className="text-[#7A1324] dark:text-[#E06C75]" />
+                          {featuredEvent.event_time || "Time TBA"}
+                        </span>
+                        <span className="inline-flex items-center gap-1.5">
+                          <MapPin size={12} className="text-[#7A1324] dark:text-[#E06C75]" />
+                          {featuredEvent.location || "Campus TBA"}
+                        </span>
+                      </div>
+
+                      <p className="font-sans text-sm sm:text-base text-[#4A4742] dark:text-[#B5B5B5] leading-relaxed line-clamp-4">
+                        {cleanEditorialText(featuredEvent.description)}
+                      </p>
+                    </div>
+
+                    <div className="pt-4 border-t border-[#E5E2DC] dark:border-[#2A2A2A] flex items-center justify-between">
+                      <span className="font-mono text-[10px] uppercase tracking-wider tabular-nums text-[#76726B] dark:text-[#A3A3A3]">
+                        {featDate.full}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedItem(featuredEvent)}
+                        className="inline-flex items-center gap-1.5 font-mono text-xs font-bold uppercase tracking-wider text-[#7A1324] dark:text-[#E06C75] hover:underline underline-offset-4"
+                      >
+                        Read Full Details <ArrowRight size={13} />
+                      </button>
+                    </div>
+                  </div>
+                </section>
+              );
+            })()}
+
+            {/* 2-COLUMN AGENDA FEED */}
+            {remainingEvents.length > 0 && (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8 w-full">
+                {visibleItems.map((item) => {
+                  const dateParts = formatEventDateParts(item.event_date);
+                  return (
+                    <article
+                      key={item.id}
+                      className="border border-[#E5E2DC] dark:border-[#2A2A2A] bg-white dark:bg-[#1E1E1E] hover:border-[#7A1324] dark:hover:border-[#E06C75] flex flex-col transition-colors group overflow-hidden"
+                    >
+                      {item.image_url && (
+                        <div
+                          className="w-full aspect-[16/9] border-b border-[#E5E2DC] dark:border-[#2A2A2A] relative cursor-pointer bg-[#1A1A1A] overflow-hidden shrink-0"
+                          onClick={() => setViewerImage(item.image_url)}
+                        >
+                          <SmartImage
+                            src={item.image_url}
+                            alt={item.title}
+                            mode="card"
+                            fit="cover"
+                            containerClassName="w-full h-full bg-[#1A1A1A]"
+                            className="w-full h-full object-cover object-center group-hover:scale-[1.02] transition-transform duration-300"
+                            fallbackLabel="Campus Event"
+                            fallbackIcon={Calendar}
+                          />
+                          <div className="absolute inset-0 bg-black/25 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                            <Maximize2 className="text-white" size={22} />
+                          </div>
+                        </div>
+                      )}
+
+                      <div className="p-5 sm:p-6 flex flex-col flex-1">
+                        <div className="flex items-start gap-4 mb-4 pb-4 border-b border-[#E5E2DC] dark:border-[#2A2A2A]">
+                          {/* Editorial Calendar Date Block */}
+                          <div className="min-w-[60px] px-3 py-2.5 border border-[#E5E2DC] dark:border-[#2A2A2A] bg-[#FAF9F6] dark:bg-[#181818] flex flex-col items-center justify-center shrink-0 text-center">
+                            <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#7A1324] dark:text-[#E06C75]">
+                              {dateParts.monthShort}
+                            </span>
+                            <span className="font-serif text-2xl font-black leading-none tabular-nums text-[#1A1A1A] dark:text-[#EAEAEA] mt-0.5">
+                              {dateParts.day}
+                            </span>
+                          </div>
+
+                          <div className="min-w-0 flex-1">
+                            <h2
+                              className="text-xl font-serif font-bold tracking-tight leading-snug text-[#1A1A1A] dark:text-[#EAEAEA] group-hover:text-[#7A1324] dark:group-hover:text-[#E06C75] transition-colors line-clamp-2 cursor-pointer"
+                              title="Click to read full event details"
+                              onClick={() => setSelectedItem(item)}
+                            >
+                              {item.title}
+                            </h2>
+                            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[10px] uppercase tracking-wider tabular-nums text-[#76726B] dark:text-[#A3A3A3] mt-2">
+                              <span className="inline-flex items-center gap-1">
+                                <Clock size={11} className="text-[#7A1324] dark:text-[#E06C75]" />
+                                {item.event_time || "Time TBA"}
+                              </span>
+                              <span className="inline-flex items-center gap-1">
+                                <MapPin size={11} className="text-[#7A1324] dark:text-[#E06C75]" />
+                                {item.location || "Campus TBA"}
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+
+                        <p className="font-sans text-sm text-[#4A4742] dark:text-[#B5B5B5] leading-relaxed flex-1 line-clamp-3">
+                          {cleanEditorialText(item.description)}
+                        </p>
+
+                        <button
+                          type="button"
+                          onClick={() => setSelectedItem(item)}
+                          className="mt-4 self-start inline-flex items-center gap-1.5 font-mono text-xs font-bold uppercase tracking-wider text-[#7A1324] dark:text-[#E06C75] hover:underline underline-offset-4"
+                        >
+                          Read Full Details <ArrowRight size={13} />
+                        </button>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            )}
+
+            {remainingEvents.length > 6 && (
               <div className="flex justify-center mt-12">
                 <button
                   type="button"
                   onClick={() => setShowAll(!showAll)}
-                  className="px-8 py-3 glass-panel rounded-xl text-[#7A1424] text-xs font-bold uppercase tracking-widest hover:bg-[#A52A36] hover:text-white hover:border-red-900 transition-all shadow-[4px_4px_0px_0px_rgba(122,20,36,1)] hover:shadow-[4px_4px_0px_0px_rgba(127,29,29,1)]"
+                  className="px-7 py-3 bg-white dark:bg-[#1E1E1E] border border-[#E5E2DC] dark:border-[#2A2A2A] text-[#7A1324] dark:text-[#E06C75] font-mono text-xs font-bold uppercase tracking-wider hover:bg-[#7A1324] hover:text-white hover:border-[#7A1324] transition-colors"
                 >
-                  {showAll ? "Show Fewer Events" : `View All ${events.length} Events`}
+                  {showAll ? "Show Fewer Events" : `View All ${filteredEvents.length} Events`}
                 </button>
               </div>
             )}
@@ -236,40 +402,56 @@ export default function Events() {
       {/* EVENT READING MODAL */}
       {selectedItem && (
         <div
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#7A1424]/80 backdrop-blur-sm p-0 sm:p-4 md:p-10"
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-0 sm:p-4 md:p-8"
           onClick={() => setSelectedItem(null)}
         >
           <div
-            className="bg-transparent w-full max-w-4xl max-h-[94dvh] sm:max-h-[90dvh] overflow-y-auto shadow-2xl border-t-4 sm:border-4 border-[#20232A] relative flex flex-col custom-scrollbar"
+            className="bg-[#FAF9F6] dark:bg-[#18181B] w-full max-w-3xl max-h-[94dvh] sm:max-h-[90dvh] overflow-y-auto shadow-2xl border border-[#E5E2DC] dark:border-[#2A2A2A] border-t-4 border-t-[#7A1324] relative flex flex-col custom-scrollbar"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="sticky top-0 z-10 bg-white/95 backdrop-blur border-b border-gray-200 px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
-              <span className="text-[11px] font-bold uppercase tracking-widest text-white bg-[#7A1424] px-2.5 py-1 border border-[#5B0E1A] inline-flex items-center gap-1.5 truncate">
+            <div className="sticky top-0 z-10 bg-[#FAF9F6]/95 dark:bg-[#18181B]/95 backdrop-blur border-b border-[#E5E2DC] dark:border-[#2A2A2A] px-5 sm:px-8 py-3.5 flex items-center justify-between gap-3">
+              <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#7A1324] dark:text-[#E06C75] inline-flex items-center gap-1.5 truncate">
                 <Calendar size={12} className="shrink-0" />
-                {formatEventDateParts(selectedItem.event_date).full}
+                Official Event Brief &bull; {formatEventDateParts(selectedItem.event_date).full}
               </span>
               <button
                 type="button"
                 aria-label="Close event modal"
                 onClick={() => setSelectedItem(null)}
-                className="min-w-[40px] min-h-[40px] flex items-center justify-center bg-white text-[#7A1424] border-2 border-[#20232A] hover:bg-[#A52A36] hover:text-white hover:border-red-900 transition-colors shrink-0"
+                className="min-w-[36px] min-h-[36px] flex items-center justify-center bg-white dark:bg-[#1E1E1E] text-[#1A1A1A] dark:text-[#EAEAEA] border border-[#E5E2DC] dark:border-[#2A2A2A] hover:border-[#7A1324] hover:text-[#7A1324] transition-colors shrink-0"
               >
-                <X size={18} />
+                <X size={16} />
               </button>
             </div>
 
-            <div className="p-5 sm:p-8 md:p-12 flex flex-col bg-white flex-1">
-              <div className="flex flex-col gap-3 mb-6 pb-5 border-b-2 border-gray-200">
-                <h2 className="text-2xl sm:text-3xl md:text-4xl font-serif font-black tracking-tight leading-tight text-[#7A1424] break-words">
+            <div className="p-6 sm:p-10 flex flex-col flex-1">
+              <div className="mb-6 pb-6 border-b border-[#E5E2DC] dark:border-[#2A2A2A]">
+                <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#7A1324] dark:text-[#E06C75] mb-2">
+                  {PUBLICATION.institution}
+                </p>
+                <h2 className="text-2xl sm:text-3xl md:text-4xl font-serif font-black tracking-tight leading-[1.15] text-[#1A1A1A] dark:text-[#EAEAEA] break-words">
                   {selectedItem.title}
                 </h2>
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-                  <span className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#7A1424]">
-                    <Clock size={13} /> {selectedItem.event_time || "Time TBA"}
-                  </span>
-                  <span className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#7A1424]">
-                    <MapPin size={13} /> {selectedItem.location || "Campus TBA"}
-                  </span>
+
+                <div className="mt-5 grid grid-cols-1 sm:grid-cols-3 gap-3 p-4 bg-white dark:bg-[#1E1E1E] border border-[#E5E2DC] dark:border-[#2A2A2A] font-mono text-[11px] uppercase tracking-wider tabular-nums">
+                  <div>
+                    <span className="block text-[10px] text-[#76726B] dark:text-[#A3A3A3] mb-0.5">Date</span>
+                    <span className="font-bold text-[#1A1A1A] dark:text-[#EAEAEA]">
+                      {formatEventDateParts(selectedItem.event_date).full}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="block text-[10px] text-[#76726B] dark:text-[#A3A3A3] mb-0.5">Time</span>
+                    <span className="font-bold text-[#1A1A1A] dark:text-[#EAEAEA]">
+                      {selectedItem.event_time || "Time TBA"}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="block text-[10px] text-[#76726B] dark:text-[#A3A3A3] mb-0.5">Venue</span>
+                    <span className="font-bold text-[#1A1A1A] dark:text-[#EAEAEA]">
+                      {selectedItem.location || "Campus TBA"}
+                    </span>
+                  </div>
                 </div>
               </div>
 
@@ -282,22 +464,22 @@ export default function Events() {
                     fit="contain"
                     loading="eager"
                     onClick={() => setViewerImage(selectedItem.image_url)}
-                    containerClassName="border border-gray-300"
-                    className="max-h-[460px] cursor-zoom-in"
+                    containerClassName="border border-[#E5E2DC] dark:border-[#2A2A2A] bg-white dark:bg-[#121212]"
+                    className="max-h-[440px] cursor-zoom-in"
                   />
-                  <figcaption className="mt-2 text-xs font-serif italic text-gray-500 text-right">
+                  <figcaption className="mt-2 font-mono text-[11px] uppercase tracking-wider text-[#76726B] dark:text-[#A3A3A3] text-right">
                     Event Banner &mdash; Click image to enlarge
                   </figcaption>
                 </figure>
               )}
 
-              <div className="max-w-none font-serif text-gray-800 text-base md:text-lg leading-relaxed space-y-4">
+              <div className="max-w-[65ch] font-sans text-[#2A2A2A] dark:text-[#D4D4D4] text-base leading-[1.75] space-y-4">
                 {selectedBlocks.map((block, i) => {
                   if (block.type === "heading") {
                     return (
                       <h3
                         key={i}
-                        className="text-lg md:text-xl font-serif font-bold text-[#7A1424] pt-3 border-l-4 border-[#7A1424] pl-3"
+                        className="text-lg md:text-xl font-serif font-bold text-[#1A1A1A] dark:text-[#EAEAEA] pt-3 border-l-2 border-[#7A1324] pl-3"
                       >
                         {block.text}
                       </h3>
@@ -306,7 +488,7 @@ export default function Events() {
                   if (block.type === "bullet") {
                     return (
                       <div key={i} className="flex items-start gap-3 pl-2">
-                        <span className="mt-2.5 w-1.5 h-1.5 bg-[#A52A36] shrink-0 rounded-full" />
+                        <span className="mt-2.5 w-1.5 h-1.5 bg-[#7A1324] shrink-0 rounded-full" />
                         <p>{block.text}</p>
                       </div>
                     );
@@ -322,14 +504,14 @@ export default function Events() {
       {/* FULL SCREEN IMAGE VIEWER */}
       {viewerImage && (
         <div
-          className="fixed inset-0 z-[60] flex items-center justify-center bg-[#20232A]/95 backdrop-blur-md"
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-black/95 backdrop-blur-md"
           onClick={() => setViewerImage(null)}
         >
           <button
             type="button"
             aria-label="Close image viewer"
             onClick={() => setViewerImage(null)}
-            className="absolute top-6 right-6 p-2 text-white hover:text-[#A52A36] transition-colors z-10"
+            className="absolute top-6 right-6 p-2 text-white hover:text-[#E06C75] transition-colors z-10"
           >
             <X size={26} />
           </button>
@@ -342,7 +524,7 @@ export default function Events() {
               mode="lightbox"
               fit="contain"
               loading="eager"
-              containerClassName="border-2 border-[#7A1424] shadow-2xl bg-white"
+              containerClassName="border border-[#2A2A2A] shadow-2xl bg-[#121212]"
               alt="Event banner full view"
               showDimensionsBadge
             />
