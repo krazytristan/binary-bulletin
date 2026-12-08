@@ -9,6 +9,7 @@ import {
 } from "../utils/rbac";
 import { checkTableExists } from "../utils/cmsService";
 import ResponsiveModal from "../components/ResponsiveModal";
+import { AdminKpiGrid } from "./components/AdminUI";
 import {
   FileText,
   Clock,
@@ -394,35 +395,21 @@ export default function Dashboard() {
       )}
 
       {/* 5x2 (10-Card) Newsroom KPI Matrix */}
-      <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
-        {kpiCards.map((card) => {
+      <AdminKpiGrid
+        loading={loading}
+        columnsClass="grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4"
+        items={kpiCards.map((card) => {
           const Icon = card.icon;
-          return (
-            <Link
-              key={card.label}
-              to={card.to}
-              className="bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-lg p-4 flex flex-col justify-between transition-colors hover:border-[#7A1324]/40"
-            >
-              <div className="flex items-start justify-between gap-2">
-                <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-neutral-500 dark:text-neutral-400 leading-tight">
-                  {card.label}
-                </span>
-                <Icon className="w-4 h-4 text-neutral-400 shrink-0" />
-              </div>
-              <div className="mt-3">
-                <p className="font-mono text-2xl font-bold tabular-nums text-[#1A1A1A] dark:text-white">
-                  {loading ? "—" : card.value}
-                </p>
-                {card.sub && (
-                  <p className="font-mono text-[10px] uppercase tracking-wider text-neutral-400 dark:text-neutral-500 mt-1 truncate">
-                    {card.sub}
-                  </p>
-                )}
-              </div>
-            </Link>
-          );
+          return {
+            label: card.label,
+            value: card.value,
+            sub: card.sub,
+            to: card.to,
+            actionLabel: "VIEW →",
+            icon: <Icon className="w-4 h-4" />,
+          };
         })}
-      </div>
+      />
 
       {/* Publication Charts Row */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">

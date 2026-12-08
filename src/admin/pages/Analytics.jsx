@@ -2,6 +2,7 @@ import React, { useEffect, useState, useCallback, useMemo } from "react";
 import { supabase } from "../../lib/supabase";
 import { exportToCsv, checkTableExists } from "../../utils/cmsService";
 import { normalizeCategoryName } from "../../utils/editorial";
+import { AdminKpiGrid } from "../components/AdminUI";
 import {
   BarChart3,
   Download,
@@ -574,31 +575,22 @@ export default function Analytics() {
       </div>
 
       {/* Top KPI Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-5 gap-3.5">
-        {[
-          { label: "Article Views", value: totalViews.toLocaleString(), sub: "Recorded on articles", icon: <Eye className="w-4 h-4 text-[#7A1324]" /> },
+      <AdminKpiGrid
+        loading={loading}
+        columnsClass="grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4"
+        items={[
+          { label: "Article Views", value: totalViews, sub: "Recorded on articles", icon: <Eye className="w-4 h-4" /> },
           {
             label: "Page Visits",
-            value: hasPageViewsTable ? filteredPageViews.length.toLocaleString() : "N/A",
-            sub: hasPageViewsTable ? "Tracked reader sessions" : "Run migration 001",
-            icon: <TrendingUp className="w-4 h-4 text-[#7A1324]" />,
+            value: hasPageViewsTable ? filteredPageViews.length : "N/A",
+            sub: hasPageViewsTable ? "Tracked sessions" : "Run migration 001",
+            icon: <TrendingUp className="w-4 h-4" />,
           },
-          { label: "Published Output", value: publishedArticles.length, sub: `Out of ${filteredArticles.length} articles`, icon: <FileText className="w-4 h-4 text-emerald-700" /> },
-          { label: "Comments & Reactions", value: filteredComments.length + filteredReactions.length, sub: `${filteredComments.length} comments • ${filteredReactions.length} reactions`, icon: <Users className="w-4 h-4 text-indigo-700" /> },
-          { label: "Avg Turnaround", value: avgTurnaroundHours !== null ? `${avgTurnaroundHours}h` : "N/A", sub: `Staff accounts: ${profiles.length}`, icon: <Clock className="w-4 h-4 text-amber-600" /> },
-        ].map((kpi) => (
-          <div key={kpi.label} className="bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-lg p-4">
-            <div className="flex items-center justify-between text-gray-500 mb-2">
-              <span className="text-[10px] font-bold uppercase tracking-wider">{kpi.label}</span>
-              {kpi.icon}
-            </div>
-            <p className="text-2xl font-serif font-black text-[#20232A]">
-              {loading ? "—" : kpi.value}
-            </p>
-            <p className="text-[10px] text-gray-500 mt-1">{kpi.sub}</p>
-          </div>
-        ))}
-      </div>
+          { label: "Published Output", value: publishedArticles.length, sub: `Of ${filteredArticles.length} articles`, icon: <FileText className="w-4 h-4" /> },
+          { label: "Comments & Reactions", value: filteredComments.length + filteredReactions.length, sub: `${filteredComments.length} comments`, icon: <Users className="w-4 h-4" /> },
+          { label: "Avg Turnaround", value: avgTurnaroundHours !== null ? `${avgTurnaroundHours}h` : "N/A", sub: `${profiles.length} staff`, icon: <Clock className="w-4 h-4" /> },
+        ]}
+      />
 
       {/* PRIMARY GRAPHS ROW: LINE GRAPH + MONTHLY COLUMN CHART */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">

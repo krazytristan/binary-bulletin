@@ -6,6 +6,7 @@ import { hasPermission } from "../../utils/rbac";
 import { checkTableExists, logActivity, createNotification } from "../../utils/cmsService";
 import ResponsiveModal from "../../components/ResponsiveModal";
 import ResponsiveFilterBar from "../../components/ResponsiveFilterBar";
+import { AdminKpiCard } from "../components/AdminUI";
 import {
   ClipboardList,
   Plus,
@@ -427,36 +428,73 @@ export default function Assignments() {
         )}
       </div>
 
-      {/* KPI STRIP */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5">
+      {/* KPI STRIP (Interactive Click-to-Filter) */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
         {[
-          { label: "Total Assignments", value: stats.total, icon: <ClipboardList size={16} /> },
-          { label: "In Progress", value: stats.active, icon: <Clock size={16} /> },
-          { label: "Submitted", value: stats.submitted, icon: <Send size={16} /> },
+          {
+            label: "Total Assignments",
+            value: stats.total,
+            sub: "All pitches",
+            icon: <ClipboardList size={16} />,
+            active: statusFilter === "all" && !onlyOverdue,
+            onClick: () => {
+              setStatusFilter("all");
+              setOnlyOverdue(false);
+            },
+          },
+          {
+            label: "In Progress",
+            value: stats.active,
+            sub: "Active drafts",
+            icon: <Clock size={16} />,
+            active: statusFilter === "in_progress" && !onlyOverdue,
+            onClick: () => {
+              setOnlyOverdue(false);
+              setStatusFilter((prev) => (prev === "in_progress" ? "all" : "in_progress"));
+            },
+          },
+          {
+            label: "Submitted",
+            value: stats.submitted,
+            sub: "Ready for desk",
+            icon: <Send size={16} />,
+            active: statusFilter === "submitted" && !onlyOverdue,
+            onClick: () => {
+              setOnlyOverdue(false);
+              setStatusFilter((prev) => (prev === "submitted" ? "all" : "submitted"));
+            },
+          },
           {
             label: "Overdue",
             value: stats.overdue,
+            sub: stats.overdue > 0 ? "Needs action" : "On track",
             icon: <AlertTriangle size={16} />,
             highlight: stats.overdue > 0,
+            active: onlyOverdue,
+            onClick: () => {
+              setStatusFilter("all");
+              setOnlyOverdue((prev) => !prev);
+            },
           },
-          { label: "Completed", value: stats.completed, icon: <CheckCircle2 size={16} /> },
-        ].map((kpi) => (
-          <div
+          {
+            label: "Completed",
+            value: stats.completed,
+            sub: "Finished",
+            icon: <CheckCircle2 size={16} />,
+            active: statusFilter === "completed" && !onlyOverdue,
+            onClick: () => {
+              setOnlyOverdue(false);
+              setStatusFilter((prev) => (prev === "completed" ? "all" : "completed"));
+            },
+          },
+        ].map((kpi, idx) => (
+          <AdminKpiCard
             key={kpi.label}
-            className={`rounded-xl border p-4 transition-colors ${
-              kpi.highlight
-                ? "border-[#7A1324] bg-red-50/50 dark:bg-red-950/20"
-                : "border-[#E2E8F0] dark:border-[#27272A] bg-white dark:bg-[#18181B]"
-            }`}
-          >
-            <div className="flex items-center justify-between text-neutral-500 dark:text-neutral-400 mb-1.5">
-              <span className="font-mono text-[10px] font-medium uppercase tracking-wider">{kpi.label}</span>
-              <span className={kpi.highlight ? "text-[#7A1324]" : "text-neutral-400"}>{kpi.icon}</span>
-            </div>
-            <p className={`font-mono text-2xl font-bold tabular-nums ${kpi.highlight ? "text-[#7A1324]" : "text-neutral-900 dark:text-neutral-100"}`}>
-              {kpi.value}
-            </p>
-          </div>
+            {...kpi}
+            loading={loading}
+            index={idx}
+            actionLabel={kpi.active ? "CLEAR ×" : "FILTER →"}
+          />
         ))}
       </div>
 

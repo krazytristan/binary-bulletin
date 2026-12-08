@@ -1,4 +1,5 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { Search, Check } from "lucide-react";
 
 export const ADMIN_CARD_CLASS =
@@ -65,47 +66,182 @@ export function AdminPageHeader({
 }
 
 /**
- * Standardized KPI Stat Card matching Assignments.jsx.
+ * Glassmorphic KPI card with count-up animation, staggered entrance, and click/filter support.
  */
-export function AdminStatCard({ label, value, icon, hint, highlight = false }) {
-  return (
-    <div
-      className={`rounded-lg border p-4 transition-colors ${
-        highlight
-          ? "border-[#7A1324] bg-red-50/50 dark:bg-red-950/20"
-          : "bg-white dark:bg-[#18181B] border-[#E2E8F0] dark:border-neutral-800"
-      }`}
-    >
-      <div className="flex items-center justify-between text-neutral-500 dark:text-neutral-400">
-        <span className="text-[10px] font-mono uppercase tracking-wider text-neutral-500 dark:text-neutral-400 truncate">
+export function AdminKpiCard({
+  label,
+  value,
+  sub,
+  hint,
+  icon,
+  to,
+  onClick,
+  active = false,
+  highlight = false,
+  loading = false,
+  index = 0,
+  actionLabel = "VIEW →",
+}) {
+  const numericTarget =
+    typeof value === "number" && Number.isFinite(value)
+      ? value
+      : typeof value === "string" && /^\d+$/.test(value.replace(/,/g, ""))
+        ? Number(value.replace(/,/g, ""))
+        : null;
+
+  const [displayCount, setDisplayCount] = useState(
+    numericTarget !== null ? 0 : value
+  );
+
+  useEffect(() => {
+    if (loading) return;
+    if (numericTarget === null) {
+      setDisplayCount(value);
+      return;
+    }
+    if (numericTarget === 0) {
+      setDisplayCount(0);
+      return;
+    }
+    let frameId;
+    const duration = 420;
+    const start = performance.now();
+    const tick = (now) => {
+      const progress = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      setDisplayCount(Math.round(numericTarget * eased));
+      if (progress < 1) {
+        frameId = requestAnimationFrame(tick);
+      }
+    };
+    frameId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frameId);
+  }, [numericTarget, value, loading]);
+
+  const isInteractive = Boolean(to || onClick);
+  const subText = sub || hint;
+
+  const cardClasses = `group relative overflow-hidden rounded-xl backdrop-blur-md bg-white/75 dark:bg-[#18181B]/70 border border-white/80 dark:border-white/10 shadow-[0_4px_20px_-4px_rgba(15,23,42,0.05)] dark:shadow-[0_4px_24px_-4px_rgba(0,0,0,0.4)] p-4 flex flex-col justify-between text-left w-full animate-fade-in-up ${
+    isInteractive
+      ? "cursor-pointer transition-all duration-300 ease-out hover:-translate-y-1 hover:border-[#7A1324]/40 hover:shadow-[0_12px_28px_-8px_rgba(122,19,36,0.16)] active:translate-y-0 active:scale-[0.98]"
+      : "transition-all duration-300 ease-out"
+  } ${
+    active
+      ? "ring-2 ring-[#7A1324] bg-[#7A1324]/[0.04] dark:bg-[#7A1324]/15"
+      : highlight
+        ? "border-[#7A1324]/50"
+        : ""
+  }`;
+
+  const content = (
+    <>
+      {/* Ambient Maroon Flare */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute -right-6 -top-6 h-24 w-24 rounded-full bg-[#7A1324]/[0.06] dark:bg-[#7A1324]/20 blur-2xl transition-all duration-500 group-hover:scale-150 group-hover:bg-[#7A1324]/[0.14]"
+      />
+      {/* Top 2px Hairline Shimmer */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-[#7A1324]/0 to-transparent group-hover:via-[#7A1324] transition-all duration-500"
+      />
+
+      <div className="relative z-10 flex items-start justify-between gap-2">
+        <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-neutral-500 dark:text-neutral-400 leading-tight">
           {label}
         </span>
         {icon && (
-          <span className={highlight ? "text-[#7A1324]" : "text-neutral-400 shrink-0"}>
+          <span
+            className={`p-2 rounded-lg bg-[#F8FAFC]/90 dark:bg-white/5 border border-[#E2E8F0]/80 dark:border-white/10 transition-all duration-300 shrink-0 ${
+              active
+                ? "bg-[#7A1324] text-white border-[#7A1324]"
+                : "text-neutral-500 dark:text-neutral-400 group-hover:bg-[#7A1324] group-hover:text-white group-hover:border-[#7A1324] group-hover:rotate-3"
+            }`}
+          >
             {icon}
           </span>
         )}
       </div>
-      <p className="font-mono text-2xl font-bold tabular-nums text-[#1A1A1A] dark:text-white mt-2">
-        {value}
-      </p>
-      {hint && (
-        <p className="mt-1 font-mono text-[10px] uppercase tracking-wider text-neutral-400 truncate">
-          {hint}
-        </p>
-      )}
+
+      <div className="relative z-10 mt-3">
+        {loading ? (
+          <div className="space-y-2 animate-pulse">
+            <div className="h-7 w-16 rounded bg-slate-200/80 dark:bg-neutral-700/70" />
+            <div className="h-3 w-24 rounded bg-slate-200/60 dark:bg-neutral-800/70" />
+          </div>
+        ) : (
+          <>
+            <p className="font-mono text-2xl sm:text-3xl font-bold tabular-nums tracking-tight text-[#1A1A1A] dark:text-white group-hover:translate-x-0.5 transition-transform duration-300">
+              {numericTarget !== null ? displayCount.toLocaleString() : displayCount}
+            </p>
+            <div className="mt-1.5 flex items-center justify-between gap-2">
+              <span className="font-mono text-[10px] uppercase tracking-wider text-neutral-400 dark:text-neutral-500 truncate">
+                {subText || "Live metric"}
+              </span>
+              {isInteractive && (
+                <span className="opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300 text-[10px] font-mono font-bold uppercase tracking-wider text-[#7A1324] dark:text-[#E06C75] shrink-0">
+                  {actionLabel}
+                </span>
+              )}
+            </div>
+          </>
+        )}
+      </div>
+    </>
+  );
+
+  if (to) {
+    return (
+      <Link
+        to={to}
+        title={`${label} — ${actionLabel}`}
+        style={{ animationDelay: `${index * 45}ms` }}
+        className={cardClasses}
+      >
+        {content}
+      </Link>
+    );
+  }
+
+  if (onClick) {
+    return (
+      <button
+        type="button"
+        onClick={onClick}
+        style={{ animationDelay: `${index * 45}ms` }}
+        className={cardClasses}
+      >
+        {content}
+      </button>
+    );
+  }
+
+  return (
+    <div style={{ animationDelay: `${index * 45}ms` }} className={cardClasses}>
+      {content}
     </div>
   );
 }
 
 /**
- * Standardized 4-column KPI / summary card strip.
+ * Standardized KPI Stat Card alias.
  */
-export function AdminKpiGrid({ items = [] }) {
+export function AdminStatCard(props) {
+  return <AdminKpiCard {...props} />;
+}
+
+/**
+ * Standardized KPI grid wrapper.
+ */
+export function AdminKpiGrid({
+  items = [],
+  columnsClass = "grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4",
+  loading = false,
+}) {
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-      {items.map((item) => (
-        <AdminStatCard key={item.label} {...item} />
+    <div className={`grid ${columnsClass}`}>
+      {items.map((item, idx) => (
+        <AdminKpiCard key={item.label} {...item} loading={loading} index={idx} />
       ))}
     </div>
   );
