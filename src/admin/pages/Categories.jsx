@@ -349,11 +349,17 @@ export default function Categories() {
     }
 
     try {
-      const { error } = await supabase
+      const { data: deletedRows, error } = await supabase
         .from("categories")
         .delete()
-        .eq("id", deleteTarget.id);
+        .eq("id", deleteTarget.id)
+        .select("id");
       if (error) throw error;
+      if (!deletedRows || deletedRows.length === 0) {
+        throw new Error(
+          "Delete blocked by Row Level Security (RLS) or section not found."
+        );
+      }
 
       await logActivity({
         action: `Deleted section "${deleteTarget.name}"`,

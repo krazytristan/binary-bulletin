@@ -376,7 +376,7 @@ export default function Messages() {
     const fullPayload = {
       title: baseTitle,
       slug,
-      section: "Opinion",
+      category: "Opinion",
       status: "draft",
       excerpt: selectedMessage.message.slice(0, 180),
       content: formattedContent,
@@ -398,7 +398,9 @@ export default function Messages() {
           {
             title: baseTitle,
             slug,
+            category: "Opinion",
             status: "draft",
+            excerpt: selectedMessage.message.slice(0, 180),
             content: formattedContent,
             author_id: user?.id || null,
           },
