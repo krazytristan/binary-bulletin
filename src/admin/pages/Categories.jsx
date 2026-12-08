@@ -8,6 +8,7 @@ import {
   AdminPageHeader,
   AdminKpiCard,
   AdminKpiGrid,
+  AdminPagination,
   ADMIN_PRIMARY_BTN_CLASS,
   ADMIN_SECONDARY_BTN_CLASS,
 } from "../components/AdminUI";
@@ -83,8 +84,10 @@ export default function Categories() {
   const [accentMap, setAccentMap] = useState(() => loadAccentColors());
   const [loading, setLoading] = useState(true);
 
-  // Filter state wired to KPI cards
+  // Filter & pagination state wired to KPI cards
   const [activeFilter, setActiveFilter] = useState("ALL");
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(6);
 
   // Slide-over drawer state
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -408,6 +411,16 @@ export default function Categories() {
     return categories;
   }, [categories, activeFilter, articleStats]);
 
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [activeFilter, pageSize]);
+
+  const paginatedCategories = useMemo(() => {
+    if (pageSize === "ALL") return filteredCategories;
+    const start = (currentPage - 1) * pageSize;
+    return filteredCategories.slice(start, start + pageSize);
+  }, [filteredCategories, currentPage, pageSize]);
+
   return (
     <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
       {/* Toast Notification */}
@@ -587,9 +600,11 @@ export default function Categories() {
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredCategories.map((cat, idx) => {
-            const isActive = cat.is_active !== false;
+        <div className="space-y-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {paginatedCategories.map((cat) => {
+              const idx = filteredCategories.findIndex((c) => c.id === cat.id);
+              const isActive = cat.is_active !== false;
             const editor = getEditorProfile(
               cat.editor_id || cat.assigned_editor_id
             );
@@ -766,6 +781,20 @@ export default function Categories() {
               </div>
             );
           })}
+          </div>
+
+          <div className="bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-xl overflow-hidden">
+            <AdminPagination
+              currentPage={currentPage}
+              totalItems={filteredCategories.length}
+              pageSize={pageSize}
+              pageSizeOptions={[6, 9, 12, "ALL"]}
+              onPageChange={setCurrentPage}
+              onPageSizeChange={setPageSize}
+              itemLabel="SECTIONS"
+              className="border-t-0"
+            />
+          </div>
         </div>
       )}
 

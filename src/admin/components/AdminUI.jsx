@@ -436,3 +436,130 @@ export function AdminMediaCard({
     </div>
   );
 }
+
+/**
+ * Reusable Space Mono pagination footer bar for Admin tables and grids.
+ * Supports numeric pageSize or "ALL", ellipsis truncation, and range display.
+ */
+export function AdminPagination({
+  currentPage = 1,
+  totalItems = 0,
+  pageSize = 15,
+  pageSizeOptions = [10, 15, 25, 50],
+  onPageChange,
+  onPageSizeChange,
+  itemLabel = "RECORDS",
+  className = "",
+}) {
+  const isAll = pageSize === "ALL" || pageSize >= 999999;
+  const effectiveSize = isAll ? Math.max(1, totalItems) : Math.max(1, Number(pageSize) || 15);
+  const totalPages = totalItems === 0 ? 1 : isAll ? 1 : Math.ceil(totalItems / effectiveSize);
+  const safePage = Math.min(Math.max(1, currentPage), totalPages);
+
+  const startIdx = totalItems === 0 ? 0 : (safePage - 1) * effectiveSize + 1;
+  const endIdx =
+    totalItems === 0 ? 0 : isAll ? totalItems : Math.min(totalItems, safePage * effectiveSize);
+
+  const buildPageNumbers = () => {
+    if (totalPages <= 7) {
+      return Array.from({ length: totalPages }, (_, i) => i + 1);
+    }
+    const pages = [1];
+    if (safePage > 3) pages.push("ellipsis-left");
+    const start = Math.max(2, safePage - 1);
+    const end = Math.min(totalPages - 1, safePage + 1);
+    for (let p = start; p <= end; p += 1) {
+      pages.push(p);
+    }
+    if (safePage < totalPages - 2) pages.push("ellipsis-right");
+    pages.push(totalPages);
+    return pages;
+  };
+
+  const pageNumbers = buildPageNumbers();
+
+  return (
+    <div
+      className={`px-4 py-3 border-t border-[#E2E8F0] dark:border-neutral-800 bg-slate-50/70 dark:bg-[#141416] flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${className}`}
+    >
+      {/* Left: Range Indicator + Page Size Selector */}
+      <div className="flex flex-wrap items-center gap-3">
+        <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-neutral-500 dark:text-neutral-400 tabular-nums">
+          SHOWING {startIdx}–{endIdx} OF {totalItems} {itemLabel}
+        </span>
+
+        {onPageSizeChange && pageSizeOptions?.length > 0 && (
+          <div className="inline-flex items-center gap-1.5">
+            <span className="font-mono text-[10px] uppercase tracking-wider text-neutral-400">
+              PER PAGE:
+            </span>
+            <select
+              value={isAll ? "ALL" : pageSize}
+              onChange={(e) => {
+                const val = e.target.value === "ALL" ? "ALL" : Number(e.target.value);
+                onPageSizeChange(val);
+              }}
+              aria-label="Items per page"
+              className="px-2 py-1 rounded border border-[#E2E8F0] dark:border-neutral-700 bg-white dark:bg-[#18181B] font-mono text-[10px] font-bold uppercase text-neutral-700 dark:text-neutral-200 focus:outline-none focus:border-[#7A1324]"
+            >
+              {pageSizeOptions.map((opt) => (
+                <option key={opt} value={opt}>
+                  {opt}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
+      </div>
+
+      {/* Right: Page Controls */}
+      <div className="flex flex-wrap items-center gap-1">
+        <button
+          type="button"
+          disabled={safePage <= 1}
+          onClick={() => onPageChange?.(safePage - 1)}
+          className="px-2.5 py-1.5 rounded-lg font-mono text-[10px] font-bold uppercase tracking-wider border border-[#E2E8F0] dark:border-neutral-700 bg-white dark:bg-[#18181B] text-neutral-700 dark:text-neutral-200 hover:border-[#7A1324]/50 hover:text-[#7A1324] disabled:opacity-40 disabled:pointer-events-none transition-colors"
+        >
+          ← PREV
+        </button>
+
+        {pageNumbers.map((item) => {
+          if (typeof item === "string") {
+            return (
+              <span
+                key={item}
+                className="px-1.5 font-mono text-[11px] text-neutral-400 select-none"
+              >
+                …
+              </span>
+            );
+          }
+          const active = item === safePage;
+          return (
+            <button
+              key={item}
+              type="button"
+              onClick={() => onPageChange?.(item)}
+              className={`min-w-[28px] h-7 px-2 rounded-lg font-mono text-[10px] font-bold tabular-nums transition-colors ${
+                active
+                  ? "bg-[#7A1324] text-white shadow-sm"
+                  : "border border-[#E2E8F0] dark:border-neutral-700 bg-white dark:bg-[#18181B] text-neutral-600 dark:text-neutral-300 hover:border-[#7A1324]/50 hover:text-[#7A1324]"
+              }`}
+            >
+              {item}
+            </button>
+          );
+        })}
+
+        <button
+          type="button"
+          disabled={safePage >= totalPages}
+          onClick={() => onPageChange?.(safePage + 1)}
+          className="px-2.5 py-1.5 rounded-lg font-mono text-[10px] font-bold uppercase tracking-wider border border-[#E2E8F0] dark:border-neutral-700 bg-white dark:bg-[#18181B] text-neutral-700 dark:text-neutral-200 hover:border-[#7A1324]/50 hover:text-[#7A1324] disabled:opacity-40 disabled:pointer-events-none transition-colors"
+        >
+          NEXT →
+        </button>
+      </div>
+    </div>
+  );
+}
