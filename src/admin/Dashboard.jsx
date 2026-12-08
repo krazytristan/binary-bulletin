@@ -207,72 +207,92 @@ export default function Dashboard() {
   const kpiCards = [
     {
       label: "Total Articles",
+      sub: "All newsroom records",
       value: totalArticles,
       icon: FileText,
-      tone: "text-[#7A1424] bg-red-50 border-red-200",
+      tone: "text-[#7A1424] bg-[#7A1424]/10 border-[#7A1424]/20",
+      bar: "bg-[#7A1424]",
       to: "/admin-panel/articles",
     },
     {
       label: "Published Articles",
+      sub: "Live on publication",
       value: totalPublished,
       icon: CheckCircle2,
       tone: "text-emerald-700 bg-emerald-50 border-emerald-200",
+      bar: "bg-emerald-600",
       to: "/admin-panel/articles?status=published",
     },
     {
       label: "Pending Submissions",
+      sub: "Awaiting editorial review",
       value: totalPendingReview,
       icon: Clock,
       tone: "text-amber-700 bg-amber-50 border-amber-200",
+      bar: "bg-amber-500",
       to: "/admin-panel/review-center",
     },
     {
       label: "Draft Articles",
+      sub: "In writer workspace",
       value: totalDrafts,
       icon: FileText,
       tone: "text-slate-700 bg-slate-100 border-slate-200",
+      bar: "bg-slate-500",
       to: "/admin-panel/articles?status=draft",
     },
     {
-      label: "Scheduled Publications",
+      label: "Scheduled",
+      sub: "Queued for release",
       value: totalScheduled,
       icon: CalendarClock,
-      tone: "text-blue-700 bg-blue-50 border-blue-200",
+      tone: "text-indigo-700 bg-indigo-50 border-indigo-200",
+      bar: "bg-indigo-600",
       to: "/admin-panel/calendar",
     },
     {
       label: "Requiring Revisions",
+      sub: "Returned to writers",
       value: totalRevisionRequired,
       icon: AlertTriangle,
       tone: "text-orange-700 bg-orange-50 border-orange-200",
+      bar: "bg-orange-500",
       to: "/admin-panel/review-center",
     },
     {
       label: "Total Contributors",
+      sub: "Registered newsroom staff",
       value: totalContributors,
       icon: Users,
-      tone: "text-indigo-700 bg-indigo-50 border-indigo-200",
+      tone: "text-[#20232A] bg-[#20232A]/10 border-[#20232A]/20",
+      bar: "bg-[#20232A]",
       to: "/admin-panel/users",
     },
     {
       label: "Monthly Readership",
+      sub: "Views & reader sessions",
       value: (monthlyReadership || totalViews).toLocaleString(),
       icon: TrendingUp,
       tone: "text-sky-700 bg-sky-50 border-sky-200",
+      bar: "bg-sky-600",
       to: "/admin-panel/analytics",
     },
     {
       label: "Overdue Assignments",
+      sub: overdueAssignmentsCount > 0 ? "Needs follow-up" : "All on schedule",
       value: overdueAssignmentsCount,
       icon: XCircle,
       tone: overdueAssignmentsCount > 0 ? "text-red-700 bg-red-50 border-red-300" : "text-slate-600 bg-slate-50 border-slate-200",
+      bar: overdueAssignmentsCount > 0 ? "bg-red-600" : "bg-slate-400",
       to: "/admin-panel/assignments",
     },
     {
       label: "Reader Engagement",
+      sub: "Comments & letters",
       value: totalEngagement,
       icon: MessageSquare,
       tone: "text-rose-700 bg-rose-50 border-rose-200",
+      bar: "bg-rose-600",
       to: "/admin-panel/comments",
     },
   ];
@@ -284,41 +304,43 @@ export default function Dashboard() {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-slate-200 pb-5">
+      {/* Glassmorphic Newsroom Header */}
+      <div className="glass-panel rounded-xl p-5 sm:p-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
-          <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#7A1424] mb-1">
-            Newsroom Operations Center
+          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#7A1424] mb-1">
+            Newsroom Operations Center &bull; Live Database
           </p>
-          <h1 className="text-2xl md:text-3xl font-black text-slate-900 tracking-tight">
+          <h1 className="text-2xl md:text-3xl font-serif font-black text-[#20232A] uppercase tracking-tight">
             Editorial Dashboard
           </h1>
-          <p className="text-sm text-slate-500 mt-1">
+          <p className="text-xs sm:text-sm text-gray-600 mt-1">
             Signed in as{" "}
-            <span className="font-semibold text-slate-800">
+            <span className="font-bold text-[#20232A]">
               {profile?.full_name || "Editorial Staff"}
             </span>{" "}
-            ({role}) &middot; Live metrics from Supabase
+            <span className="inline-block px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-[#7A1424]/10 text-[#7A1424] rounded-md ml-1">
+              {role}
+            </span>
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => loadDashboard(true)}
             disabled={refreshing}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-200 bg-white text-slate-700 text-xs font-bold hover:bg-slate-50 transition disabled:opacity-60"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-lg border border-[#20232A]/15 bg-white/80 text-[#20232A] text-xs font-bold hover:bg-white transition disabled:opacity-60"
           >
             <RefreshCw
               className={`w-3.5 h-3.5 ${refreshing ? "animate-spin" : ""}`}
             />
-            Refresh Data
+            Refresh
           </button>
 
           <button
             type="button"
             onClick={() => setStyleGuideOpen(true)}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-200 bg-white text-slate-700 text-xs font-bold hover:bg-slate-50 transition"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-lg border border-[#20232A]/15 bg-white/80 text-[#20232A] text-xs font-bold hover:bg-white transition"
           >
             <BookOpen className="w-3.5 h-3.5 text-[#7A1424]" />
             Style Guide
@@ -327,7 +349,7 @@ export default function Dashboard() {
           {hasPermission(role, "createArticle") && (
             <Link
               to="/admin-panel/articles?action=new"
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#7A1424] text-white text-xs font-bold hover:bg-[#A52A36] transition shadow-sm"
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg bg-[#7A1424] text-white text-xs font-bold uppercase tracking-wider hover:bg-[#A52A36] transition shadow-md shadow-[#7A1424]/20"
             >
               <PenTool className="w-3.5 h-3.5" />
               New Article
@@ -385,81 +407,98 @@ export default function Dashboard() {
         </div>
       )}
 
-      {/* 10 Real-Time KPI Cards */}
-      <div className="grid grid-cols-1 min-[360px]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-3.5">
+      {/* 10 Interactive Glassmorphic KPI Cards */}
+      <div className="grid grid-cols-1 min-[360px]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5">
         {kpiCards.map((card) => {
           const Icon = card.icon;
           return (
             <Link
               key={card.label}
               to={card.to}
-              className="group glass-panel rounded-xl p-4 hover:border-blue-300 hover:shadow-sm transition flex flex-col justify-between"
+              className="group glass-card rounded-xl p-4 flex flex-col justify-between relative overflow-hidden"
             >
               <div className="flex items-center justify-between mb-3">
                 <span
-                  className={`inline-flex items-center justify-center w-8 h-8 rounded-lg border ${card.tone}`}
+                  className={`inline-flex items-center justify-center w-9 h-9 rounded-lg border ${card.tone}`}
                 >
                   <Icon className="w-4 h-4" />
                 </span>
-                <ArrowUpRight className="w-3.5 h-3.5 text-slate-300 group-hover:text-blue-700 transition" />
+                <ArrowUpRight className="w-4 h-4 text-gray-300 group-hover:text-[#7A1424] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
               </div>
               <div>
-                <p className="text-2xl font-black text-slate-900 tracking-tight">
+                <p className="text-2xl sm:text-3xl font-serif font-black text-[#20232A] tracking-tight tabular-nums">
                   {loading ? "—" : card.value}
                 </p>
-                <p className="text-[11px] font-semibold text-slate-500 mt-0.5">
+                <p className="text-xs font-bold text-[#20232A] mt-0.5">
                   {card.label}
                 </p>
+                <p className="text-[10px] text-gray-500 mt-0.5">{card.sub}</p>
               </div>
+              <div className={`mt-3 h-1 w-full rounded-full opacity-25 group-hover:opacity-80 transition-opacity ${card.bar}`} />
             </Link>
           );
         })}
       </div>
 
       {/* Quick Bulletin Operational Strip */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
         <Link
           to="/admin-panel/events"
-          className="glass-panel rounded-xl px-4 py-3 flex items-center justify-between hover:border-slate-300 transition"
+          className="glass-card rounded-xl px-4 py-3.5 flex items-center justify-between"
         >
           <div className="flex items-center gap-3">
-            <Calendar className="w-4 h-4 text-[#7A1424]" />
-            <span className="text-xs font-bold text-slate-700">
-              Campus Events
+            <span className="p-2 rounded-lg bg-[#7A1424]/10 text-[#7A1424]">
+              <Calendar className="w-4 h-4" />
             </span>
+            <span className="text-xs font-bold text-[#20232A]">Campus Events</span>
           </div>
-          <span className="text-sm font-black text-slate-900">
+          <span className="text-base font-serif font-black text-[#20232A] tabular-nums">
             {loading ? "—" : eventsCount}
           </span>
         </Link>
 
         <Link
           to="/admin-panel/announcements"
-          className="glass-panel rounded-xl px-4 py-3 flex items-center justify-between hover:border-slate-300 transition"
+          className="glass-card rounded-xl px-4 py-3.5 flex items-center justify-between"
         >
           <div className="flex items-center gap-3">
-            <Megaphone className="w-4 h-4 text-amber-600" />
-            <span className="text-xs font-bold text-slate-700">
-              Published Advisories
+            <span className="p-2 rounded-lg bg-amber-500/15 text-amber-700">
+              <Megaphone className="w-4 h-4" />
             </span>
+            <span className="text-xs font-bold text-[#20232A]">Published Advisories</span>
           </div>
-          <span className="text-sm font-black text-slate-900">
+          <span className="text-base font-serif font-black text-[#20232A] tabular-nums">
             {loading ? "—" : announcementsCount}
           </span>
         </Link>
 
         <Link
           to="/admin-panel/messages"
-          className="glass-panel rounded-xl px-4 py-3 flex items-center justify-between hover:border-slate-300 transition"
+          className="glass-card rounded-xl px-4 py-3.5 flex items-center justify-between"
         >
           <div className="flex items-center gap-3">
-            <MessageSquare className="w-4 h-4 text-emerald-700" />
-            <span className="text-xs font-bold text-slate-700">
-              Reader Inquiries
+            <span className="p-2 rounded-lg bg-emerald-500/15 text-emerald-700">
+              <MessageSquare className="w-4 h-4" />
             </span>
+            <span className="text-xs font-bold text-[#20232A]">Reader Inquiries</span>
           </div>
-          <span className="text-sm font-black text-slate-900">
+          <span className="text-base font-serif font-black text-[#20232A] tabular-nums">
             {loading ? "—" : messagesCount}
+          </span>
+        </Link>
+
+        <Link
+          to="/admin-panel/calendar"
+          className="glass-card rounded-xl px-4 py-3.5 flex items-center justify-between"
+        >
+          <div className="flex items-center gap-3">
+            <span className="p-2 rounded-lg bg-indigo-500/15 text-indigo-700">
+              <CalendarClock className="w-4 h-4" />
+            </span>
+            <span className="text-xs font-bold text-[#20232A]">Publication Calendar</span>
+          </div>
+          <span className="text-[11px] font-bold uppercase tracking-wider text-[#7A1424]">
+            Open &rarr;
           </span>
         </Link>
       </div>
