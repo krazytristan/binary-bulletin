@@ -309,12 +309,12 @@ export default function Gallery() {
               </section>
             )}
 
-            {/* RESPONSIVE MASONRY OR EDITORIAL ESSAY GRID */}
+            {/* UNIFORM EQUAL-CELL PHOTO GRID */}
             {remainingAlbums.length > 0 ? (
               <div
                 className={
                   viewMode === "masonry"
-                    ? "columns-1 sm:columns-2 lg:columns-3 gap-6 space-y-6"
+                    ? "grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6"
                     : "grid grid-cols-1 md:grid-cols-2 gap-8"
                 }
               >
@@ -327,46 +327,38 @@ export default function Gallery() {
                     <article
                       key={album.id}
                       onClick={() => openAlbum(album)}
-                      className="break-inside-avoid group cursor-pointer border border-[#E5E2DC] dark:border-neutral-800 bg-white dark:bg-[#1E1E1E] hover:border-[#7A1324] dark:hover:border-[#E06C75] transition-colors flex flex-col overflow-hidden"
+                      className="group cursor-pointer border border-[#E5E2DC] dark:border-neutral-800 bg-white dark:bg-[#1E1E1E] hover:border-[#7A1324] dark:hover:border-[#E06C75] transition-colors flex flex-col overflow-hidden"
                     >
-                      <div
-                        className={`relative overflow-hidden bg-[#1A1A1A] border-b border-[#E5E2DC] dark:border-neutral-800 ${
-                          viewMode === "essay" ? "aspect-[16/10]" : ""
-                        }`}
-                      >
+                      <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#F3F1EC] dark:bg-[#141416]">
                         {coverImage ? (
-                          <SmartImage
+                          <img
                             src={coverImage}
-                            mode={viewMode === "masonry" ? "article" : "card"}
-                            fit={viewMode === "masonry" ? "contain" : "cover"}
-                            containerClassName="w-full h-full bg-[#1A1A1A]"
-                            className="w-full h-auto object-cover transition-transform duration-500 group-hover:scale-[1.015]"
                             alt={album.title}
-                            fallbackLabel="Album Cover"
-                            fallbackIcon={Images}
+                            loading="lazy"
+                            className="w-full h-full object-contain p-2 transition-transform duration-300 group-hover:scale-[1.03]"
                           />
                         ) : (
-                          <div className="aspect-[4/3] w-full flex items-center justify-center text-neutral-500">
+                          <div className="w-full h-full flex items-center justify-center text-neutral-500">
                             <Images size={32} />
                           </div>
                         )}
 
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity flex items-end justify-between p-3.5">
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity flex items-end justify-between p-3">
                           <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-white bg-[#7A1324] px-2 py-0.5">
                             {imageCount} {imageCount === 1 ? "Photo" : "Photos"}
                           </span>
-                          <span className="inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-wider text-white bg-black/60 px-2 py-1">
+                          <span className="inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-wider text-white bg-black/70 px-2 py-0.5">
                             <Maximize2 size={11} /> Expand
                           </span>
                         </div>
                       </div>
 
-                      <div className="p-4 sm:p-5 space-y-2">
-                        <h2 className="text-lg font-serif font-bold tracking-tight leading-snug group-hover:text-[#7A1324] dark:group-hover:text-[#E06C75] transition-colors text-[#1A1A1A] dark:text-[#EAEAEA]">
+                      <div className="p-4 border-t border-[#E5E2DC] dark:border-neutral-800 flex-1 flex flex-col justify-between gap-2">
+                        <h2 className="text-base font-serif font-bold tracking-tight leading-snug line-clamp-2 min-h-[2.75rem] group-hover:text-[#7A1324] dark:group-hover:text-[#E06C75] transition-colors text-[#1A1A1A] dark:text-[#EAEAEA]">
                           {album.title}
                         </h2>
-                        <p className="font-mono text-[10px] uppercase tracking-wider text-[#76726B] dark:text-[#A3A3A3]">
-                          Photo: {album.photographer || "Photojournalism Desk"} &bull; {formatDate(album.created_at, { short: true })}
+                        <p className="font-mono text-[10px] uppercase tracking-wider tabular-nums text-[#76726B] dark:text-[#A3A3A3] truncate">
+                          PHOTO: {album.photographer || "Photojournalism Desk"} &bull; {formatDate(album.created_at, { short: true })}
                         </p>
                       </div>
                     </article>
@@ -455,13 +447,10 @@ export default function Gallery() {
                 setZoomed((z) => !z);
               }}
             >
-              <SmartImage
+              <img
                 src={viewer}
-                mode="lightbox"
-                fit="contain"
-                loading="eager"
-                containerClassName="max-w-5xl max-h-[75dvh] bg-transparent"
                 alt={`${currentTitle} — Exhibit ${viewerIndex + 1}`}
+                className="max-h-[80vh] w-auto object-contain"
               />
             </div>
 

@@ -9,7 +9,6 @@ import {
   createThumbnailFile,
   formatFileSize,
 } from "../../utils/imageUtils";
-import SmartImage from "../../components/SmartImage";
 import ResponsiveModal from "../../components/ResponsiveModal";
 import {
   Upload,
@@ -766,28 +765,30 @@ export default function MediaLibrary() {
           No media assets found in this folder.
         </div>
       ) : (
-        <div className="grid grid-cols-1 min-[360px]:grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
           {filteredItems.map((item) => {
             const refs = usageMap[item.file_url] || [];
             const isSelected = selectedIds.includes(String(item.id));
+            const extLabel = (item.mime_type?.split("/")[1] || item.file_name?.split(".").pop() || "IMG").toUpperCase();
+            const dateLabel = item.created_at
+              ? new Date(item.created_at).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })
+              : "Stored";
+
             return (
               <div
                 key={item.id}
-                className={`glass-panel rounded-xl overflow-hidden flex flex-col group transition relative ${
+                className={`overflow-hidden flex flex-col group transition relative bg-white dark:bg-[#18181B] border ${
                   isSelected
                     ? "ring-2 ring-[#7A1324] border-[#7A1324]"
-                    : "hover:border-[#7A1324]/50"
+                    : "border-[#E5E2DC] dark:border-neutral-800 hover:border-[#7A1324]/60"
                 }`}
               >
-                <div className="relative h-36 bg-slate-100">
-                  <SmartImage
+                <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#F3F1EC] dark:bg-[#141416]">
+                  <img
                     src={item.thumbnail_url || item.file_url}
                     alt={item.alt_text || item.file_name}
-                    mode="thumbnail"
-                    fit="auto"
-                    containerClassName="w-full h-full cursor-pointer"
                     onClick={() => setPreviewItem(item)}
-                    fallbackLabel="Unavailable"
+                    className="w-full h-full object-contain p-2 transition-transform duration-300 group-hover:scale-[1.03] cursor-pointer"
                   />
 
                   {isSelected && (
@@ -813,28 +814,28 @@ export default function MediaLibrary() {
                     <Check className="w-3.5 h-3.5 stroke-[3]" />
                   </button>
 
-                  <span className="absolute bottom-2 right-2 text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-slate-900/75 text-white">
+                  <span className="absolute bottom-2 right-2 text-[9px] font-mono font-bold uppercase px-1.5 py-0.5 bg-slate-900/80 text-white">
                     {item.folder}
                   </span>
                   {item.width && item.height && (
-                    <span className="absolute bottom-2 left-2 text-[9px] font-mono px-1.5 py-0.5 rounded bg-slate-900/75 text-white">
+                    <span className="absolute bottom-2 left-2 text-[9px] font-mono px-1.5 py-0.5 bg-slate-900/80 text-white tabular-nums">
                       {item.width}&times;{item.height}
                     </span>
                   )}
                   {refs.length > 0 && (
-                    <span className="absolute top-2 right-2 text-[9px] font-bold px-1.5 py-0.5 rounded bg-emerald-600 text-white">
+                    <span className="absolute top-2.5 right-2.5 text-[9px] font-mono font-bold uppercase px-1.5 py-0.5 bg-emerald-600 text-white">
                       In Use ({refs.length})
                     </span>
                   )}
                 </div>
 
-                <div className="p-3 flex-1 flex flex-col justify-between gap-2">
+                <div className="p-3 border-t border-[#E5E2DC] dark:border-neutral-800 bg-white dark:bg-[#18181B] flex-1 flex flex-col justify-between gap-2">
                   <div>
-                    <p className="text-xs font-bold text-slate-900 truncate">
+                    <p className="truncate font-medium text-sm text-slate-900 dark:text-white">
                       {item.title || item.file_name}
                     </p>
-                    <p className="text-[10px] text-slate-500 truncate mt-0.5">
-                      {item.credit || item.caption || "No credit set"}
+                    <p className="font-mono text-xs text-neutral-500 truncate mt-0.5 tabular-nums">
+                      {extLabel} &bull; {dateLabel}
                     </p>
                   </div>
 
@@ -912,16 +913,13 @@ export default function MediaLibrary() {
       >
         {previewItem && (
           <div className="space-y-3">
-            <SmartImage
-              src={previewItem.file_url}
-              alt={previewItem.alt_text || previewItem.file_name}
-              mode="preview"
-              fit="contain"
-              loading="eager"
-              showDimensionsBadge
-              containerClassName="rounded-lg border border-slate-200"
-              className="max-h-[60vh]"
-            />
+            <div className="bg-[#F3F1EC] dark:bg-[#141416] border border-[#E5E2DC] dark:border-neutral-800 flex items-center justify-center overflow-hidden p-2">
+              <img
+                src={previewItem.file_url}
+                alt={previewItem.alt_text || previewItem.file_name}
+                className="max-h-[80vh] w-auto object-contain"
+              />
+            </div>
             <div className="text-xs text-slate-600 space-y-1">
               {previewItem.file_size && (
                 <p>
