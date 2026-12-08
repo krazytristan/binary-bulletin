@@ -5,12 +5,12 @@ import { hasPermission } from "../../utils/rbac";
 import { logActivity } from "../../utils/cmsService";
 import { ACCEPTED_IMAGE_INPUT, validateImageFile } from "../../utils/imageUtils";
 import RichTextEditor from "../../components/RichTextEditor";
+import AdminPreviewModal from "../components/AdminPreviewModal";
 import {
   AdminPageHeader,
   AdminKpiCard,
   AdminKpiGrid,
   AdminPagination,
-  AdminModal,
   ADMIN_PRIMARY_BTN_CLASS,
   ADMIN_SECONDARY_BTN_CLASS,
 } from "../components/AdminUI";
@@ -163,7 +163,7 @@ export default function Events() {
   const [isDraggingPoster, setIsDraggingPoster] = useState(false);
   const [saving, setSaving] = useState(false);
   const [isDirty, setIsDirty] = useState(false);
-  const [previewEventModal, setPreviewEventModal] = useState(false);
+  const [previewEventItem, setPreviewEventItem] = useState(null);
 
   const updateField = (key, val) => {
     setForm((prev) => ({ ...prev, [key]: val }));
@@ -670,7 +670,12 @@ export default function Events() {
             <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
-                onClick={() => setPreviewEventModal(true)}
+                onClick={() =>
+                  setPreviewEventItem({
+                    ...form,
+                    image_url: preview || form.image_url,
+                  })
+                }
                 className={ADMIN_SECONDARY_BTN_CLASS}
               >
                 <Eye size={14} />
@@ -1294,6 +1299,14 @@ export default function Events() {
                       <div className="flex items-center gap-1">
                         <button
                           type="button"
+                          onClick={() => setPreviewEventItem(ev)}
+                          className="p-1.5 rounded text-neutral-400 hover:text-[#7A1324] hover:bg-slate-100 dark:hover:bg-neutral-800 transition-colors"
+                          title="Preview event"
+                        >
+                          <Eye size={13} />
+                        </button>
+                        <button
+                          type="button"
                           onClick={() => openEdit(ev)}
                           className="inline-flex items-center gap-1 px-2.5 py-1 rounded font-mono text-[10px] font-bold uppercase tracking-wider border border-[#E2E8F0] dark:border-neutral-700 bg-white dark:bg-neutral-800 text-neutral-700 dark:text-neutral-200 hover:border-[#7A1324]/50 hover:text-[#7A1324] transition-colors"
                         >
@@ -1522,107 +1535,60 @@ export default function Events() {
         </>
       )}
 
-      {/* Event Preview Modal */}
-      <AdminModal
-        isOpen={previewEventModal}
-        onClose={() => setPreviewEventModal(false)}
-        eyebrow="LIVE EDITORIAL PREVIEW"
-        badge={!editing?.id || !form.is_published ? "UNSAVED DRAFT" : "PUBLISHED EVENT"}
-        title={form.title || "Untitled Campus Event"}
-        maxWidth="max-w-5xl"
-        zIndex="z-[70]"
-        footer={
-          <button
-            type="button"
-            onClick={() => setPreviewEventModal(false)}
-            className={ADMIN_SECONDARY_BTN_CLASS}
-          >
-            BACK TO EDITOR
-          </button>
+      {/* Event Preview Modal (Shared AdminPreviewModal) */}
+      <AdminPreviewModal
+        isOpen={Boolean(previewEventItem)}
+        onClose={() => setPreviewEventItem(null)}
+        item={previewEventItem}
+        category={previewEventItem?.category || "Campus-Wide"}
+        isUnsaved={!previewEventItem?.id || !previewEventItem?.is_published}
+        onEdit={
+          previewEventItem?.id && !drawerOpen
+            ? () => {
+                const target = previewEventItem;
+                setPreviewEventItem(null);
+                openEdit(target);
+              }
+            : undefined
         }
-      >
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <div className="lg:col-span-5 space-y-4">
-            <div className="aspect-[4/3] w-full bg-[#F3F1EC] dark:bg-[#141416] border border-[#E5E2DC] dark:border-white/10 rounded-xl overflow-hidden flex items-center justify-center">
-              {preview || form.image_url ? (
-                <img
-                  src={preview || form.image_url}
-                  alt={form.title}
-                  className="w-full h-full object-contain p-2"
-                />
-              ) : (
-                <div className="text-center space-y-1 text-neutral-400 p-4">
-                  <ImageIcon size={24} className="mx-auto" />
-                  <span className="block font-mono text-[10px] uppercase tracking-wider">
-                    No Poster Uploaded
-                  </span>
-                </div>
-              )}
-            </div>
-            <div className="rounded-xl bg-slate-50/90 dark:bg-neutral-900/70 border border-[#E2E8F0] dark:border-white/10 p-4 grid grid-cols-2 gap-3 font-mono text-[10px] uppercase tracking-wider">
-              <div>
-                <span className="block text-neutral-400 mb-0.5">CATEGORY</span>
-                <span className="font-bold text-[#7A1324] dark:text-rose-400">
-                  {form.category || "Campus-Wide"}
-                </span>
-              </div>
-              <div>
-                <span className="block text-neutral-400 mb-0.5">STATUS</span>
-                <span className="font-bold text-neutral-800 dark:text-neutral-200">
-                  {form.is_published ? "PUBLISHED" : "DRAFT"}
-                </span>
-              </div>
-              <div>
-                <span className="block text-neutral-400 mb-0.5">DATE &amp; TIME</span>
-                <span className="font-bold text-neutral-800 dark:text-neutral-200">
-                  {formatDateChip(form.event_date)} • {form.event_time || "TBD"}
-                  {form.end_time ? ` – ${form.end_time}` : ""}
-                </span>
-              </div>
-              <div>
-                <span className="block text-neutral-400 mb-0.5">VENUE</span>
-                <span className="font-bold text-neutral-800 dark:text-neutral-200 truncate block">
-                  {form.location || "Campus Venue"}
-                </span>
-              </div>
-              <div className="col-span-2">
-                <span className="block text-neutral-400 mb-0.5">ORGANIZER</span>
-                <span className="font-bold text-neutral-800 dark:text-neutral-200">
-                  {form.organizer || "The Binary Bulletin"}
-                </span>
-              </div>
-            </div>
-          </div>
-
-          <div className="lg:col-span-7 bg-[#FAF9F6] dark:bg-[#141416] border border-[#E5E2DC] dark:border-white/10 rounded-xl p-6 space-y-4">
-            <div className="border-b border-[#E5E2DC] dark:border-white/10 pb-4 space-y-2">
-              <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#7A1324] dark:text-rose-400">
-                {form.category}
-              </span>
-              <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#1A1A1A] dark:text-white leading-tight">
-                {form.title || "Untitled Event"}
-              </h2>
-              {form.subtitle && (
-                <p className="text-base text-neutral-600 dark:text-neutral-400 font-serif italic">
-                  {form.subtitle}
-                </p>
-              )}
-            </div>
-            {/<[a-z][\s\S]*>/i.test(form.description || "") ? (
-              <div
-                className="font-sans text-base leading-[1.75] text-[#1A1A1A] dark:text-neutral-200 prose prose-sm max-w-none"
-                dangerouslySetInnerHTML={{
-                  __html: form.description,
-                }}
-              />
-            ) : (
-              <div className="font-sans text-base leading-[1.75] text-[#1A1A1A] dark:text-neutral-200 whitespace-pre-line">
-                {form.description || "No event program details added yet."}
-              </div>
-            )}
-          </div>
-        </div>
-      </AdminModal>
+        metadata={
+          previewEventItem
+            ? [
+                {
+                  label: "CATEGORY",
+                  value: previewEventItem.category || "Campus-Wide",
+                  highlight: true,
+                },
+                {
+                  label: "STATUS",
+                  value:
+                    previewEventItem.is_published !== false
+                      ? "PUBLISHED"
+                      : "DRAFT",
+                },
+                {
+                  label: "DATE & TIME",
+                  value: `${formatDateChip(previewEventItem.event_date)} • ${
+                    previewEventItem.event_time || "TBD"
+                  }${
+                    previewEventItem.end_time
+                      ? ` – ${previewEventItem.end_time}`
+                      : ""
+                  }`,
+                },
+                {
+                  label: "VENUE",
+                  value: previewEventItem.location || "Campus Venue",
+                },
+                {
+                  label: "ORGANIZER",
+                  value: previewEventItem.organizer || "The Binary Bulletin",
+                  fullWidth: true,
+                },
+              ]
+            : []
+        }
+      />
 
       {/* Media Library Picker Modal */}
       {mediaPickerOpen && (

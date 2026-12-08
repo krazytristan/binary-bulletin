@@ -5,9 +5,9 @@ import { hasPermission } from "../../utils/rbac";
 import { logActivity } from "../../utils/cmsService";
 import ResponsiveModal from "../../components/ResponsiveModal";
 import RichTextEditor from "../../components/RichTextEditor";
+import AdminPreviewModal from "../components/AdminPreviewModal";
 import {
   AdminPageHeader,
-  AdminModal,
   ADMIN_PRIMARY_BTN_CLASS,
   ADMIN_SECONDARY_BTN_CLASS,
 } from "../components/AdminUI";
@@ -770,142 +770,57 @@ export default function AdminAnnouncements() {
         </div>
       )}
 
-      {/* PREVIEW OFFICIAL BULLETIN MODAL (Two-Column Glassmorphic Editorial Preview) */}
-      <AdminModal
+      {/* PREVIEW OFFICIAL BULLETIN MODAL (Shared AdminPreviewModal) */}
+      <AdminPreviewModal
         isOpen={Boolean(previewNotice)}
         onClose={() => setPreviewNotice(null)}
-        eyebrow="LIVE EDITORIAL PREVIEW"
-        badge={
-          !previewNotice?.id || previewNotice?.status === "draft"
-            ? "UNSAVED DRAFT"
-            : "PUBLISHED NOTICE"
+        item={previewNotice}
+        category={previewNotice?.category || "CAMPUS ADVISORY"}
+        isUnsaved={!previewNotice?.id || previewNotice?.status === "draft"}
+        onEdit={
+          canCreateOrEdit && previewNotice?.id && !editorOpen
+            ? () => {
+                const target = previewNotice;
+                setPreviewNotice(null);
+                handleEdit(target);
+              }
+            : undefined
         }
-        title={previewNotice?.title || "Official Campus Bulletin Preview"}
-        maxWidth="max-w-5xl"
-        zIndex="z-[70]"
-        footer={
-          previewNotice && (
-            <>
-              <button
-                type="button"
-                onClick={() => setPreviewNotice(null)}
-                className={ADMIN_SECONDARY_BTN_CLASS}
-              >
-                BACK TO EDITOR
-              </button>
-              {canCreateOrEdit && previewNotice.id && !editorOpen && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    const target = previewNotice;
-                    setPreviewNotice(null);
-                    handleEdit(target);
-                  }}
-                  className={ADMIN_PRIMARY_BTN_CLASS}
-                >
-                  <Edit2 size={14} />
-                  EDIT NOTICE
-                </button>
-              )}
-            </>
-          )
+        metadata={
+          previewNotice
+            ? [
+                {
+                  label: "STATUS",
+                  value:
+                    previewNotice.status ||
+                    (previewNotice.id ? "PUBLISHED" : "DRAFT"),
+                },
+                {
+                  label: "PRIORITY / URGENCY",
+                  value: previewNotice.priority || "Normal",
+                  highlight: true,
+                },
+                {
+                  label: "EFFECTIVE DATE",
+                  value:
+                    previewNotice.effective_date ||
+                    (previewNotice.created_at
+                      ? new Date(previewNotice.created_at).toLocaleDateString()
+                      : new Date().toLocaleDateString()),
+                },
+                {
+                  label: "ISSUING OFFICE",
+                  value: previewNotice.issuing_office || "AMACC Lipa",
+                },
+                {
+                  label: "REFERENCE NO.",
+                  value: previewNotice.reference_no || "MEMO-OFFICIAL",
+                  fullWidth: true,
+                },
+              ]
+            : []
         }
-      >
-        {previewNotice && (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            <div className="lg:col-span-5 space-y-4">
-              <div className="aspect-[4/3] w-full bg-[#F3F1EC] dark:bg-[#141416] border border-[#E5E2DC] dark:border-white/10 rounded-xl overflow-hidden flex items-center justify-center">
-                {previewNotice.image_url ? (
-                  <img
-                    src={previewNotice.image_url}
-                    alt={previewNotice.title}
-                    className="w-full h-full object-contain p-2"
-                  />
-                ) : (
-                  <div className="text-center space-y-1 text-neutral-400 p-4">
-                    <ImageIcon size={24} className="mx-auto" />
-                    <span className="block font-mono text-[10px] uppercase tracking-wider">
-                      Text Bulletin (No Graphic)
-                    </span>
-                  </div>
-                )}
-              </div>
-
-              <div className="rounded-xl bg-slate-50/90 dark:bg-neutral-900/70 border border-[#E2E8F0] dark:border-white/10 p-4 grid grid-cols-2 gap-3 font-mono text-[10px] uppercase tracking-wider">
-                <div>
-                  <span className="block text-neutral-400 mb-0.5">STATUS</span>
-                  <span className="font-bold text-emerald-700 dark:text-emerald-400">
-                    {previewNotice.status ||
-                      (previewNotice.id ? "PUBLISHED" : "DRAFT")}
-                  </span>
-                </div>
-                <div>
-                  <span className="block text-neutral-400 mb-0.5">
-                    PRIORITY / URGENCY
-                  </span>
-                  <span className="font-bold text-[#7A1324] dark:text-rose-400">
-                    {previewNotice.priority || "Normal"}
-                  </span>
-                </div>
-                <div>
-                  <span className="block text-neutral-400 mb-0.5">
-                    EFFECTIVE DATE
-                  </span>
-                  <span className="font-bold text-neutral-800 dark:text-neutral-200">
-                    {previewNotice.effective_date ||
-                      (previewNotice.created_at
-                        ? new Date(previewNotice.created_at).toLocaleDateString()
-                        : new Date().toLocaleDateString())}
-                  </span>
-                </div>
-                <div>
-                  <span className="block text-neutral-400 mb-0.5">
-                    ISSUING OFFICE
-                  </span>
-                  <span className="font-bold text-neutral-800 dark:text-neutral-200 truncate block">
-                    {previewNotice.issuing_office || "AMACC Lipa"}
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            <div className="lg:col-span-7 bg-[#FAF9F6] dark:bg-[#141416] border border-[#E5E2DC] dark:border-white/10 rounded-xl p-6 space-y-4">
-              <div className="border-b border-[#E5E2DC] dark:border-white/10 pb-4 space-y-2">
-                <div className="flex flex-wrap items-center gap-2 font-mono text-[10px] font-bold uppercase tracking-wider">
-                  <span className="text-[#7A1324] dark:text-rose-400">
-                    {previewNotice.category || "CAMPUS ADVISORY"}
-                  </span>
-                  <span className="text-neutral-400">&bull;</span>
-                  <span className="text-neutral-500">
-                    {previewNotice.reference_no || "MEMO-OFFICIAL"}
-                  </span>
-                </div>
-                <h2 className="font-serif text-2xl sm:text-3xl font-bold tracking-tight text-[#1A1A1A] dark:text-white leading-tight">
-                  {previewNotice.title || "Untitled Official Notice"}
-                </h2>
-                {previewNotice.summary && (
-                  <p className="font-serif italic text-base text-neutral-600 dark:text-neutral-400">
-                    {previewNotice.summary}
-                  </p>
-                )}
-              </div>
-
-              {/<[a-z][\s\S]*>/i.test(previewNotice.content || "") ? (
-                <div
-                  className="font-sans text-base leading-[1.75] text-[#1A1A1A] dark:text-neutral-200 prose prose-sm max-w-none"
-                  dangerouslySetInnerHTML={{
-                    __html: previewNotice.content,
-                  }}
-                />
-              ) : (
-                <div className="font-sans text-base leading-[1.75] text-[#1A1A1A] dark:text-neutral-200 whitespace-pre-line">
-                  {previewNotice.content || "No notice body provided yet."}
-                </div>
-              )}
-            </div>
-          </div>
-        )}
-      </AdminModal>
+      />
     </div>
   );
 }

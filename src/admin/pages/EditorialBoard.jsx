@@ -6,6 +6,7 @@ import { hasPermission } from "../../utils/rbac";
 import { checkTableExists, logActivity } from "../../utils/cmsService";
 import { ACCEPTED_IMAGE_INPUT, validateImageFile } from "../../utils/imageUtils";
 import ResponsiveModal from "../../components/ResponsiveModal";
+import AdminPreviewModal from "../components/AdminPreviewModal";
 import SmartImage from "../../components/SmartImage";
 import {
   Award,
@@ -17,6 +18,7 @@ import {
   Upload,
   UserCheck,
   UserX,
+  Eye,
 } from "lucide-react";
 
 const EMPTY_MEMBER = {
@@ -44,6 +46,7 @@ export default function EditorialBoard() {
   const [profiles, setProfiles] = useState([]);
   const [articles, setArticles] = useState([]);
   const [modalOpen, setModalOpen] = useState(false);
+  const [previewMember, setPreviewMember] = useState(null);
   const [form, setForm] = useState(EMPTY_MEMBER);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
@@ -329,27 +332,37 @@ export default function EditorialBoard() {
                 <span className="font-bold text-[#20232A]">
                   {getContributionCount(m)} published {getContributionCount(m) === 1 ? "article" : "articles"}
                 </span>
-                {canManage && (
-                  <div className="flex gap-2">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setForm({ ...EMPTY_MEMBER, ...m, profile_id: m.profile_id || "" });
-                        setModalOpen(true);
-                      }}
-                      className="p-1.5 border border-gray-300 hover:border-[#7A1324]"
-                    >
-                      <Edit3 size={14} />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleDelete(m.id)}
-                      className="p-1.5 border border-red-200 text-red-700 hover:bg-red-50"
-                    >
-                      <Trash2 size={14} />
-                    </button>
-                  </div>
-                )}
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setPreviewMember(m)}
+                    title="Preview Member Profile"
+                    className="p-1.5 border border-gray-300 hover:border-[#7A1324] text-slate-600 hover:text-[#7A1324]"
+                  >
+                    <Eye size={14} />
+                  </button>
+                  {canManage && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setForm({ ...EMPTY_MEMBER, ...m, profile_id: m.profile_id || "" });
+                          setModalOpen(true);
+                        }}
+                        className="p-1.5 border border-gray-300 hover:border-[#7A1324]"
+                      >
+                        <Edit3 size={14} />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDelete(m.id)}
+                        className="p-1.5 border border-red-200 text-red-700 hover:bg-red-50"
+                      >
+                        <Trash2 size={14} />
+                      </button>
+                    </>
+                  )}
+                </div>
               </div>
             </div>
           ))}
@@ -508,6 +521,13 @@ export default function EditorialBoard() {
           <div className="flex justify-end gap-3 pt-3 border-t border-gray-200">
             <button
               type="button"
+              onClick={() => setPreviewMember(form)}
+              className="px-4 py-2 border border-gray-300 text-xs font-bold uppercase inline-flex items-center gap-1.5 hover:border-[#7A1324] hover:text-[#7A1324]"
+            >
+              <Eye size={13} /> Preview
+            </button>
+            <button
+              type="button"
               onClick={() => setModalOpen(false)}
               className="px-4 py-2 border border-gray-300 text-xs font-bold uppercase"
             >
@@ -523,6 +543,50 @@ export default function EditorialBoard() {
           </div>
         </form>
       </ResponsiveModal>
+
+      <AdminPreviewModal
+        isOpen={Boolean(previewMember)}
+        onClose={() => setPreviewMember(null)}
+        item={previewMember}
+        title={previewMember?.full_name || "Editorial Board Member"}
+        subtitle={previewMember?.position}
+        category="EDITORIAL BOARD • MASTHEAD"
+        body={previewMember?.bio || "No editorial biography recorded yet."}
+        isUnsaved={!previewMember?.id}
+        onEdit={
+          canManage && previewMember?.id && !modalOpen
+            ? () => {
+                const target = previewMember;
+                setPreviewMember(null);
+                setForm({ ...EMPTY_MEMBER, ...target, profile_id: target.profile_id || "" });
+                setModalOpen(true);
+              }
+            : undefined
+        }
+        metadata={
+          previewMember
+            ? [
+                {
+                  label: "POSITION",
+                  value: previewMember.position || "Staff",
+                  highlight: true,
+                },
+                {
+                  label: "DEPARTMENT",
+                  value: previewMember.department || "Editorial Staff",
+                },
+                {
+                  label: "SECTION",
+                  value: previewMember.assigned_section || "General",
+                },
+                {
+                  label: "TERM",
+                  value: previewMember.term_label || "AY 2026–2027",
+                },
+              ]
+            : []
+        }
+      />
     </div>
   );
 }

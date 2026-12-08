@@ -4,7 +4,6 @@ import { supabase } from "../../lib/supabase";
 import {
   formatDate,
   parseArticleBlocks,
-  estimateReadingTime,
 } from "../../utils/editorial";
 import {
   ARTICLE_STATUSES,
@@ -26,7 +25,7 @@ import RichTextEditor from "../../components/RichTextEditor";
 import SmartImage from "../../components/SmartImage";
 import ResponsiveModal from "../../components/ResponsiveModal";
 import ResponsiveFilterBar from "../../components/ResponsiveFilterBar";
-import { AdminModal, ADMIN_SECONDARY_BTN_CLASS } from "../components/AdminUI";
+import AdminPreviewModal from "../components/AdminPreviewModal";
 import {
   Plus,
   Edit3,
@@ -53,7 +52,6 @@ import {
   ChevronLeft,
   ChevronRight,
   Check,
-  ExternalLink,
 } from "lucide-react";
 
 const FALLBACK_CATEGORIES = [
@@ -2074,37 +2072,50 @@ export default function Articles() {
         </div>
       )}
 
-      {/* Preview Modal — Unified Two-Column Glassmorphic Editorial Preview */}
-      <AdminModal
+      {/* Preview Modal — Shared Centered Glassmorphic Two-Column Preview */}
+      <AdminPreviewModal
         isOpen={Boolean(previewArticle)}
         onClose={() => setPreviewArticle(null)}
-        eyebrow="LIVE EDITORIAL PREVIEW"
-        badge={!previewArticle?.id || previewArticle?.status === "draft" ? "UNSAVED DRAFT" : "SAVED RECORD"}
-        title={previewArticle?.title || "Untitled Article Preview"}
-        maxWidth="max-w-5xl"
-        zIndex="z-[70]"
-        footer={
-          <div className="w-full flex items-center justify-between gap-3">
-            <div>
-              {previewArticle?.id && (
-                <a
-                  href={`/article/${previewArticle.id}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase tracking-wider text-[#7A1324] dark:text-rose-400 hover:underline"
-                >
-                  Open Public Link <ExternalLink className="w-3.5 h-3.5" />
-                </a>
-              )}
-            </div>
-            <button
-              type="button"
-              onClick={() => setPreviewArticle(null)}
-              className={ADMIN_SECONDARY_BTN_CLASS}
-            >
-              BACK TO EDITOR
-            </button>
-          </div>
+        item={previewArticle}
+        isUnsaved={!previewArticle?.id || previewArticle?.status === "draft"}
+        publicUrl={previewArticle?.id ? `/article/${previewArticle.id}` : undefined}
+        imageCaption={previewArticle?.image_caption}
+        imageCredit={previewArticle?.image_credit}
+        onEdit={
+          previewArticle?.id && !editorOpen
+            ? () => {
+                const target = previewArticle;
+                setPreviewArticle(null);
+                openEditArticle(target);
+              }
+            : undefined
+        }
+        metadata={
+          previewArticle
+            ? [
+                {
+                  label: "CATEGORY",
+                  value: previewArticle.category || "Campus News",
+                  highlight: true,
+                },
+                {
+                  label: "STATUS",
+                  value: getStatusMeta(previewArticle.status || "draft").label,
+                },
+                {
+                  label: "DATE",
+                  value: formatDate(
+                    previewArticle.published_at ||
+                      previewArticle.created_at ||
+                      new Date().toISOString()
+                  ),
+                },
+                {
+                  label: "BYLINE",
+                  value: previewArticle.author_name || "Editorial Staff",
+                },
+              ]
+            : []
         }
       >
         {previewArticle && (() => {
@@ -2112,164 +2123,74 @@ export default function Articles() {
             category: previewArticle.category,
           });
           const firstParaIdx = previewBlocks.findIndex((b) => b.type === "paragraph");
-          return (
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-              {/* Left Column (lg:col-span-5): Media & Metadata Rail */}
-              <div className="lg:col-span-5 space-y-4">
-                <div className="aspect-[4/3] w-full bg-[#F3F1EC] dark:bg-[#141416] border border-[#E5E2DC] dark:border-white/10 rounded-xl overflow-hidden flex items-center justify-center">
-                  {previewArticle.image_url ? (
+          if (previewBlocks.length === 0) {
+            return (
+              <p className="italic text-neutral-400">
+                No article body content written yet.
+              </p>
+            );
+          }
+          return previewBlocks.map((block, idx) => {
+            if (block.type === "heading") {
+              return (
+                <h2
+                  key={idx}
+                  className="text-xl font-serif font-bold text-[#1A1A1A] dark:text-white pt-2 border-l-2 border-[#7A1324] pl-3"
+                >
+                  {block.text}
+                </h2>
+              );
+            }
+            if (block.type === "quote") {
+              return (
+                <blockquote
+                  key={idx}
+                  className="border-l-4 border-[#7A1324] pl-4 italic font-serif text-[#4A4742] dark:text-neutral-300"
+                >
+                  {block.text}
+                </blockquote>
+              );
+            }
+            if (block.type === "bullet") {
+              return (
+                <li key={idx} className="ml-5 list-disc">
+                  {block.text}
+                </li>
+              );
+            }
+            if (block.type === "image") {
+              return (
+                <figure key={idx} className="my-4">
+                  <div className="aspect-[4/3] w-full bg-[#F3F1EC] dark:bg-[#18181B] border border-[#E5E2DC] dark:border-white/10 rounded-lg overflow-hidden">
                     <img
-                      src={previewArticle.image_url}
-                      alt={previewArticle.image_caption || previewArticle.title}
+                      src={block.url}
+                      alt={block.alt || "Article visual"}
                       className="w-full h-full object-contain p-2"
                     />
-                  ) : (
-                    <div className="text-center space-y-1.5 text-neutral-400 p-4">
-                      <ImageIcon className="w-6 h-6 mx-auto" />
-                      <span className="block font-mono text-[10px] uppercase tracking-wider">
-                        No Cover Image Attached
-                      </span>
-                    </div>
+                  </div>
+                  {block.alt && (
+                    <figcaption className="font-mono text-[10px] uppercase tracking-wider text-neutral-500 mt-1">
+                      {block.alt}
+                    </figcaption>
                   )}
-                </div>
-
-                {(previewArticle.image_caption || previewArticle.image_credit) && (
-                  <p className="font-mono text-[10px] uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
-                    {previewArticle.image_caption}{" "}
-                    {previewArticle.image_credit && (
-                      <strong className="text-neutral-800 dark:text-neutral-200">
-                        ({previewArticle.image_credit})
-                      </strong>
-                    )}
-                  </p>
-                )}
-
-                <div className="rounded-xl bg-slate-50/90 dark:bg-neutral-900/70 border border-[#E2E8F0] dark:border-white/10 p-4 grid grid-cols-2 gap-3 font-mono text-[10px] uppercase tracking-wider">
-                  <div>
-                    <span className="block text-neutral-400 mb-0.5">CATEGORY</span>
-                    <span className="font-bold text-[#7A1324] dark:text-rose-400">
-                      {previewArticle.category || "Campus News"}
-                    </span>
-                  </div>
-                  <div>
-                    <span className="block text-neutral-400 mb-0.5">STATUS</span>
-                    <span className="font-bold text-neutral-800 dark:text-neutral-200">
-                      {getStatusMeta(previewArticle.status || "draft").label}
-                    </span>
-                  </div>
-                  <div>
-                    <span className="block text-neutral-400 mb-0.5">DATE</span>
-                    <span className="font-bold text-neutral-800 dark:text-neutral-200">
-                      {formatDate(
-                        previewArticle.published_at ||
-                          previewArticle.created_at ||
-                          new Date().toISOString()
-                      )}
-                    </span>
-                  </div>
-                  <div>
-                    <span className="block text-neutral-400 mb-0.5">BYLINE</span>
-                    <span className="font-bold text-neutral-800 dark:text-neutral-200 truncate block">
-                      {previewArticle.author_name || "Editorial Staff"}
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Right Column (lg:col-span-7): Warm Paper Editorial Reading Pane */}
-              <div className="lg:col-span-7 bg-[#FAF9F6] dark:bg-[#141416] border border-[#E5E2DC] dark:border-white/10 rounded-xl p-6 space-y-4">
-                <div className="flex flex-wrap items-center gap-2 font-mono text-[10px] font-bold uppercase tracking-wider">
-                  <span className="text-[#7A1324] dark:text-rose-400">
-                    {previewArticle.category || "Campus News"}
-                  </span>
-                  <span className="text-neutral-400">&bull;</span>
-                  <span className="text-neutral-500 tabular-nums">
-                    {estimateReadingTime(previewArticle.content || "")}
-                  </span>
-                </div>
-
-                <h1 className="font-serif text-2xl sm:text-3xl font-bold text-[#1A1A1A] dark:text-white tracking-tight leading-tight break-words">
-                  {previewArticle.title || "Untitled Article"}
-                </h1>
-
-                {previewArticle.subheadline && (
-                  <p className="text-base sm:text-lg text-[#4A4742] dark:text-neutral-400 font-serif italic leading-snug">
-                    {previewArticle.subheadline}
-                  </p>
-                )}
-
-                <div className="border-t border-[#E5E2DC] dark:border-white/10 pt-4 font-sans text-[#1A1A1A] dark:text-neutral-200 text-base leading-[1.75] space-y-4">
-                  {previewBlocks.length === 0 ? (
-                    <p className="italic text-neutral-400">
-                      No article body content written yet.
-                    </p>
-                  ) : (
-                    previewBlocks.map((block, idx) => {
-                      if (block.type === "heading") {
-                        return (
-                          <h2
-                            key={idx}
-                            className="text-xl font-serif font-bold text-[#1A1A1A] dark:text-white pt-2 border-l-2 border-[#7A1324] pl-3"
-                          >
-                            {block.text}
-                          </h2>
-                        );
-                      }
-                      if (block.type === "quote") {
-                        return (
-                          <blockquote
-                            key={idx}
-                            className="border-l-4 border-[#7A1324] pl-4 italic font-serif text-[#4A4742] dark:text-neutral-300"
-                          >
-                            {block.text}
-                          </blockquote>
-                        );
-                      }
-                      if (block.type === "bullet") {
-                        return (
-                          <li key={idx} className="ml-5 list-disc">
-                            {block.text}
-                          </li>
-                        );
-                      }
-                      if (block.type === "image") {
-                        return (
-                          <figure key={idx} className="my-4">
-                            <div className="aspect-[4/3] w-full bg-[#F3F1EC] dark:bg-[#18181B] border border-[#E5E2DC] dark:border-white/10 rounded-lg overflow-hidden">
-                              <img
-                                src={block.url}
-                                alt={block.alt || "Article visual"}
-                                className="w-full h-full object-contain p-2"
-                              />
-                            </div>
-                            {block.alt && (
-                              <figcaption className="font-mono text-[10px] uppercase tracking-wider text-neutral-500 mt-1">
-                                {block.alt}
-                              </figcaption>
-                            )}
-                          </figure>
-                        );
-                      }
-                      return (
-                        <p
-                          key={idx}
-                          className={
-                            idx === firstParaIdx
-                              ? "first-letter:float-left first-letter:text-5xl first-letter:font-serif first-letter:font-black first-letter:leading-[0.82] first-letter:mr-3 first-letter:mt-1 first-letter:text-[#7A1324]"
-                              : ""
-                          }
-                        >
-                          {block.text}
-                        </p>
-                      );
-                    })
-                  )}
-                </div>
-              </div>
-            </div>
-          );
+                </figure>
+              );
+            }
+            return (
+              <p
+                key={idx}
+                className={
+                  idx === firstParaIdx
+                    ? "first-letter:float-left first-letter:text-5xl first-letter:font-serif first-letter:font-black first-letter:leading-[0.82] first-letter:mr-3 first-letter:mt-1 first-letter:text-[#7A1324]"
+                    : ""
+                }
+              >
+                {block.text}
+              </p>
+            );
+          });
         })()}
-      </AdminModal>
+      </AdminPreviewModal>
 
       {/* Media Picker Modal */}
       <ResponsiveModal

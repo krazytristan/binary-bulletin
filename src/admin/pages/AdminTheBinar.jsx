@@ -3,8 +3,9 @@ import { useOutletContext } from "react-router-dom";
 import { supabase } from "../../lib/supabase";
 import { hasPermission } from "../../utils/rbac";
 import { logActivity } from "../../utils/cmsService";
-import { Trash2, Plus, Video, Link as LinkIcon, Loader2 } from "lucide-react";
+import { Trash2, Plus, Video, Link as LinkIcon, Loader2, Eye } from "lucide-react";
 import ResponsiveModal from "../../components/ResponsiveModal";
+import AdminPreviewModal from "../components/AdminPreviewModal";
 import { AdminPageHeader, ADMIN_PRIMARY_BTN_CLASS } from "../components/AdminUI";
 
 export default function AdminTheBinar() {
@@ -27,6 +28,7 @@ export default function AdminTheBinar() {
 
   const [file, setFile] = useState(null);
   const [preview, setPreview] = useState("");
+  const [previewVideoItem, setPreviewVideoItem] = useState(null);
 
   useEffect(() => {
     fetchVideos();
@@ -197,13 +199,23 @@ export default function AdminTheBinar() {
                 ) : (
                   <video src={v.video_url} controls className="w-full h-full object-contain" />
                 )}
-                <button 
-                  aria-label={`Delete ${v.title}`}
-                  onClick={() => setDeleteId(v.id)}
-                  className="absolute top-2.5 right-2.5 min-w-[34px] min-h-[34px] flex items-center justify-center bg-white/95 border border-[#E2E8F0] rounded-lg p-1.5 text-red-700 hover:bg-[#7A1324] hover:text-white opacity-100 md:opacity-0 md:group-hover:opacity-100 transition"
-                >
-                  <Trash2 size={14} />
-                </button>
+                <div className="absolute top-2.5 right-2.5 flex items-center gap-1.5 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition">
+                  <button
+                    type="button"
+                    aria-label={`Preview ${v.title}`}
+                    onClick={() => setPreviewVideoItem(v)}
+                    className="min-w-[34px] min-h-[34px] flex items-center justify-center bg-white/95 border border-[#E2E8F0] rounded-lg p-1.5 text-slate-700 hover:bg-[#7A1324] hover:text-white transition"
+                  >
+                    <Eye size={14} />
+                  </button>
+                  <button 
+                    aria-label={`Delete ${v.title}`}
+                    onClick={() => setDeleteId(v.id)}
+                    className="min-w-[34px] min-h-[34px] flex items-center justify-center bg-white/95 border border-[#E2E8F0] rounded-lg p-1.5 text-red-700 hover:bg-[#7A1324] hover:text-white transition"
+                  >
+                    <Trash2 size={14} />
+                  </button>
+                </div>
               </div>
               <div className="p-4 space-y-2 flex-1 flex flex-col justify-between">
                 <div>
@@ -311,6 +323,58 @@ export default function AdminTheBinar() {
           </div>
         </div>
       </ResponsiveModal>
+
+      <AdminPreviewModal
+        isOpen={Boolean(previewVideoItem)}
+        onClose={() => setPreviewVideoItem(null)}
+        item={previewVideoItem}
+        category="THE BINARY BROADCAST"
+        isUnsaved={!previewVideoItem?.id}
+        body={previewVideoItem?.content || previewVideoItem?.excerpt}
+        videoEmbed={
+          previewVideoItem?.video_url ? (
+            isYouTube(previewVideoItem.video_url) ? (
+              <iframe
+                src={getYouTubeEmbed(previewVideoItem.video_url)}
+                title={previewVideoItem.title}
+                className="w-full h-full"
+                allowFullScreen
+              />
+            ) : (
+              <video
+                src={previewVideoItem.video_url}
+                controls
+                className="w-full h-full object-contain"
+              />
+            )
+          ) : null
+        }
+        metadata={
+          previewVideoItem
+            ? [
+                {
+                  label: "TYPE",
+                  value:
+                    previewVideoItem.video_type === "link"
+                      ? "Remote Link"
+                      : "Internal File",
+                  highlight: true,
+                },
+                {
+                  label: "PRODUCER / AUTHOR",
+                  value: previewVideoItem.author_name || "The Binary Staff",
+                },
+                {
+                  label: "PUBLISHED",
+                  value: previewVideoItem.created_at
+                    ? new Date(previewVideoItem.created_at).toLocaleDateString()
+                    : "Draft",
+                  fullWidth: true,
+                },
+              ]
+            : []
+        }
+      />
 
     </div>
   );
