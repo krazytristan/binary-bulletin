@@ -378,12 +378,18 @@ export default function MediaLibrary() {
       // 1. Delete physical file from Supabase Storage first
       const { bucket, path } = extractStorageLocation(target);
       if (bucket && path) {
-        const { error: storageErr } = await supabase.storage
+        console.info("[MediaLibrary] storage.remove:", [bucket, path]);
+        const { data: storageData, error: storageErr } = await supabase.storage
           .from(bucket)
           .remove([path]);
         if (storageErr) {
           throw new Error(
             `Storage delete failed (${bucket}/${path}): ${storageErr.message}`
+          );
+        }
+        if (!storageData || storageData.length === 0) {
+          throw new Error(
+            `Storage delete blocked by Supabase Storage RLS (${bucket}/${path}). Enable DELETE policy on storage.objects for bucket "${bucket}".`
           );
         }
       }
@@ -552,11 +558,17 @@ export default function MediaLibrary() {
       for (const [bucket, pathSet] of Object.entries(pathsByBucket)) {
         const paths = Array.from(pathSet);
         if (paths.length > 0) {
-          const { error: storageErr } = await supabase.storage
+          console.info("[MediaLibrary] storage.remove bulk:", [bucket, paths]);
+          const { data: storageData, error: storageErr } = await supabase.storage
             .from(bucket)
             .remove(paths);
           if (storageErr) {
             throw new Error(`Storage bulk delete failed (${bucket}): ${storageErr.message}`);
+          }
+          if (!storageData || storageData.length === 0) {
+            throw new Error(
+              `Storage bulk delete blocked by Supabase Storage RLS on bucket "${bucket}". Enable DELETE policy on storage.objects.`
+            );
           }
         }
       }
