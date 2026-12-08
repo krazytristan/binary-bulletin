@@ -27,6 +27,25 @@ import {
 
 const BUCKETS = ["articles", "events", "pubmats", "avatars"];
 
+function extractStorageLocation(item) {
+  if (!item) return { bucket: null, path: null };
+  const rawUrl = item.file_url || "";
+  // Match Supabase public or signed storage URLs: /storage/v1/object/<public|sign>/<bucket>/<path>
+  const match = rawUrl.match(/\/storage\/v1\/object\/(?:public|sign)\/([^/]+)\/(.+?)(?:\?|$)/);
+  if (match) {
+    return {
+      bucket: decodeURIComponent(match[1]),
+      path: decodeURIComponent(match[2]),
+    };
+  }
+  const bucket = item.bucket || item.folder || "articles";
+  let path = item.storage_path || item.file_name || "";
+  if (path.startsWith(`${bucket}/`)) {
+    path = path.slice(bucket.length + 1);
+  }
+  return { bucket, path: path || null };
+}
+
 export default function MediaLibrary() {
   const { user, profile, role = "Staff Writer" } = useOutletContext() || {};
   const canManage = hasPermission(role, "manageMedia");
@@ -44,6 +63,7 @@ export default function MediaLibrary() {
   const [previewItem, setPreviewItem] = useState(null);
   const [editItem, setEditItem] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
+  const [deleting, setDeleting] = useState(false);
   const [toast, setToast] = useState(null);
 
   const showToast = (type, text) => {
@@ -302,16 +322,27 @@ export default function MediaLibrary() {
         });
         if (error) throw error;
       } else {
-        const { error } = await supabase
+        const updatePayload = {
+          title: editItem.title || null,
+          caption: editItem.caption || null,
+          credit: editItem.credit || null,
+          alt_text: editItem.alt_text || null,
+          folder: editItem.folder || "articles",
+          is_public: editItem.is_public !== false,
+        };
+        let { error } = await supabase
           .from("media")
-          .update({
-            title: editItem.title || null,
-            caption: editItem.caption || null,
-            credit: editItem.credit || null,
-            alt_text: editItem.alt_text || null,
-            folder: editItem.folder || "articles",
-          })
+          .update(updatePayload)
           .eq("id", editItem.id);
+        // Graceful fallback if is_public column has not been added to media table yet
+        if (error && /is_public/i.test(error.message || "")) {
+          const { is_public: _omit, ...fallbackPayload } = updatePayload;
+          const retry = await supabase
+            .from("media")
+            .update(fallbackPayload)
+            .eq("id", editItem.id);
+          error = retry.error;
+        }
         if (error) throw error;
       }
       showToast("success", "Media attribution & metadata saved.");
@@ -327,34 +358,80 @@ export default function MediaLibrary() {
   };
 
   const handleConfirmDelete = async () => {
-    if (!deleteTarget || !canDelete) return;
+    if (!deleteTarget || !canDelete || deleting) return;
+    setDeleting(true);
+    const target = deleteTarget;
     try {
-      if (!deleteTarget.isStorageOnly) {
-        const { error } = await supabase
+      // 1. Delete physical file from Supabase Storage first
+      const { bucket, path } = extractStorageLocation(target);
+      if (bucket && path) {
+        const { error: storageErr } = await supabase.storage
+          .from(bucket)
+          .remove([path]);
+        if (storageErr) {
+          throw new Error(
+            `Storage delete failed (${bucket}/${path}): ${storageErr.message}`
+          );
+        }
+      }
+
+      // Also remove generated thumbnail if stored in the same bucket
+      if (target.thumbnail_url && target.thumbnail_url !== target.file_url) {
+        const thumbLoc = extractStorageLocation({ file_url: target.thumbnail_url });
+        if (thumbLoc.bucket && thumbLoc.path) {
+          await supabase.storage.from(thumbLoc.bucket).remove([thumbLoc.path]);
+        }
+      }
+
+      // 2. Delete metadata record from the media table
+      if (!target.isStorageOnly && target.id) {
+        const { data: deletedRows, error: dbErr } = await supabase
           .from("media")
           .delete()
-          .eq("id", deleteTarget.id);
-        if (error) throw error;
+          .eq("id", target.id)
+          .select("id");
+        if (dbErr) {
+          if (dbErr.code === "23503") {
+            throw new Error(
+              "Cannot delete: this image is still referenced by another record."
+            );
+          }
+          throw dbErr;
+        }
+        if (!deletedRows || deletedRows.length === 0) {
+          throw new Error(
+            "Database delete returned 0 rows. Ensure the media DELETE RLS policy is enabled in Supabase."
+          );
+        }
       }
 
-      if (deleteTarget.storage_path && deleteTarget.folder) {
-        await supabase.storage
-          .from(deleteTarget.folder)
-          .remove([deleteTarget.storage_path]);
-      }
+      // 3. Update local state immediately and close drawers/modals
+      setMediaRecords((prev) =>
+        prev.filter((m) => m.id !== target.id && m.file_url !== target.file_url)
+      );
+      setBucketFiles((prev) =>
+        prev.filter((b) => b.id !== target.id && b.file_url !== target.file_url)
+      );
+      setDeleteTarget(null);
+      if (previewItem?.id === target.id) setPreviewItem(null);
+      if (editItem?.id === target.id) setEditItem(null);
 
       await logActivity({
-        action: `Removed media file "${deleteTarget.file_name}"`,
+        action: `Removed media file "${target.file_name || target.title}"`,
         userId: user?.id,
         userName: profile?.full_name,
         userRole: role,
         entityType: "media",
+        entityId: target.id,
       });
-      showToast("success", "Media asset removed.");
-      setDeleteTarget(null);
+
+      showToast("success", "Media asset permanently deleted.");
+      // Background sync to ensure clean state
       loadMedia();
     } catch (err) {
       showToast("error", err.message || "Could not remove asset.");
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -708,6 +785,24 @@ export default function MediaLibrary() {
                 className="w-full px-3 py-2 border border-slate-200 rounded-lg"
               />
             </div>
+            <label className="flex items-center justify-between gap-3 p-3 rounded-lg border border-slate-200 bg-slate-50 cursor-pointer">
+              <div>
+                <span className="block font-bold text-slate-800 text-xs">
+                  Show in Public Gallery
+                </span>
+                <span className="block text-[11px] text-slate-500">
+                  Allow this photo to appear in the public Photojournalism Gallery.
+                </span>
+              </div>
+              <input
+                type="checkbox"
+                checked={editItem.is_public !== false}
+                onChange={(e) =>
+                  setEditItem((p) => ({ ...p, is_public: e.target.checked }))
+                }
+                className="w-4 h-4 accent-[#7A1324]"
+              />
+            </label>
             <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-3 border-t border-slate-100">
               <button
                 type="button"
@@ -765,12 +860,15 @@ export default function MediaLibrary() {
               </button>
               <button
                 type="button"
+                disabled={deleting}
                 onClick={handleConfirmDelete}
-                className="px-4 py-2.5 rounded-lg bg-red-600 text-white text-xs font-bold hover:bg-red-700 min-h-[42px]"
+                className="px-4 py-2.5 rounded-lg bg-red-600 text-white text-xs font-bold hover:bg-red-700 disabled:opacity-50 min-h-[42px]"
               >
-                {(usageMap[deleteTarget.file_url] || []).length > 0
-                  ? "Confirm Delete Anyway"
-                  : "Delete Media"}
+                {deleting
+                  ? "Deleting..."
+                  : (usageMap[deleteTarget.file_url] || []).length > 0
+                    ? "Confirm Delete Anyway"
+                    : "Delete Media"}
               </button>
             </div>
           </>

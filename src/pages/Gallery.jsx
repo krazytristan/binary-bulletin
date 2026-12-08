@@ -48,11 +48,49 @@ export default function Gallery() {
 
   const fetchGallery = async () => {
     setLoading(true);
-    const { data } = await supabase
-      .from("gallery")
-      .select("*")
-      .order("created_at", { ascending: false });
-    setAlbums(data || []);
+    const [galRes, medRes] = await Promise.all([
+      supabase
+        .from("gallery")
+        .select("*")
+        .order("created_at", { ascending: false }),
+      supabase
+        .from("media")
+        .select("*")
+        .order("created_at", { ascending: false }),
+    ]);
+
+    const galleryAlbums = galRes.data || [];
+    const existingUrls = new Set(
+      galleryAlbums.flatMap((g) => (Array.isArray(g.images) ? g.images : []))
+    );
+
+    const mediaAlbums = (medRes.data || [])
+      .filter((m) => m.is_public !== false)
+      .map((m) => {
+        const url = m.file_url || m.url || m.public_url;
+        if (!url || existingUrls.has(url)) return null;
+        const folderCategory =
+          m.folder === "events"
+            ? "Events"
+            : m.folder === "articles"
+              ? "Campus Life"
+              : m.category || "Features";
+        return {
+          id: `media-${m.id}`,
+          title: m.title || m.alt_text || m.caption || m.file_name || "Campus Dispatch",
+          category: folderCategory,
+          photographer: m.credit || m.uploaded_by || "Photojournalism Desk",
+          created_at: m.created_at,
+          images: [url],
+        };
+      })
+      .filter(Boolean);
+
+    const merged = [...galleryAlbums, ...mediaAlbums].sort(
+      (a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0)
+    );
+
+    setAlbums(merged);
     setLoading(false);
   };
 
