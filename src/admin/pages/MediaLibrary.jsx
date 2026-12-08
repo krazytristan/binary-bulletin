@@ -23,6 +23,11 @@ import {
   Eye,
   RefreshCw,
   ExternalLink,
+  Check,
+  X,
+  Globe,
+  Lock,
+  Loader2,
 } from "lucide-react";
 
 const BUCKETS = ["articles", "events", "pubmats", "avatars"];
@@ -64,6 +69,10 @@ export default function MediaLibrary() {
   const [editItem, setEditItem] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
+  const [selectedIds, setSelectedIds] = useState([]);
+  const [lastSelectedId, setLastSelectedId] = useState(null);
+  const [bulkDeleteOpen, setBulkDeleteOpen] = useState(false);
+  const [bulkUpdating, setBulkUpdating] = useState(false);
   const [toast, setToast] = useState(null);
 
   const showToast = (type, text) => {
@@ -145,6 +154,11 @@ export default function MediaLibrary() {
   useEffect(() => {
     loadMedia();
   }, [loadMedia]);
+
+  useEffect(() => {
+    setSelectedIds([]);
+    setLastSelectedId(null);
+  }, [selectedFolder, searchQuery]);
 
   // Merge DB media records + undiscovered bucket items
   const dbUrls = new Set(mediaRecords.map((m) => m.file_url));
@@ -440,6 +454,168 @@ export default function MediaLibrary() {
     showToast("success", "Image URL copied to clipboard.");
   };
 
+  const toggleSelect = (rawId, shiftKey = false) => {
+    const id = String(rawId);
+    if (shiftKey && lastSelectedId) {
+      const ids = filteredItems.map((it) => String(it.id));
+      const start = ids.indexOf(String(lastSelectedId));
+      const end = ids.indexOf(id);
+      if (start !== -1 && end !== -1) {
+        const [lo, hi] = start < end ? [start, end] : [end, start];
+        const rangeIds = ids.slice(lo, hi + 1);
+        setSelectedIds((prev) => Array.from(new Set([...prev, ...rangeIds])));
+        setLastSelectedId(id);
+        return;
+      }
+    }
+    setSelectedIds((prev) =>
+      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
+    );
+    setLastSelectedId(id);
+  };
+
+  const allVisibleSelected =
+    filteredItems.length > 0 &&
+    filteredItems.every((it) => selectedIds.includes(String(it.id)));
+
+  const selectAllVisible = () => {
+    if (allVisibleSelected) {
+      setSelectedIds([]);
+      setLastSelectedId(null);
+    } else {
+      setSelectedIds(filteredItems.map((it) => String(it.id)));
+    }
+  };
+
+  const clearSelection = () => {
+    setSelectedIds([]);
+    setLastSelectedId(null);
+  };
+
+  const handleBulkTogglePublic = async (makePublic) => {
+    if (selectedIds.length === 0 || bulkUpdating) return;
+    const selectedItems = combinedItems.filter((it) =>
+      selectedIds.includes(String(it.id))
+    );
+    const dbIds = selectedItems
+      .filter((it) => !it.isStorageOnly && it.id)
+      .map((it) => it.id);
+    if (dbIds.length === 0) {
+      showToast("error", "Selected items are storage-only and have no database metadata record.");
+      return;
+    }
+    setBulkUpdating(true);
+    try {
+      const { error } = await supabase
+        .from("media")
+        .update({ is_public: makePublic })
+        .in("id", dbIds);
+      if (error) throw error;
+      setMediaRecords((prev) =>
+        prev.map((m) => (dbIds.includes(m.id) ? { ...m, is_public: makePublic } : m))
+      );
+      showToast(
+        "success",
+        `Updated ${dbIds.length} item${dbIds.length === 1 ? "" : "s"} to ${makePublic ? "Public" : "Private"}.`
+      );
+      clearSelection();
+    } catch (err) {
+      showToast("error", err.message || "Could not update gallery visibility.");
+    } finally {
+      setBulkUpdating(false);
+    }
+  };
+
+  const handleBulkDelete = async () => {
+    if (selectedIds.length === 0 || !canDelete || deleting) return;
+    setDeleting(true);
+    const selectedItems = combinedItems.filter((it) =>
+      selectedIds.includes(String(it.id))
+    );
+    try {
+      // 1. Batch-remove physical files per Supabase Storage bucket
+      const pathsByBucket = {};
+      selectedItems.forEach((item) => {
+        const loc = extractStorageLocation(item);
+        if (loc.bucket && loc.path) {
+          if (!pathsByBucket[loc.bucket]) pathsByBucket[loc.bucket] = new Set();
+          pathsByBucket[loc.bucket].add(loc.path);
+        }
+        if (item.thumbnail_url && item.thumbnail_url !== item.file_url) {
+          const tLoc = extractStorageLocation({ file_url: item.thumbnail_url });
+          if (tLoc.bucket && tLoc.path) {
+            if (!pathsByBucket[tLoc.bucket]) pathsByBucket[tLoc.bucket] = new Set();
+            pathsByBucket[tLoc.bucket].add(tLoc.path);
+          }
+        }
+      });
+
+      for (const [bucket, pathSet] of Object.entries(pathsByBucket)) {
+        const paths = Array.from(pathSet);
+        if (paths.length > 0) {
+          const { error: storageErr } = await supabase.storage
+            .from(bucket)
+            .remove(paths);
+          if (storageErr) {
+            throw new Error(`Storage bulk delete failed (${bucket}): ${storageErr.message}`);
+          }
+        }
+      }
+
+      // 2. Delete matching rows from the media table
+      const dbIds = selectedItems
+        .filter((it) => !it.isStorageOnly && it.id)
+        .map((it) => it.id);
+      if (dbIds.length > 0) {
+        const { data: deletedRows, error: dbErr } = await supabase
+          .from("media")
+          .delete()
+          .in("id", dbIds)
+          .select("id");
+        if (dbErr) {
+          if (dbErr.code === "23503") {
+            throw new Error("Some selected images are still referenced by another record.");
+          }
+          throw dbErr;
+        }
+        if (!deletedRows || deletedRows.length === 0) {
+          throw new Error(
+            "Database bulk delete returned 0 rows. Ensure the media DELETE RLS policy is enabled in Supabase."
+          );
+        }
+      }
+
+      // 3. Immediately filter out of local React state & reset selection
+      const deletedUrls = new Set(selectedItems.map((it) => it.file_url));
+      const deletedIdSet = new Set(selectedIds);
+      setMediaRecords((prev) =>
+        prev.filter((m) => !deletedIdSet.has(String(m.id)) && !deletedUrls.has(m.file_url))
+      );
+      setBucketFiles((prev) =>
+        prev.filter((b) => !deletedIdSet.has(String(b.id)) && !deletedUrls.has(b.file_url))
+      );
+      if (previewItem && deletedIdSet.has(String(previewItem.id))) setPreviewItem(null);
+      if (editItem && deletedIdSet.has(String(editItem.id))) setEditItem(null);
+
+      await logActivity({
+        action: `Bulk deleted ${selectedItems.length} media assets`,
+        userId: user?.id,
+        userName: profile?.full_name,
+        userRole: role,
+        entityType: "media",
+      });
+
+      setBulkDeleteOpen(false);
+      clearSelection();
+      showToast("success", `Permanently deleted ${selectedItems.length} media assets.`);
+      loadMedia();
+    } catch (err) {
+      showToast("error", err.message || "Bulk delete failed.");
+    } finally {
+      setDeleting(false);
+    }
+  };
+
   return (
     <div className="space-y-6">
       {toast && (
@@ -536,6 +712,28 @@ export default function MediaLibrary() {
         </div>
 
         <div className="flex items-center gap-2">
+          {filteredItems.length > 0 && (
+            <button
+              type="button"
+              onClick={selectAllVisible}
+              className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border font-mono text-xs uppercase tracking-wider whitespace-nowrap min-h-[40px] transition-colors ${
+                allVisibleSelected
+                  ? "bg-[#7A1324] text-white border-[#7A1324] font-bold"
+                  : "bg-white border-slate-200 text-slate-700 hover:border-[#7A1324]"
+              }`}
+            >
+              <span
+                className={`w-4 h-4 rounded flex items-center justify-center border ${
+                  allVisibleSelected
+                    ? "bg-white text-[#7A1324] border-white"
+                    : "border-slate-300"
+                }`}
+              >
+                {allVisibleSelected && <Check className="w-3 h-3 stroke-[3]" />}
+              </span>
+              Select All ({filteredItems.length})
+            </button>
+          )}
           <div className="relative flex-1 sm:w-64">
             <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
@@ -571,10 +769,15 @@ export default function MediaLibrary() {
         <div className="grid grid-cols-1 min-[360px]:grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4">
           {filteredItems.map((item) => {
             const refs = usageMap[item.file_url] || [];
+            const isSelected = selectedIds.includes(String(item.id));
             return (
               <div
                 key={item.id}
-                className="glass-panel rounded-xl overflow-hidden flex flex-col group hover:border-blue-300 transition"
+                className={`glass-panel rounded-xl overflow-hidden flex flex-col group transition relative ${
+                  isSelected
+                    ? "ring-2 ring-[#7A1324] border-[#7A1324]"
+                    : "hover:border-[#7A1324]/50"
+                }`}
               >
                 <div className="relative h-36 bg-slate-100">
                   <SmartImage
@@ -586,7 +789,31 @@ export default function MediaLibrary() {
                     onClick={() => setPreviewItem(item)}
                     fallbackLabel="Unavailable"
                   />
-                  <span className="absolute top-2 left-2 text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-slate-900/75 text-white">
+
+                  {isSelected && (
+                    <div className="absolute inset-0 bg-[#7A1324]/15 pointer-events-none" />
+                  )}
+
+                  {/* Multi-Select Checkbox */}
+                  <button
+                    type="button"
+                    aria-label={isSelected ? "Deselect media item" : "Select media item"}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      toggleSelect(item.id, e.shiftKey);
+                    }}
+                    className={`absolute top-2.5 left-2.5 z-10 w-5 h-5 rounded flex items-center justify-center border transition-opacity shadow-sm ${
+                      isSelected
+                        ? "opacity-100 bg-[#7A1324] border-[#7A1324] text-white"
+                        : selectedIds.length > 0
+                          ? "opacity-100 bg-white/95 border-slate-400 text-transparent hover:border-[#7A1324]"
+                          : "opacity-0 group-hover:opacity-100 bg-white/95 border-slate-400 text-transparent hover:border-[#7A1324]"
+                    }`}
+                  >
+                    <Check className="w-3.5 h-3.5 stroke-[3]" />
+                  </button>
+
+                  <span className="absolute bottom-2 right-2 text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-slate-900/75 text-white">
                     {item.folder}
                   </span>
                   {item.width && item.height && (
@@ -873,6 +1100,98 @@ export default function MediaLibrary() {
             </div>
           </>
         )}
+      </ResponsiveModal>
+
+      {/* Floating Bulk Action Bar */}
+      {selectedIds.length > 0 && (
+        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 bg-[#18181B] text-white border border-neutral-700 shadow-xl px-5 py-3 flex flex-wrap items-center gap-3 sm:gap-4 max-w-[94vw]">
+          <span className="font-mono text-xs font-bold uppercase tracking-wider tabular-nums text-white whitespace-nowrap">
+            {selectedIds.length} {selectedIds.length === 1 ? "ITEM" : "ITEMS"} SELECTED
+          </span>
+
+          <div className="flex items-center gap-2">
+            {canManage && (
+              <>
+                <button
+                  type="button"
+                  disabled={bulkUpdating}
+                  onClick={() => handleBulkTogglePublic(true)}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 border border-neutral-700 hover:border-white text-[11px] font-mono uppercase tracking-wider transition-colors disabled:opacity-50"
+                >
+                  <Globe className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">Set Public</span>
+                </button>
+                <button
+                  type="button"
+                  disabled={bulkUpdating}
+                  onClick={() => handleBulkTogglePublic(false)}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 border border-neutral-700 hover:border-white text-[11px] font-mono uppercase tracking-wider transition-colors disabled:opacity-50"
+                >
+                  <Lock className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">Set Private</span>
+                </button>
+              </>
+            )}
+
+            {canDelete && (
+              <button
+                type="button"
+                onClick={() => setBulkDeleteOpen(true)}
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-[#7A1324] hover:bg-[#A52A36] text-white text-xs font-mono font-bold uppercase tracking-wider transition-colors"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                Delete Selected
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={clearSelection}
+              aria-label="Clear selection"
+              title="Clear selection"
+              className="p-1.5 border border-neutral-700 hover:border-white text-neutral-300 hover:text-white transition-colors"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Atomic Bulk Delete Confirmation Modal */}
+      <ResponsiveModal
+        isOpen={bulkDeleteOpen}
+        onClose={() => !deleting && setBulkDeleteOpen(false)}
+        title="Delete Selected Media?"
+        subtitle="Confirm Bulk Removal"
+        maxWidthClass="max-w-md"
+      >
+        <div className="space-y-4">
+          <p className="text-xs text-slate-700 leading-relaxed">
+            Permanently delete{" "}
+            <strong className="text-[#7A1324]">{selectedIds.length}</strong>{" "}
+            selected media file{selectedIds.length === 1 ? "" : "s"} from
+            storage and the database? This cannot be undone.
+          </p>
+          <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2">
+            <button
+              type="button"
+              disabled={deleting}
+              onClick={() => setBulkDeleteOpen(false)}
+              className="px-4 py-2.5 rounded-lg border border-slate-200 text-xs font-bold text-slate-700 min-h-[42px]"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              disabled={deleting}
+              onClick={handleBulkDelete}
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[#7A1324] text-white text-xs font-bold hover:bg-[#5E0E1B] disabled:opacity-50 min-h-[42px]"
+            >
+              {deleting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+              {deleting ? "Deleting..." : `Delete ${selectedIds.length} Selected`}
+            </button>
+          </div>
+        </div>
       </ResponsiveModal>
     </div>
   );
