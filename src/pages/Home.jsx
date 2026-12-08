@@ -248,22 +248,22 @@ export default function Home() {
   const activeSlide = flashSlides[carouselIdx % Math.max(1, flashSlides.length)] || null;
 
   return (
-    <div className="min-h-screen bg-transparent text-[#20232A] font-sans antialiased selection:bg-[#7A1424] selection:text-white flex flex-col">
+    <div className="min-h-screen bg-[#FAF9F6] dark:bg-[#121212] text-[#1A1A1A] dark:text-[#EAEAEA] font-sans antialiased selection:bg-[#7A1424] selection:text-white flex flex-col">
       <Navbar />
 
       {/* MAINTENANCE BANNER IF ENABLED */}
       {siteSettings?.maintenance_mode && (
-        <div className="bg-[#20232A] text-white text-center py-2.5 px-4 text-xs font-semibold">
+        <div className="bg-[#1A1A1A] dark:bg-[#1E1E1E] text-[#EAEAEA] text-center py-2.5 px-4 font-mono text-xs border-b border-[#E5E2DC] dark:border-[#2A2A2A]">
           {siteSettings.maintenance_message}
         </div>
       )}
 
       {/* BREAKING NEWS TICKER */}
       {breakingItems.length > 0 && (
-        <div className="bg-[#20232A] text-white border-b border-white/10 overflow-hidden">
+        <div className="bg-[#1A1A1A] dark:bg-[#1E1E1E] text-[#EAEAEA] border-b border-[#E5E2DC] dark:border-[#2A2A2A] overflow-hidden">
           <div className="max-w-7xl mx-auto flex items-center">
-            <div className="bg-[#A52A36] px-3 sm:px-4 py-2 text-[10px] sm:text-[11px] font-bold uppercase tracking-widest flex items-center gap-1.5 shrink-0 z-10">
-              <Zap size={13} /> Breaking
+            <div className="bg-[#7A1424] px-3 sm:px-4 py-2 font-mono text-[10px] sm:text-xs font-bold uppercase tracking-wider text-white flex items-center gap-1.5 shrink-0 z-10">
+              <Zap size={12} /> Breaking
             </div>
             <div className="overflow-hidden flex-1 py-2">
               <div className="animate-bb-ticker">
@@ -271,7 +271,7 @@ export default function Home() {
                   <Link
                     key={`${item.id}-${idx}`}
                     to={item.link}
-                    className="inline-flex items-center gap-3 px-6 text-xs font-medium text-white/90 hover:text-white whitespace-nowrap"
+                    className="inline-flex items-center gap-3 px-6 text-xs font-medium text-[#EAEAEA]/90 hover:text-white whitespace-nowrap"
                   >
                     <span>{item.text}</span>
                     <span className="text-[#A52A36]">&bull;</span>
@@ -283,52 +283,25 @@ export default function Home() {
         </div>
       )}
 
-      {/* NEWSPAPER MASTHEAD */}
-      <header className="bg-white border-b-4 border-[#20232A]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-2 pb-4 mb-5 border-b border-gray-200 text-[11px] font-bold uppercase tracking-widest text-gray-500">
-            <span>{todayFormatted}</span>
-            <span className="text-[#7A1424]">{PUBLICATION.institution}</span>
-            <span>Digital Campus Edition &bull; {PUBLICATION.location}</span>
-          </div>
-
-          <div className="flex flex-col md:flex-row items-center justify-between gap-4 text-center md:text-left">
-            <div className="flex flex-col sm:flex-row items-center gap-4">
-              <img
-                src="/binary-logo.png"
-                alt="The Binary Bulletin"
-                className="h-14 w-14 sm:h-16 sm:w-16 object-contain"
-              />
-              <div>
-                <h1 className="font-serif font-black text-3xl sm:text-5xl lg:text-6xl uppercase tracking-tight text-[#20232A] leading-none">
-                  {PUBLICATION.name}
-                </h1>
-                <p className="text-xs sm:text-sm font-serif italic text-[#7A1424] mt-1.5">
-                  {PUBLICATION.tagline} &mdash; &ldquo;{PUBLICATION.motto}&rdquo;
-                </p>
-              </div>
-            </div>
-            <div className="flex flex-wrap justify-center gap-2">
-              <Link
-                to="/news"
-                className="px-4 py-2 border-2 border-[#20232A] text-[11px] font-bold uppercase tracking-widest hover:bg-[#20232A] hover:text-white transition"
-              >
-                Digital Archives
-              </Link>
-              <Link
-                to="/editorial-board"
-                className="px-4 py-2 bg-[#7A1424] text-white text-[11px] font-bold uppercase tracking-widest hover:bg-[#A52A36] transition"
-              >
-                Editorial Board
-              </Link>
-            </div>
+      {/* COMPACT EDITION DATELINE STRIP */}
+      <div className="border-b border-[#E5E2DC] dark:border-[#2A2A2A] bg-[#FAF9F6] dark:bg-[#121212]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] sm:text-xs uppercase tracking-wider text-[#55524C] dark:text-[#A3A3A3]">
+          <span>{todayFormatted}</span>
+          <span className="text-[#7A1424] dark:text-[#E06C75] font-bold">Digital Campus Edition &bull; {PUBLICATION.location}</span>
+          <div className="flex items-center gap-4">
+            <Link to="/news" className="hover:text-[#7A1424] dark:hover:text-white underline-offset-4 hover:underline">
+              Archives
+            </Link>
+            <Link to="/editorial-board" className="hover:text-[#7A1424] dark:hover:text-white underline-offset-4 hover:underline">
+              Masthead
+            </Link>
           </div>
         </div>
-      </header>
+      </div>
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-12 flex-1 w-full">
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-12 flex-1 w-full">
         {loading ? (
-          <div className="glass-panel rounded-xl p-16 text-center font-serif italic text-gray-500">
+          <div className="border border-[#E5E2DC] dark:border-[#2A2A2A] bg-white dark:bg-[#1E1E1E] p-16 text-center font-serif italic text-[#76726B] dark:text-[#A3A3A3]">
             Typesetting latest campus edition...
           </div>
         ) : (
@@ -339,14 +312,14 @@ export default function Home() {
                 aria-label="Flash Headlines Carousel"
                 onMouseEnter={() => setCarouselPaused(true)}
                 onMouseLeave={() => setCarouselPaused(false)}
-                className="glass-panel rounded-xl overflow-hidden"
+                className="border border-[#E5E2DC] dark:border-[#2A2A2A] bg-white dark:bg-[#1E1E1E] overflow-hidden"
               >
-                <div className="bg-[#7A1424] text-white px-4 py-2 flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest">
+                <div className="border-b border-[#E5E2DC] dark:border-[#2A2A2A] bg-[#FAF9F6] dark:bg-[#181818] px-4 py-2 flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-wider text-[#7A1424] dark:text-[#E06C75]">
                     <Zap size={13} className="shrink-0" />
                     <span>Flash Headlines</span>
-                    <span className="text-white/70 font-normal hidden sm:inline">
-                      &bull; {carouselIdx + 1} of {flashSlides.length}
+                    <span className="text-[#76726B] dark:text-[#A3A3A3] font-normal hidden sm:inline">
+                      &bull; {carouselIdx + 1} / {flashSlides.length}
                     </span>
                   </div>
                   {flashSlides.length > 1 && (
@@ -357,7 +330,7 @@ export default function Home() {
                         onClick={() =>
                           setCarouselIdx((prev) => (prev - 1 + flashSlides.length) % flashSlides.length)
                         }
-                        className="p-1 bg-[#5B0E1A] hover:bg-[#20232A] text-white transition"
+                        className="p-1.5 border border-[#E5E2DC] dark:border-[#2A2A2A] bg-white dark:bg-[#1E1E1E] text-[#1A1A1A] dark:text-[#EAEAEA] hover:border-[#7A1424] hover:text-[#7A1424] transition"
                       >
                         <ChevronLeft size={14} />
                       </button>
@@ -365,7 +338,7 @@ export default function Home() {
                         type="button"
                         aria-label="Next headline"
                         onClick={() => setCarouselIdx((prev) => (prev + 1) % flashSlides.length)}
-                        className="p-1 bg-[#5B0E1A] hover:bg-[#20232A] text-white transition"
+                        className="p-1.5 border border-[#E5E2DC] dark:border-[#2A2A2A] bg-white dark:bg-[#1E1E1E] text-[#1A1A1A] dark:text-[#EAEAEA] hover:border-[#7A1424] hover:text-[#7A1424] transition"
                       >
                         <ChevronRight size={14} />
                       </button>
@@ -376,26 +349,26 @@ export default function Home() {
                 <div className="grid grid-cols-1 md:grid-cols-12 items-stretch">
                   <div className="md:col-span-7 p-5 sm:p-7 flex flex-col justify-between space-y-3 min-h-[210px] md:min-h-[256px]">
                     <div className="space-y-3">
-                      <div className="flex flex-wrap items-center gap-2 text-[10px] font-bold uppercase tracking-widest">
-                        <span className="bg-[#A52A36] text-white px-2.5 py-0.5">{activeSlide.category}</span>
-                        <span className="text-gray-500">{activeSlide.date}</span>
+                      <div className="flex flex-wrap items-center gap-2.5 font-mono text-xs uppercase tracking-wider">
+                        <span className="bg-[#7A1424] text-white px-2.5 py-0.5 text-[10px] font-bold">{activeSlide.category}</span>
+                        <span className="text-[#76726B] dark:text-[#A3A3A3] text-[11px]">{activeSlide.date}</span>
                       </div>
                       <Link to={activeSlide.link} className="block group">
-                        <h2 className="font-serif font-black text-xl sm:text-3xl text-[#20232A] group-hover:text-[#7A1424] leading-tight transition line-clamp-2">
+                        <h2 className="font-serif font-bold tracking-tight text-xl sm:text-3xl text-[#1A1A1A] dark:text-[#EAEAEA] group-hover:text-[#7A1424] dark:group-hover:text-[#E06C75] leading-tight transition line-clamp-2">
                           {activeSlide.title}
                         </h2>
                       </Link>
-                      <p className="text-xs sm:text-sm text-gray-600 line-clamp-2 leading-relaxed">
+                      <p className="text-sm text-[#4A4742] dark:text-[#B5B5B5] line-clamp-2 leading-relaxed">
                         {activeSlide.deck}
                       </p>
                     </div>
-                    <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-gray-100">
-                      <span className="text-[11px] font-semibold text-gray-500">
-                        By <strong className="text-[#20232A]">{activeSlide.author}</strong>
+                    <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[#E5E2DC] dark:border-[#2A2A2A]">
+                      <span className="font-mono text-[11px] text-[#76726B] dark:text-[#A3A3A3]">
+                        By <strong className="text-[#1A1A1A] dark:text-[#EAEAEA]">{activeSlide.author}</strong>
                       </span>
                       <Link
                         to={activeSlide.link}
-                        className="inline-flex items-center gap-1 text-xs font-bold uppercase tracking-widest text-[#7A1424] hover:text-[#A52A36]"
+                        className="inline-flex items-center gap-1 font-mono text-xs font-bold uppercase tracking-wider text-[#7A1424] dark:text-[#E06C75] hover:underline underline-offset-4"
                       >
                         Read Dispatch <ArrowRight size={13} />
                       </Link>
@@ -404,7 +377,7 @@ export default function Home() {
 
                   <Link
                     to={activeSlide.link}
-                    className="md:col-span-5 bg-[#20232A] h-52 sm:h-60 md:h-64 w-full block overflow-hidden border-t md:border-t-0 md:border-l border-gray-200 relative shrink-0"
+                    className="md:col-span-5 bg-[#1A1A1A] h-52 sm:h-60 md:h-64 w-full block overflow-hidden border-t md:border-t-0 md:border-l border-[#E5E2DC] dark:border-[#2A2A2A] relative shrink-0 group"
                   >
                     {activeSlide.image ? (
                       <SmartImage
@@ -412,13 +385,13 @@ export default function Home() {
                         alt={activeSlide.title}
                         mode="card"
                         fit="cover"
-                        containerClassName="w-full h-full bg-[#20232A]"
-                        className="w-full h-full object-cover object-center"
+                        containerClassName="w-full h-full bg-[#1A1A1A]"
+                        className="w-full h-full object-cover object-center group-hover:scale-[1.02] transition-transform duration-300"
                       />
                     ) : (
-                      <div className="w-full h-full flex flex-col items-center justify-center bg-[#20232A] text-white/80 p-6 text-center">
+                      <div className="w-full h-full flex flex-col items-center justify-center bg-[#1A1A1A] text-white/80 p-6 text-center">
                         <Newspaper size={34} className="text-[#A52A36] mb-2" />
-                        <span className="text-[11px] font-bold uppercase tracking-widest">
+                        <span className="font-mono text-[11px] font-bold uppercase tracking-wider">
                           {activeSlide.category}
                         </span>
                       </div>
@@ -427,15 +400,15 @@ export default function Home() {
                 </div>
 
                 {flashSlides.length > 1 && (
-                  <div className="px-5 py-2.5 bg-transparent border-t border-gray-200 flex items-center justify-center gap-2">
+                  <div className="px-5 py-2.5 bg-[#FAF9F6] dark:bg-[#181818] border-t border-[#E5E2DC] dark:border-[#2A2A2A] flex items-center justify-center gap-2">
                     {flashSlides.map((s, idx) => (
                       <button
                         key={s.id}
                         type="button"
                         aria-label={`Show headline ${idx + 1}`}
                         onClick={() => setCarouselIdx(idx)}
-                        className={`h-2 transition-all ${
-                          idx === carouselIdx ? "w-6 bg-[#7A1424]" : "w-2 bg-gray-400 hover:bg-[#A52A36]"
+                        className={`h-1.5 transition-all ${
+                          idx === carouselIdx ? "w-6 bg-[#7A1424]" : "w-2 bg-[#D5D1C8] dark:bg-[#3A3A3A] hover:bg-[#A52A36]"
                         }`}
                       />
                     ))}
@@ -444,173 +417,181 @@ export default function Home() {
               </section>
             )}
 
-            {/* 1. HERO FEATURED STORY + TOP STORIES SIDEBAR */}
-            <section aria-label="Lead Story and Top Stories" className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-              <div className="lg:col-span-8">
+            {/* 1. ASYMMETRIC 'FRONT PAGE' 12-COLUMN EDITORIAL GRID */}
+            <section
+              aria-label="Front Page Lead Story, Latest Updates, and Trending"
+              className="grid grid-cols-1 lg:grid-cols-12 lg:divide-x divide-[#E5E2DC] dark:divide-[#2A2A2A] border-y border-[#E5E2DC] dark:border-[#2A2A2A] py-6 sm:py-8 gap-8 lg:gap-0"
+            >
+              {/* LEFT COLUMN (3 COLS): LATEST UPDATES CHRONOLOGICAL FEED */}
+              <div className="lg:col-span-3 lg:pr-6 order-2 lg:order-1 space-y-4">
+                <div className="flex items-center justify-between border-b border-[#1A1A1A] dark:border-[#EAEAEA] pb-2">
+                  <h2 className="font-mono text-xs font-bold uppercase tracking-wider text-[#1A1A1A] dark:text-[#EAEAEA]">
+                    Latest Updates
+                  </h2>
+                  <Link to="/news" className="font-mono text-[11px] uppercase tracking-wider text-[#7A1424] dark:text-[#E06C75] hover:underline underline-offset-4">
+                    All &rarr;
+                  </Link>
+                </div>
+                <div className="divide-y divide-[#E5E2DC] dark:divide-[#2A2A2A]">
+                  {topStories.length === 0 ? (
+                    <p className="text-xs font-serif italic text-[#76726B] dark:text-[#A3A3A3] py-4">More campus dispatches coming soon.</p>
+                  ) : (
+                    topStories.map((story) => (
+                      <article key={story.id} className="py-3.5 first:pt-0 last:pb-0 group">
+                        <div className="flex items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-wider text-[#7A1424] dark:text-[#E06C75]">
+                          <span>{story.category || "News"}</span>
+                          <span className="text-[#76726B] dark:text-[#8E8E8E]">{formatDate(story.published_at || story.created_at, { short: true })}</span>
+                        </div>
+                        <Link to={articleLink(story)} className="block mt-1">
+                          <h3 className="font-serif font-bold tracking-tight text-base text-[#1A1A1A] dark:text-[#EAEAEA] group-hover:text-[#7A1424] dark:group-hover:text-[#E06C75] group-hover:underline decoration-1 underline-offset-4 leading-snug">
+                            {cleanEditorialText(story.title)}
+                          </h3>
+                        </Link>
+                        <p className="font-mono text-[10px] text-[#76726B] dark:text-[#8E8E8E] mt-1.5">
+                          {story.author_name || "Staff"} &bull; {estimateReadingTime(story.content)}
+                        </p>
+                      </article>
+                    ))
+                  )}
+                </div>
+              </div>
+
+              {/* CENTER COLUMN (6 COLS): LEAD FEATURED ARTICLE */}
+              <div className="lg:col-span-6 lg:px-6 order-1 lg:order-2">
                 {featuredStory ? (
-                  <article className="glass-panel rounded-xl overflow-hidden group">
+                  <article className="group space-y-4">
                     {featuredStory.image_url && (
-                      <Link to={articleLink(featuredStory)} className="block bg-[#20232A] aspect-[16/9] max-h-[460px] w-full overflow-hidden">
+                      <Link to={articleLink(featuredStory)} className="block bg-[#1A1A1A] aspect-[16/10] w-full overflow-hidden border border-[#E5E2DC] dark:border-[#2A2A2A]">
                         <SmartImage
                           src={featuredStory.image_url}
                           alt={cleanEditorialText(featuredStory.title)}
                           mode="hero"
                           fit="cover"
-                          containerClassName="w-full h-full bg-[#20232A]"
-                          className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700"
+                          containerClassName="w-full h-full bg-[#1A1A1A]"
+                          className="w-full h-full object-cover object-center group-hover:scale-[1.02] transition-transform duration-300"
                         />
                       </Link>
                     )}
-                    <div className="p-6 sm:p-8">
-                      <div className="flex flex-wrap items-center gap-2 mb-3">
-                        <span className="bg-[#7A1424] text-white px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest">
+
+                    <div className="space-y-3 pt-1">
+                      <div className="flex flex-wrap items-center gap-2 font-mono text-xs uppercase tracking-wider">
+                        <span className="bg-[#7A1424] text-white px-2.5 py-0.5 text-[10px] font-bold">
                           {featuredStory.category || "Lead Story"}
                         </span>
                         {featuredStory.is_special_coverage && (
-                          <span className="bg-[#20232A] text-white px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest">
+                          <span className="border border-[#1A1A1A] dark:border-[#EAEAEA] text-[#1A1A1A] dark:text-[#EAEAEA] px-2 py-0.5 text-[10px] font-bold">
                             {featuredStory.special_coverage_label || "Special Coverage"}
                           </span>
                         )}
                         {featuredStory.fact_check_status === "verified" && (
-                          <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-0.5">
+                          <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-800 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 px-2 py-0.5">
                             <ShieldCheck size={12} /> Fact-Checked
                           </span>
                         )}
                       </div>
 
-                      <Link to={articleLink(featuredStory)}>
-                        <h2 className="font-serif font-black text-2xl sm:text-4xl text-[#20232A] group-hover:text-[#7A1424] transition leading-tight mb-3">
+                      <Link to={articleLink(featuredStory)} className="block">
+                        <h1 className="font-serif font-black tracking-tight text-3xl sm:text-4xl lg:text-[42px] text-[#1A1A1A] dark:text-[#EAEAEA] group-hover:text-[#7A1424] dark:group-hover:text-[#E06C75] transition-colors leading-[1.1]">
                           {cleanEditorialText(featuredStory.title)}
-                        </h2>
+                        </h1>
                       </Link>
 
-                      <p className="font-serif text-base text-gray-600 leading-relaxed mb-5">
+                      <p className="font-sans text-base text-[#4A4742] dark:text-[#B5B5B5] leading-relaxed">
                         {cleanDeck(featuredStory)}
                       </p>
 
-                      <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-gray-200 text-xs text-gray-500">
+                      <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[#E5E2DC] dark:border-[#2A2A2A] font-mono text-[11px] text-[#76726B] dark:text-[#A3A3A3]">
                         <span>
-                          By <strong className="text-[#20232A]">{featuredStory.author_name || "Editorial Staff"}</strong> &bull;{" "}
+                          By <strong className="text-[#1A1A1A] dark:text-[#EAEAEA]">{featuredStory.author_name || "Editorial Staff"}</strong> &bull;{" "}
                           {formatDate(featuredStory.published_at || featuredStory.created_at)} &bull;{" "}
                           {estimateReadingTime(featuredStory.content)}
                         </span>
                         <Link
                           to={articleLink(featuredStory)}
-                          className="inline-flex items-center gap-1 font-bold uppercase tracking-widest text-[#7A1424] hover:text-[#A52A36]"
+                          className="inline-flex items-center gap-1 font-bold uppercase tracking-wider text-[#7A1424] dark:text-[#E06C75] hover:underline underline-offset-4"
                         >
-                          Read Full Report <ArrowRight size={14} />
+                          Read Report <ArrowRight size={13} />
                         </Link>
                       </div>
                     </div>
                   </article>
                 ) : (
-                  <div className="glass-panel rounded-xl p-12 text-center">
-                    <Newspaper size={36} className="mx-auto text-gray-300 mb-3" />
-                    <p className="font-serif text-gray-600">No published stories yet. Visit the Newsroom CMS to publish the lead story.</p>
+                  <div className="border border-[#E5E2DC] dark:border-[#2A2A2A] bg-white dark:bg-[#1E1E1E] p-12 text-center">
+                    <Newspaper size={36} className="mx-auto text-[#76726B] mb-3" />
+                    <p className="font-serif text-[#4A4742] dark:text-[#B5B5B5]">No published stories yet. Visit the Newsroom CMS to publish the lead story.</p>
                   </div>
                 )}
               </div>
 
-              {/* TOP STORIES & LATEST NEWS */}
-              <div className="lg:col-span-4 space-y-4">
-                <div className="glass-panel rounded-xl p-5">
-                  <h2 className="font-serif font-black text-lg uppercase tracking-tight text-[#20232A] border-b-2 border-[#7A1424] pb-2 mb-4 flex items-center justify-between">
-                    <span>Top &amp; Latest Stories</span>
-                    <Link to="/news" className="text-[10px] font-sans font-bold uppercase tracking-widest text-[#7A1424] hover:underline">
-                      View All
-                    </Link>
+              {/* RIGHT COLUMN (3 COLS): TRENDING / MOST READ NUMBERED LIST */}
+              <div className="lg:col-span-3 lg:pl-6 order-3 space-y-4">
+                <div className="border-b border-[#7A1424] pb-2 flex items-center justify-between">
+                  <h2 className="font-mono text-xs font-bold uppercase tracking-wider text-[#7A1424] dark:text-[#E06C75] flex items-center gap-1.5">
+                    <TrendingUp size={14} /> Trending / Most Read
                   </h2>
-                  <div className="divide-y divide-gray-200">
-                    {topStories.length === 0 ? (
-                      <p className="text-xs font-serif italic text-gray-500 py-4">More campus dispatches coming soon.</p>
-                    ) : (
-                      topStories.map((story) => (
-                        <article key={story.id} className="py-3.5 first:pt-0 last:pb-0 group">
-                          <span className="text-[10px] font-bold uppercase tracking-widest text-[#7A1424]">
-                            {story.category || "News"}
-                          </span>
-                          <Link to={articleLink(story)}>
-                            <h3 className="font-serif font-bold text-base text-[#20232A] group-hover:text-[#7A1424] leading-snug mt-0.5">
-                              {cleanEditorialText(story.title)}
-                            </h3>
-                          </Link>
-                          <p className="text-[11px] text-gray-500 mt-1">
-                            {story.author_name || "Staff"} &bull; {formatDate(story.published_at || story.created_at)}
-                          </p>
-                        </article>
-                      ))
-                    )}
-                  </div>
                 </div>
-
-                {/* MOST READ */}
-                <div className="glass-dark text-white p-5 rounded-xl">
-                  <h2 className="font-serif font-black text-base uppercase tracking-wider border-b border-white/15 pb-2 mb-4 flex items-center gap-2">
-                    <TrendingUp size={16} className="text-[#A52A36]" /> Most-Read Articles
-                  </h2>
-                  <ol className="space-y-3">
-                    {mostRead.map((item, idx) => (
-                      <li key={item.id} className="flex items-start gap-3">
-                        <span className="font-serif font-black text-xl text-[#A52A36] leading-none">
-                          {idx + 1}
-                        </span>
-                        <div className="min-w-0">
-                          <Link
-                            to={articleLink(item)}
-                            className="font-serif font-bold text-sm text-white hover:text-gray-300 leading-snug line-clamp-2"
-                          >
-                            {cleanEditorialText(item.title)}
-                          </Link>
-                          <p className="text-[10px] text-gray-400 mt-0.5">
-                            {item.category} &bull; {Number(item.views || 0).toLocaleString()} reads
-                          </p>
-                        </div>
-                      </li>
-                    ))}
-                  </ol>
-                </div>
+                <ol className="divide-y divide-[#E5E2DC] dark:divide-[#2A2A2A]">
+                  {mostRead.map((item, idx) => (
+                    <li key={item.id} className="py-3.5 first:pt-0 last:pb-0 flex items-start gap-3 group">
+                      <span className="font-serif font-black text-2xl text-[#7A1424] dark:text-[#E06C75] leading-none w-5 shrink-0">
+                        {idx + 1}
+                      </span>
+                      <div className="min-w-0">
+                        <Link
+                          to={articleLink(item)}
+                          className="font-serif font-bold tracking-tight text-sm text-[#1A1A1A] dark:text-[#EAEAEA] group-hover:text-[#7A1424] dark:group-hover:text-[#E06C75] group-hover:underline decoration-1 underline-offset-4 leading-snug line-clamp-2 block"
+                        >
+                          {cleanEditorialText(item.title)}
+                        </Link>
+                        <p className="font-mono text-[10px] uppercase tracking-wider text-[#76726B] dark:text-[#8E8E8E] mt-1">
+                          {item.category} &bull; {Number(item.views || 0).toLocaleString()} reads
+                        </p>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
               </div>
             </section>
 
-            {/* 2. CAMPUS NEWS & FEATURES / SPECIAL REPORTS (SHOWN ONLY WHEN PUBLISHED CONTENT EXISTS) */}
+            {/* 2. CAMPUS NEWS & FEATURES / SPECIAL REPORTS */}
             {(campusNews.length > 0 || featuresAndSpecials.length > 0) && (
-              <section className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+              <section className="grid grid-cols-1 lg:grid-cols-12 lg:divide-x divide-[#E5E2DC] dark:divide-[#2A2A2A] gap-8 lg:gap-0">
                 {campusNews.length > 0 && (
-                  <div className={`${featuresAndSpecials.length > 0 ? "lg:col-span-7" : "lg:col-span-12"} space-y-4`}>
-                    <div className="flex items-center justify-between border-b-2 border-[#20232A] pb-2">
-                      <h2 className="font-serif font-black text-2xl uppercase text-[#20232A]">Campus News</h2>
-                      <Link to="/news?category=Campus+News" className="text-xs font-bold uppercase tracking-widest text-[#7A1424] hover:underline flex items-center gap-1">
+                  <div className={`${featuresAndSpecials.length > 0 ? "lg:col-span-7 lg:pr-8" : "lg:col-span-12"} space-y-5`}>
+                    <div className="flex items-center justify-between border-b border-[#1A1A1A] dark:border-[#EAEAEA] pb-2">
+                      <h2 className="font-serif font-black tracking-tight text-2xl text-[#1A1A1A] dark:text-[#EAEAEA]">Campus News</h2>
+                      <Link to="/news?category=Campus+News" className="font-mono text-xs font-bold uppercase tracking-wider text-[#7A1424] dark:text-[#E06C75] hover:underline underline-offset-4 flex items-center gap-1">
                         All Campus News <ChevronRight size={14} />
                       </Link>
                     </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                       {campusNews.map((item) => (
-                        <article key={item.id} className="glass-card rounded-xl hover:border-[#7A1424] transition flex flex-col">
+                        <article key={item.id} className="bg-white dark:bg-[#1E1E1E] border border-[#E5E2DC] dark:border-[#2A2A2A] hover:border-[#7A1424] dark:hover:border-[#E06C75] transition-colors flex flex-col group">
                           {item.image_url && (
-                            <Link to={articleLink(item)} className="bg-slate-100 block aspect-[16/10] w-full overflow-hidden">
+                            <Link to={articleLink(item)} className="bg-[#1A1A1A] block aspect-[16/10] w-full overflow-hidden border-b border-[#E5E2DC] dark:border-[#2A2A2A]">
                               <SmartImage
                                 src={item.image_url}
                                 alt={cleanEditorialText(item.title)}
                                 mode="card"
                                 fit="cover"
-                                containerClassName="w-full h-full bg-slate-100"
-                                className="w-full h-full object-cover object-center"
+                                containerClassName="w-full h-full bg-[#1A1A1A]"
+                                className="w-full h-full object-cover object-center group-hover:scale-[1.02] transition-transform duration-300"
                               />
                             </Link>
                           )}
                           <div className="p-4 flex-1 flex flex-col justify-between">
                             <div>
-                              <span className="text-[10px] font-bold uppercase tracking-widest text-[#7A1424]">
+                              <span className="font-mono text-xs font-bold uppercase tracking-wider text-[#7A1424] dark:text-[#E06C75]">
                                 {item.category}
                               </span>
                               <Link to={articleLink(item)}>
-                                <h3 className="font-serif font-bold text-lg text-[#20232A] hover:text-[#7A1424] leading-snug mt-1 mb-2">
+                                <h3 className="font-serif font-bold tracking-tight text-lg text-[#1A1A1A] dark:text-[#EAEAEA] group-hover:text-[#7A1424] dark:group-hover:text-[#E06C75] leading-snug mt-1 mb-2">
                                   {cleanEditorialText(item.title)}
                                 </h3>
                               </Link>
-                              <p className="text-xs text-gray-600 line-clamp-2">{cleanDeck(item)}</p>
+                              <p className="text-sm text-[#4A4742] dark:text-[#B5B5B5] leading-relaxed line-clamp-2">{cleanDeck(item)}</p>
                             </div>
-                            <p className="text-[11px] text-gray-400 mt-3 pt-2 border-t border-gray-100">
+                            <p className="font-mono text-[11px] text-[#76726B] dark:text-[#8E8E8E] mt-3 pt-2 border-t border-[#E5E2DC] dark:border-[#2A2A2A]">
                               {formatDate(item.published_at || item.created_at)}
                             </p>
                           </div>
@@ -621,25 +602,25 @@ export default function Home() {
                 )}
 
                 {featuresAndSpecials.length > 0 && (
-                  <div className={`${campusNews.length > 0 ? "lg:col-span-5" : "lg:col-span-12"} space-y-4`}>
-                    <div className="flex items-center justify-between border-b-2 border-[#7A1424] pb-2">
-                      <h2 className="font-serif font-black text-2xl uppercase text-[#20232A]">Features &amp; Special Reports</h2>
-                      <Link to="/news?category=Features" className="text-xs font-bold uppercase tracking-widest text-[#7A1424] hover:underline flex items-center gap-1">
+                  <div className={`${campusNews.length > 0 ? "lg:col-span-5 lg:pl-8" : "lg:col-span-12"} space-y-5`}>
+                    <div className="flex items-center justify-between border-b border-[#7A1424] pb-2">
+                      <h2 className="font-serif font-black tracking-tight text-2xl text-[#1A1A1A] dark:text-[#EAEAEA]">Features &amp; Special Reports</h2>
+                      <Link to="/news?category=Features" className="font-mono text-xs font-bold uppercase tracking-wider text-[#7A1424] dark:text-[#E06C75] hover:underline underline-offset-4 flex items-center gap-1">
                         Explore <ChevronRight size={14} />
                       </Link>
                     </div>
-                    <div className="glass-panel rounded-xl divide-y divide-gray-200">
+                    <div className="bg-white dark:bg-[#1E1E1E] border border-[#E5E2DC] dark:border-[#2A2A2A] divide-y divide-[#E5E2DC] dark:divide-[#2A2A2A]">
                       {featuresAndSpecials.map((item) => (
-                        <article key={item.id} className="p-4 hover:bg-transparent transition">
-                          <span className="text-[10px] font-bold uppercase tracking-widest text-[#A52A36]">
+                        <article key={item.id} className="p-4 hover:bg-[#FAF9F6] dark:hover:bg-[#252525] transition-colors group">
+                          <span className="font-mono text-xs font-bold uppercase tracking-wider text-[#7A1424] dark:text-[#E06C75]">
                             {item.category}
                           </span>
                           <Link to={articleLink(item)}>
-                            <h3 className="font-serif font-bold text-base text-[#20232A] hover:text-[#7A1424] leading-snug mt-0.5">
+                            <h3 className="font-serif font-bold tracking-tight text-base text-[#1A1A1A] dark:text-[#EAEAEA] group-hover:text-[#7A1424] dark:group-hover:text-[#E06C75] leading-snug mt-0.5">
                               {cleanEditorialText(item.title)}
                             </h3>
                           </Link>
-                          <p className="text-xs text-gray-600 line-clamp-2 mt-1">{cleanDeck(item)}</p>
+                          <p className="text-sm text-[#4A4742] dark:text-[#B5B5B5] leading-relaxed line-clamp-2 mt-1">{cleanDeck(item)}</p>
                         </article>
                       ))}
                     </div>
@@ -648,59 +629,80 @@ export default function Home() {
               </section>
             )}
 
-            {/* 3. EDITORIAL & OPINION + SPORTS COVERAGE */}
+            {/* 3. EDITORIAL & OPINION (CIRCULAR AVATARS + PULL QUOTE) + SPORTS COVERAGE */}
             {(opinionAndEditorial.length > 0 || sportsStories.length > 0) && (
-              <section className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+              <section className="grid grid-cols-1 lg:grid-cols-12 lg:divide-x divide-[#E5E2DC] dark:divide-[#2A2A2A] border-t border-[#E5E2DC] dark:border-[#2A2A2A] pt-8 gap-8 lg:gap-0">
                 {opinionAndEditorial.length > 0 && (
-                  <div className={`${sportsStories.length > 0 ? "lg:col-span-6" : "lg:col-span-12"} glass-panel rounded-xl p-6`}>
-                    <div className="flex items-center justify-between border-b-2 border-[#7A1424] pb-2 mb-4">
-                      <h2 className="font-serif font-black text-xl uppercase text-[#20232A] flex items-center gap-2">
-                        <Quote size={18} className="text-[#7A1424]" /> Editorial &amp; Opinion
+                  <div className={`${sportsStories.length > 0 ? "lg:col-span-6 lg:pr-8" : "lg:col-span-12"} space-y-4`}>
+                    <div className="flex items-center justify-between border-b border-[#7A1424] pb-2">
+                      <h2 className="font-serif font-black tracking-tight text-2xl text-[#1A1A1A] dark:text-[#EAEAEA] flex items-center gap-2">
+                        <Quote size={18} className="text-[#7A1424] dark:text-[#E06C75]" /> Editorial &amp; Opinion
                       </h2>
-                      <Link to="/news?category=Opinion" className="text-[11px] font-bold uppercase tracking-widest text-[#7A1424] hover:underline">
+                      <Link to="/news?category=Opinion" className="font-mono text-xs font-bold uppercase tracking-wider text-[#7A1424] dark:text-[#E06C75] hover:underline underline-offset-4">
                         Columns
                       </Link>
                     </div>
-                    <p className="text-[11px] text-gray-500 italic mb-4">
+                    <p className="text-xs font-serif italic text-[#76726B] dark:text-[#A3A3A3]">
                       Editorials reflect the official position of the Editorial Board; Opinion pieces represent the individual views of their writers.
                     </p>
-                    <div className="divide-y divide-gray-200">
-                      {opinionAndEditorial.map((item) => (
-                        <article key={item.id} className="py-3.5 first:pt-0 last:pb-0">
-                          <span className="text-[10px] font-bold uppercase tracking-widest text-[#7A1424]">
-                            {item.category}
-                          </span>
-                          <Link to={articleLink(item)}>
-                            <h3 className="font-serif font-bold text-lg text-[#20232A] hover:text-[#7A1424] leading-snug">
-                              {cleanEditorialText(item.title)}
-                            </h3>
-                          </Link>
-                          <p className="text-xs text-gray-500 mt-1">By {item.author_name || "Editorial Board"}</p>
-                        </article>
-                      ))}
+                    <div className="divide-y divide-[#E5E2DC] dark:divide-[#2A2A2A]">
+                      {opinionAndEditorial.map((item) => {
+                        const authorName = item.author_name || "Editorial Board";
+                        const matchedBoard = boardMembers.find(
+                          (m) => m.full_name?.toLowerCase() === authorName.toLowerCase()
+                        );
+                        return (
+                          <article key={item.id} className="py-4 first:pt-0 last:pb-0 flex items-start gap-4 group">
+                            {matchedBoard?.photo_url ? (
+                              <img
+                                src={matchedBoard.photo_url}
+                                alt={authorName}
+                                className="w-11 h-11 rounded-full object-cover border border-[#E5E2DC] dark:border-[#2A2A2A] shrink-0"
+                              />
+                            ) : (
+                              <div className="w-11 h-11 rounded-full bg-[#7A1424] text-white font-serif font-black text-base flex items-center justify-center shrink-0">
+                                {authorName.charAt(0).toUpperCase()}
+                              </div>
+                            )}
+                            <div className="min-w-0 flex-1 border-l-2 border-[#7A1424]/40 pl-3.5">
+                              <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#7A1424] dark:text-[#E06C75]">
+                                {item.category}
+                              </span>
+                              <Link to={articleLink(item)}>
+                                <h3 className="font-serif italic font-bold tracking-tight text-lg text-[#1A1A1A] dark:text-[#EAEAEA] group-hover:text-[#7A1424] dark:group-hover:text-[#E06C75] leading-snug mt-0.5">
+                                  &ldquo;{cleanEditorialText(item.title)}&rdquo;
+                                </h3>
+                              </Link>
+                              <p className="font-mono text-[11px] text-[#76726B] dark:text-[#A3A3A3] mt-1">
+                                By {authorName}
+                              </p>
+                            </div>
+                          </article>
+                        );
+                      })}
                     </div>
                   </div>
                 )}
 
                 {sportsStories.length > 0 && (
-                  <div className={`${opinionAndEditorial.length > 0 ? "lg:col-span-6" : "lg:col-span-12"} glass-panel rounded-xl p-6`}>
-                    <div className="flex items-center justify-between border-b-2 border-[#20232A] pb-2 mb-4">
-                      <h2 className="font-serif font-black text-xl uppercase text-[#20232A] flex items-center gap-2">
-                        <Trophy size={18} className="text-[#7A1424]" /> Sports Coverage
+                  <div className={`${opinionAndEditorial.length > 0 ? "lg:col-span-6 lg:pl-8" : "lg:col-span-12"} space-y-4`}>
+                    <div className="flex items-center justify-between border-b border-[#1A1A1A] dark:border-[#EAEAEA] pb-2">
+                      <h2 className="font-serif font-black tracking-tight text-2xl text-[#1A1A1A] dark:text-[#EAEAEA] flex items-center gap-2">
+                        <Trophy size={18} className="text-[#7A1424] dark:text-[#E06C75]" /> Sports Coverage
                       </h2>
-                      <Link to="/news?category=Sports" className="text-[11px] font-bold uppercase tracking-widest text-[#7A1424] hover:underline">
+                      <Link to="/news?category=Sports" className="font-mono text-xs font-bold uppercase tracking-wider text-[#7A1424] dark:text-[#E06C75] hover:underline underline-offset-4">
                         All Sports
                       </Link>
                     </div>
-                    <div className="divide-y divide-gray-200">
+                    <div className="divide-y divide-[#E5E2DC] dark:divide-[#2A2A2A]">
                       {sportsStories.map((item) => (
-                        <article key={item.id} className="py-3.5 first:pt-0 last:pb-0">
+                        <article key={item.id} className="py-3.5 first:pt-0 last:pb-0 group">
                           <Link to={articleLink(item)}>
-                            <h3 className="font-serif font-bold text-lg text-[#20232A] hover:text-[#7A1424] leading-snug">
+                            <h3 className="font-serif font-bold tracking-tight text-lg text-[#1A1A1A] dark:text-[#EAEAEA] group-hover:text-[#7A1424] dark:group-hover:text-[#E06C75] leading-snug">
                               {cleanEditorialText(item.title)}
                             </h3>
                           </Link>
-                          <p className="text-xs text-gray-600 line-clamp-2 mt-1">{cleanDeck(item)}</p>
+                          <p className="text-sm text-[#4A4742] dark:text-[#B5B5B5] leading-relaxed line-clamp-2 mt-1">{cleanDeck(item)}</p>
                         </article>
                       ))}
                     </div>
@@ -711,19 +713,19 @@ export default function Home() {
 
             {/* LITERARY & CREATIVE WRITING */}
             {literaryWorks.length > 0 && (
-              <section className="glass-panel rounded-xl p-6 sm:p-8">
-                <div className="flex items-center justify-between border-b-2 border-[#7A1424] pb-2 mb-5">
+              <section className="border border-[#E5E2DC] dark:border-[#2A2A2A] bg-white dark:bg-[#1E1E1E] p-6 sm:p-8">
+                <div className="flex items-center justify-between border-b border-[#7A1424] pb-3 mb-5">
                   <div>
-                    <h2 className="font-serif font-black text-2xl uppercase text-[#20232A]">
+                    <h2 className="font-serif font-black tracking-tight text-2xl text-[#1A1A1A] dark:text-[#EAEAEA]">
                       Literary &amp; Creative Writing
                     </h2>
-                    <p className="text-xs font-serif italic text-gray-500 mt-0.5">
+                    <p className="text-xs font-serif italic text-[#76726B] dark:text-[#A3A3A3] mt-0.5">
                       Campus poetry, prose, essays, and student creative expression
                     </p>
                   </div>
                   <Link
                     to="/news?category=Literary"
-                    className="text-[11px] font-bold uppercase tracking-widest text-[#7A1424] hover:underline shrink-0"
+                    className="font-mono text-xs font-bold uppercase tracking-wider text-[#7A1424] dark:text-[#E06C75] hover:underline underline-offset-4 shrink-0"
                   >
                     All Literary &rarr;
                   </Link>
@@ -732,24 +734,24 @@ export default function Home() {
                   {literaryWorks.map((item) => (
                     <article
                       key={item.id}
-                      className="bg-transparent border border-gray-200 hover:border-[#7A1424] p-4 flex flex-col justify-between transition"
+                      className="bg-[#FAF9F6] dark:bg-[#181818] border border-[#E5E2DC] dark:border-[#2A2A2A] hover:border-[#7A1424] p-4 flex flex-col justify-between transition-colors group"
                     >
                       <div>
-                        <span className="text-[10px] font-bold uppercase tracking-widest text-[#7A1424]">
+                        <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#7A1424] dark:text-[#E06C75]">
                           {item.category || "Literary"}
                         </span>
                         <Link to={articleLink(item)}>
-                          <h3 className="font-serif font-bold text-lg text-[#20232A] hover:text-[#7A1424] leading-snug mt-1">
+                          <h3 className="font-serif font-bold tracking-tight text-lg text-[#1A1A1A] dark:text-[#EAEAEA] group-hover:text-[#7A1424] dark:group-hover:text-[#E06C75] leading-snug mt-1">
                             {cleanEditorialText(item.title)}
                           </h3>
                         </Link>
-                        <p className="font-serif italic text-xs text-gray-700 leading-relaxed mt-2 line-clamp-4 whitespace-pre-line">
+                        <p className="font-serif italic text-xs text-[#4A4742] dark:text-[#B5B5B5] leading-relaxed mt-2 line-clamp-4 whitespace-pre-line">
                           {cleanDeck(item)}
                         </p>
                       </div>
-                      <p className="text-[11px] text-gray-500 mt-3 pt-2 border-t border-gray-200">
+                      <p className="font-mono text-[10px] text-[#76726B] dark:text-[#8E8E8E] mt-3 pt-2 border-t border-[#E5E2DC] dark:border-[#2A2A2A]">
                         By {item.author_name || "Campus Writer"} &bull;{" "}
-                        {formatDate(item.published_at || item.created_at)}
+                        {formatDate(item.published_at || item.created_at, { short: true })}
                       </p>
                     </article>
                   ))}
@@ -758,27 +760,27 @@ export default function Home() {
             )}
 
             {/* 4. OFFICIAL ANNOUNCEMENTS & CAMPUS EVENTS */}
-            <section className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-              <div className="lg:col-span-6 space-y-4">
-                <div className="flex items-center justify-between border-b-2 border-[#7A1424] pb-2">
-                  <h2 className="font-serif font-black text-xl uppercase text-[#20232A] flex items-center gap-2">
-                    <Bell size={18} className="text-[#7A1424]" /> Official Announcements
+            <section className="grid grid-cols-1 lg:grid-cols-12 lg:divide-x divide-[#E5E2DC] dark:divide-[#2A2A2A] gap-8 lg:gap-0">
+              <div className="lg:col-span-6 lg:pr-8 space-y-4">
+                <div className="flex items-center justify-between border-b border-[#7A1424] pb-2">
+                  <h2 className="font-serif font-black tracking-tight text-xl text-[#1A1A1A] dark:text-[#EAEAEA] flex items-center gap-2">
+                    <Bell size={18} className="text-[#7A1424] dark:text-[#E06C75]" /> Official Announcements
                   </h2>
-                  <Link to="/announcements" className="text-[11px] font-bold uppercase tracking-widest text-[#7A1424] hover:underline">
+                  <Link to="/announcements" className="font-mono text-xs font-bold uppercase tracking-wider text-[#7A1424] dark:text-[#E06C75] hover:underline underline-offset-4">
                     View All
                   </Link>
                 </div>
-                <div className="glass-panel rounded-xl divide-y divide-gray-200">
+                <div className="bg-white dark:bg-[#1E1E1E] border border-[#E5E2DC] dark:border-[#2A2A2A] divide-y divide-[#E5E2DC] dark:divide-[#2A2A2A]">
                   {announcements.map((ann) => (
                     <Link
                       key={ann.id}
                       to={`/announcements?id=${ann.id}`}
-                      className="block p-4 hover:bg-transparent transition"
+                      className="block p-4 hover:bg-[#FAF9F6] dark:hover:bg-[#252525] transition-colors group"
                     >
-                      <p className="text-[10px] font-bold uppercase tracking-widest text-[#7A1424]">
+                      <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#7A1424] dark:text-[#E06C75]">
                         Campus Advisory &bull; {formatDate(ann.created_at)}
                       </p>
-                      <h3 className="font-serif font-bold text-base text-[#20232A] mt-0.5">
+                      <h3 className="font-serif font-bold tracking-tight text-base text-[#1A1A1A] dark:text-[#EAEAEA] group-hover:text-[#7A1424] mt-0.5">
                         {cleanEditorialText(ann.title)}
                       </h3>
                     </Link>
@@ -786,33 +788,33 @@ export default function Home() {
                 </div>
               </div>
 
-              <div className="lg:col-span-6 space-y-4">
-                <div className="flex items-center justify-between border-b-2 border-[#20232A] pb-2">
-                  <h2 className="font-serif font-black text-xl uppercase text-[#20232A] flex items-center gap-2">
-                    <Calendar size={18} className="text-[#7A1424]" /> Campus Events
+              <div className="lg:col-span-6 lg:pl-8 space-y-4">
+                <div className="flex items-center justify-between border-b border-[#1A1A1A] dark:border-[#EAEAEA] pb-2">
+                  <h2 className="font-serif font-black tracking-tight text-xl text-[#1A1A1A] dark:text-[#EAEAEA] flex items-center gap-2">
+                    <Calendar size={18} className="text-[#7A1424] dark:text-[#E06C75]" /> Campus Events
                   </h2>
-                  <Link to="/events" className="text-[11px] font-bold uppercase tracking-widest text-[#7A1424] hover:underline">
+                  <Link to="/events" className="font-mono text-xs font-bold uppercase tracking-wider text-[#7A1424] dark:text-[#E06C75] hover:underline underline-offset-4">
                     Full Calendar
                   </Link>
                 </div>
-                <div className="glass-panel rounded-xl divide-y divide-gray-200">
+                <div className="bg-white dark:bg-[#1E1E1E] border border-[#E5E2DC] dark:border-[#2A2A2A] divide-y divide-[#E5E2DC] dark:divide-[#2A2A2A]">
                   {events.map((ev) => {
                     const parts = formatEventDateParts(ev.event_date);
                     return (
                       <Link
                         key={ev.id}
                         to={`/events?id=${ev.id}`}
-                        className="flex items-center gap-4 p-4 hover:bg-transparent transition"
+                        className="flex items-center gap-4 p-4 hover:bg-[#FAF9F6] dark:hover:bg-[#252525] transition-colors group"
                       >
                         <div className="w-14 h-14 bg-[#7A1424] text-white flex flex-col items-center justify-center shrink-0">
-                          <span className="text-[10px] font-bold uppercase">{parts.monthShort}</span>
+                          <span className="font-mono text-[10px] font-bold uppercase">{parts.monthShort}</span>
                           <span className="text-xl font-serif font-black leading-none">{parts.day}</span>
                         </div>
                         <div className="min-w-0">
-                          <h3 className="font-serif font-bold text-base text-[#20232A] truncate">
+                          <h3 className="font-serif font-bold tracking-tight text-base text-[#1A1A1A] dark:text-[#EAEAEA] group-hover:text-[#7A1424] truncate">
                             {ev.title}
                           </h3>
-                          <p className="text-xs text-gray-500 flex items-center gap-1 mt-0.5 truncate">
+                          <p className="font-mono text-[11px] text-[#76726B] dark:text-[#A3A3A3] flex items-center gap-1 mt-0.5 truncate">
                             <MapPin size={12} /> {ev.location || "AMA Lipa Campus"}
                           </p>
                         </div>
@@ -823,43 +825,48 @@ export default function Home() {
               </div>
             </section>
 
-            {/* 5. PHOTOJOURNALISM & CAMPUS GALLERY */}
+            {/* 5. HIGH-CONTRAST DARK CONTAINER BAND: PHOTOJOURNALISM & PHOTO ESSAYS */}
             {galleryAlbums.length > 0 && (
-              <section className="space-y-4">
-                <div className="flex items-center justify-between border-b-2 border-[#20232A] pb-2">
-                  <h2 className="font-serif font-black text-2xl uppercase text-[#20232A] flex items-center gap-2">
-                    <Camera size={20} className="text-[#7A1424]" /> Photojournalism &amp; Campus Gallery
-                  </h2>
-                  <Link to="/gallery" className="text-xs font-bold uppercase tracking-widest text-[#7A1424] hover:underline flex items-center gap-1">
+              <section className="bg-[#121212] text-[#EAEAEA] border border-[#2A2A2A] p-6 sm:p-8 space-y-5">
+                <div className="flex items-center justify-between border-b border-[#2A2A2A] pb-3">
+                  <div>
+                    <span className="font-mono text-[10px] uppercase tracking-widest text-[#E06C75]">
+                      Visual Journalism
+                    </span>
+                    <h2 className="font-serif font-black tracking-tight text-2xl text-white flex items-center gap-2 mt-0.5">
+                      <Camera size={20} className="text-[#A52A36]" /> Photojournalism &amp; Photo Essays
+                    </h2>
+                  </div>
+                  <Link to="/gallery" className="font-mono text-xs font-bold uppercase tracking-wider text-[#E06C75] hover:underline underline-offset-4 flex items-center gap-1">
                     Open Gallery <ChevronRight size={14} />
                   </Link>
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
                   {galleryAlbums.map((album) => {
                     const cover = Array.isArray(album.images) && album.images[0];
                     return (
                       <Link
                         key={album.id}
                         to="/gallery"
-                        className="glass-panel rounded-xl overflow-hidden group"
+                        className="bg-[#1E1E1E] border border-[#2A2A2A] hover:border-[#A52A36] overflow-hidden group transition-colors"
                       >
                         {cover && (
-                          <div className="aspect-[4/3] w-full overflow-hidden bg-[#20232A]">
+                          <div className="aspect-[4/3] w-full overflow-hidden bg-[#161616]">
                             <SmartImage
                               src={cover}
                               alt={album.title}
                               mode="card"
                               fit="cover"
-                              containerClassName="w-full h-full bg-[#20232A]"
-                              className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700"
+                              containerClassName="w-full h-full bg-[#161616]"
+                              className="w-full h-full object-cover object-center group-hover:scale-[1.02] transition-transform duration-300"
                             />
                           </div>
                         )}
                         <div className="p-3.5">
-                          <h3 className="font-serif font-bold text-sm text-[#20232A] group-hover:text-[#7A1424] truncate">
+                          <h3 className="font-serif font-bold tracking-tight text-sm text-[#EAEAEA] group-hover:text-[#E06C75] truncate">
                             {album.title}
                           </h3>
-                          <p className="text-[11px] text-gray-500 mt-0.5">
+                          <p className="font-mono text-[11px] text-[#A3A3A3] mt-1">
                             {Array.isArray(album.images) ? album.images.length : 0} photographs
                           </p>
                         </div>
@@ -872,28 +879,28 @@ export default function Home() {
 
             {/* 6. PUBLICATION INFO, VERIFIED EDITORIAL BOARD & NEWSLETTER */}
             <section className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-              <div className="lg:col-span-7 glass-panel rounded-xl p-6">
-                <div className="flex items-center justify-between border-b-2 border-[#7A1424] pb-2 mb-4">
-                  <h2 className="font-serif font-black text-xl uppercase text-[#20232A] flex items-center gap-2">
-                    <Users size={18} className="text-[#7A1424]" /> Editorial Board &amp; Masthead
+              <div className="lg:col-span-7 bg-white dark:bg-[#1E1E1E] border border-[#E5E2DC] dark:border-[#2A2A2A] p-6">
+                <div className="flex items-center justify-between border-b border-[#7A1424] pb-2 mb-4">
+                  <h2 className="font-serif font-black tracking-tight text-xl text-[#1A1A1A] dark:text-[#EAEAEA] flex items-center gap-2">
+                    <Users size={18} className="text-[#7A1424] dark:text-[#E06C75]" /> Editorial Board &amp; Masthead
                   </h2>
-                  <Link to="/editorial-board" className="text-[11px] font-bold uppercase tracking-widest text-[#7A1424] hover:underline">
+                  <Link to="/editorial-board" className="font-mono text-xs font-bold uppercase tracking-wider text-[#7A1424] dark:text-[#E06C75] hover:underline underline-offset-4">
                     Full Board
                   </Link>
                 </div>
                 {boardMembers.length > 0 ? (
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     {boardMembers.map((m) => (
-                      <div key={m.id} className="p-3 border border-gray-200 bg-transparent">
-                        <p className="font-serif font-bold text-sm text-[#20232A]">{m.full_name}</p>
-                        <p className="text-[10px] font-bold uppercase tracking-wider text-[#7A1424]">{m.position}</p>
+                      <div key={m.id} className="p-3 border border-[#E5E2DC] dark:border-[#2A2A2A] bg-[#FAF9F6] dark:bg-[#181818]">
+                        <p className="font-serif font-bold text-sm text-[#1A1A1A] dark:text-[#EAEAEA]">{m.full_name}</p>
+                        <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#7A1424] dark:text-[#E06C75]">{m.position}</p>
                       </div>
                     ))}
                   </div>
                 ) : (
-                  <p className="text-sm font-serif text-gray-600 leading-relaxed">
+                  <p className="text-sm font-serif text-[#4A4742] dark:text-[#B5B5B5] leading-relaxed">
                     {PUBLICATION.name} is managed by student journalists and advised by faculty at {PUBLICATION.institution}. Verified Editorial Board appointments are published on our{" "}
-                    <Link to="/editorial-board" className="text-[#7A1424] font-bold underline">
+                    <Link to="/editorial-board" className="text-[#7A1424] dark:text-[#E06C75] font-bold underline">
                       Editorial Board
                     </Link>{" "}
                     directory.
@@ -901,20 +908,20 @@ export default function Home() {
                 )}
               </div>
 
-              <div className="lg:col-span-5 glass-maroon text-white p-6 rounded-xl flex flex-col justify-between">
+              <div className="lg:col-span-5 bg-[#7A1424] text-white p-6 border border-[#5B0E1A] flex flex-col justify-between">
                 <div>
-                  <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/80 mb-1">
+                  <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-white/80 mb-1">
                     Campus Dispatch
                   </p>
-                  <h2 className="font-serif font-black text-2xl uppercase mb-2">
+                  <h2 className="font-serif font-black tracking-tight text-2xl mb-2">
                     Subscribe to The Binary Bulletin
                   </h2>
-                  <p className="text-xs text-white/85 leading-relaxed mb-4">
+                  <p className="text-xs text-white/90 leading-relaxed mb-4">
                     Receive verified campus news, special reports, and official academic notices directly in your inbox.
                   </p>
                 </div>
                 {subscribed ? (
-                  <div className="bg-[#20232A] p-4 flex items-center gap-2 text-xs font-bold">
+                  <div className="bg-[#121212] p-4 flex items-center gap-2 text-xs font-bold">
                     <CheckCircle2 size={16} className="text-emerald-400 shrink-0" />
                     Thank you for subscribing to The Binary Bulletin.
                   </div>
@@ -926,11 +933,11 @@ export default function Home() {
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         placeholder="Enter your email address"
-                        className="flex-1 px-3 py-2.5 bg-white text-[#20232A] text-sm outline-none"
+                        className="flex-1 px-3 py-2.5 bg-white text-[#1A1A1A] text-sm outline-none"
                       />
                       <button
                         type="submit"
-                        className="px-5 py-2.5 bg-[#20232A] text-white text-xs font-bold uppercase tracking-widest hover:bg-black transition"
+                        className="px-5 py-2.5 bg-[#121212] text-white font-mono text-xs font-bold uppercase tracking-wider hover:bg-black transition"
                       >
                         Subscribe
                       </button>

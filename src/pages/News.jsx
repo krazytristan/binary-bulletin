@@ -175,18 +175,18 @@ export default function News() {
   const isPhotoMode = catLower === "photojournalism";
 
   return (
-    <div className="min-h-screen bg-transparent text-[#20232A] font-sans antialiased selection:bg-[#7A1424] selection:text-white flex flex-col">
+    <div className="min-h-screen bg-[#FAF9F6] dark:bg-[#121212] text-[#1A1A1A] dark:text-[#EAEAEA] font-sans antialiased selection:bg-[#7A1424] selection:text-white flex flex-col">
       <Navbar />
 
       <main className="max-w-7xl mx-auto px-3.5 sm:px-6 py-6 sm:py-10 md:py-12 flex-1 w-full">
         {/* --- HEADER --- */}
-        <header className="mb-8 md:mb-10 border-b-[3px] border-[#20232A] pb-5 md:pb-8">
-          <p className="text-[11px] sm:text-xs font-bold uppercase tracking-[0.2em] text-[#7A1424] mb-2 sm:mb-3">
+        <header className="mb-8 md:mb-10 border-b border-[#1A1A1A] dark:border-[#EAEAEA] pb-5 md:pb-8">
+          <p className="font-mono text-xs font-bold uppercase tracking-wider text-[#7A1424] dark:text-[#E06C75] mb-2 sm:mb-3">
             {category === "All"
               ? "Campus Reporting & Digital Archives"
               : activeCategoryMeta?.description || "Editorial Section Archive"}
           </p>
-          <h1 className="text-3xl sm:text-5xl md:text-6xl font-serif font-black uppercase tracking-tighter mb-4 sm:mb-6 text-[#20232A]">
+          <h1 className="text-3xl sm:text-5xl md:text-6xl font-serif font-black tracking-tight mb-4 sm:mb-6 text-[#1A1A1A] dark:text-[#EAEAEA]">
             {category === "All" ? "News & Archive" : category}
           </h1>
 
@@ -402,21 +402,21 @@ export default function News() {
                 return (
                   <article
                     key={a.id}
-                    className={`group flex flex-col glass-panel rounded-xl p-4 hover:border-[#7A1424] transition ${
+                    className={`group flex flex-col bg-white dark:bg-[#1E1E1E] border border-[#E5E2DC] dark:border-[#2A2A2A] p-4 hover:border-[#7A1424] dark:hover:border-[#E06C75] transition-colors ${
                       isLeadDesktop ? "lg:hidden" : ""
                     }`}
                   >
                     <Link
                       to={`/article/${a.slug || a.id}`}
-                      className="block aspect-[4/3] overflow-hidden bg-transparent border border-gray-200 mb-4"
+                      className="block aspect-[4/3] overflow-hidden bg-[#1A1A1A] border border-[#E5E2DC] dark:border-[#2A2A2A] mb-4"
                     >
                       {a.image_url ? (
                         <SmartImage
                           src={a.image_url}
                           mode="card"
                           fit="cover"
-                          containerClassName="w-full h-full bg-slate-100"
-                          className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700"
+                          containerClassName="w-full h-full bg-[#1A1A1A]"
+                          className="w-full h-full object-cover object-center group-hover:scale-[1.02] transition-transform duration-300"
                           alt={a.title}
                           fallbackLabel={a.category}
                         />

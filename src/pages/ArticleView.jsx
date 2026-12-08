@@ -432,7 +432,7 @@ export default function ArticleView() {
   const shareTitle = encodeURIComponent(cleanEditorialText(article.title));
 
   return (
-    <div className="min-h-screen bg-transparent text-[#20232A] font-sans flex flex-col">
+    <div className="min-h-screen bg-[#FAF9F6] dark:bg-[#121212] text-[#1A1A1A] dark:text-[#EAEAEA] font-sans flex flex-col">
       {/* READING PROGRESS INDICATOR */}
       <div className="fixed top-0 left-0 right-0 h-1 bg-transparent z-[60] pointer-events-none">
         <div
@@ -444,19 +444,19 @@ export default function ArticleView() {
       <Navbar />
 
       <main className="max-w-7xl mx-auto px-3 sm:px-6 py-6 sm:py-10 lg:py-12 flex-1 w-full">
-        {/* TOP BREADCRUMB & READER CONTROLS TOOLBAR */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5 sm:mb-6 pb-4 border-b border-gray-300 no-print">
+        {/* TOP BREADCRUMB */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5 sm:mb-6 pb-4 border-b border-[#E5E2DC] dark:border-[#2A2A2A] no-print">
           <div className="flex flex-wrap items-center gap-3">
             <Link
               to={`/news?category=${encodeURIComponent(article.category || "All")}`}
-              className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-[#7A1424] hover:text-[#20232A] min-h-[36px]"
+              className="inline-flex items-center gap-1.5 font-mono text-xs font-bold uppercase tracking-wider text-[#7A1424] dark:text-[#E06C75] hover:underline underline-offset-4 min-h-[36px]"
             >
               <ChevronLeft size={14} /> Back to {article.category || "News & Archives"}
             </Link>
-            <span className="text-gray-300 hidden sm:inline">|</span>
+            <span className="text-[#E5E2DC] dark:text-[#2A2A2A] hidden sm:inline">|</span>
             <Link
               to="/news"
-              className="text-[11px] font-bold uppercase tracking-widest text-gray-500 hover:text-[#7A1424]"
+              className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#76726B] dark:text-[#A3A3A3] hover:text-[#7A1424]"
             >
               All Archives
             </Link>
@@ -467,22 +467,22 @@ export default function ArticleView() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
           {/* MAIN ARTICLE COLUMN */}
           <div className="lg:col-span-8 space-y-8 min-w-0">
-            <article className="glass-panel rounded-xl p-4 sm:p-8 lg:p-10 space-y-6 overflow-hidden">
+            <article className="bg-white dark:bg-[#1E1E1E] border border-[#E5E2DC] dark:border-[#2A2A2A] p-4 sm:p-8 lg:p-10 space-y-6 overflow-hidden">
               {/* CATEGORY, EDITORIAL APPROACH & FACT-CHECK */}
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2 font-mono">
                 <Link
                   to={`/news?category=${encodeURIComponent(article.category || "News")}`}
-                  className="bg-[#7A1424] text-white px-3 py-1 text-[10px] font-bold uppercase tracking-widest"
+                  className="bg-[#7A1424] text-white px-3 py-1 text-[10px] font-bold uppercase tracking-wider"
                 >
                   {article.category || "News"}
                 </Link>
                 <span
                   className={`px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider border ${
                     isOpinion
-                      ? "bg-amber-50 text-amber-900 border-amber-300"
+                      ? "bg-amber-50 dark:bg-amber-950/30 text-amber-900 dark:text-amber-300 border-amber-300 dark:border-amber-800"
                       : isLiterary
-                      ? "bg-transparent text-[#7A1424] border-[#7A1424]/30"
-                      : "bg-transparent text-[#20232A] border-gray-300"
+                      ? "bg-transparent text-[#7A1424] dark:text-[#E06C75] border-[#7A1424]/30"
+                      : "bg-transparent text-[#1A1A1A] dark:text-[#EAEAEA] border-[#E5E2DC] dark:border-[#2A2A2A]"
                   }`}
                 >
                   {isOpinion

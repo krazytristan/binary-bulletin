@@ -34,7 +34,7 @@ export default function Footer() {
     `The official student publication of ${PUBLICATION.institution}, committed to accurate, independent-minded, and student-centered campus journalism.`;
 
   return (
-    <footer className="bg-[#20232A] border-t-4 border-[#7A1424] text-white mt-16 font-sans">
+    <footer className="bg-[#121212] border-t-2 border-[#7A1424] text-[#EAEAEA] mt-16 font-sans">
       <div className="max-w-7xl mx-auto px-6 py-14 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-10">
         {/* BRAND */}
         <div>
