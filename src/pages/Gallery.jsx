@@ -72,24 +72,24 @@ export default function Gallery() {
   }, [viewer, nextImage, prevImage]);
 
   return (
-    <div className="min-h-screen bg-transparent text-[#111827] font-sans antialiased selection:bg-[#7A1424] selection:text-white flex flex-col">
+    <div className="min-h-screen bg-[#FAF9F6] dark:bg-[#121212] text-[#1A1A1A] dark:text-[#EAEAEA] font-sans antialiased selection:bg-[#7A1424] selection:text-white flex flex-col">
       <Navbar />
 
       <main className="max-w-7xl mx-auto px-3.5 sm:px-6 py-6 sm:py-12 flex-1 w-full">
-        <header className="mb-8 sm:mb-12 border-b-[3px] border-[#20232A] pb-6 sm:pb-8 flex flex-col md:flex-row md:items-end justify-between gap-4 sm:gap-6">
+        <header className="mb-8 sm:mb-12 border-b border-[#1A1A1A] dark:border-[#EAEAEA] pb-6 sm:pb-8 flex flex-col md:flex-row md:items-end justify-between gap-4 sm:gap-6">
           <div>
-            <p className="text-[11px] sm:text-xs font-bold uppercase tracking-[0.2em] text-[#7A1424] mb-2 sm:mb-3">
+            <p className="font-mono text-xs font-bold uppercase tracking-wider text-[#7A1424] dark:text-[#E06C75] mb-2 sm:mb-3">
               Photojournalism &amp; Campus Visuals
             </p>
-            <h1 className="text-3xl sm:text-5xl md:text-7xl font-serif font-black uppercase tracking-tighter text-[#7A1424]">
+            <h1 className="text-3xl sm:text-5xl md:text-6xl font-serif font-black tracking-tight text-[#1A1A1A] dark:text-[#EAEAEA]">
               Gallery
             </h1>
           </div>
 
-          <div className="relative w-full md:w-64 group">
+          <div className="relative w-full md:w-72 group">
             <Search
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-[#7A1424] transition-colors"
-              size={15}
+              className="absolute left-0 top-1/2 -translate-y-1/2 text-[#76726B] dark:text-[#A3A3A3] group-focus-within:text-[#7A1424] transition-colors"
+              size={16}
             />
             <input
               type="text"
@@ -97,7 +97,7 @@ export default function Gallery() {
               placeholder="Search albums..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full min-h-[42px] bg-white border border-gray-300 rounded-none py-2 pl-9 pr-4 text-sm sm:text-xs font-medium outline-none focus:border-red-900 focus:ring-1 focus:ring-red-900 transition-colors"
+              className="w-full min-h-[42px] bg-transparent border-b-2 border-[#E5E2DC] dark:border-[#2A2A2A] py-2 pl-6 pr-4 text-sm font-serif text-[#1A1A1A] dark:text-[#EAEAEA] placeholder:text-[#76726B] outline-none focus:border-[#7A1424] transition-colors"
             />
           </div>
         </header>
@@ -105,7 +105,7 @@ export default function Gallery() {
         {loading ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 animate-pulse">
             {[1, 2, 3].map((i) => (
-              <div key={i} className="h-72 bg-gray-200 border border-gray-300" />
+              <div key={i} className="h-72 bg-neutral-200 dark:bg-neutral-800 border border-[#E5E2DC] dark:border-[#2A2A2A]" />
             ))}
           </div>
         ) : (
@@ -118,38 +118,38 @@ export default function Gallery() {
               return (
                 <article
                   key={album.id}
-                  className="group cursor-pointer border-2 border-gray-200 bg-white hover:border-[#20232A] hover:shadow-[4px_4px_0px_0px_rgba(122,20,36,1)] transition-all flex flex-col"
+                  className="group cursor-pointer border border-[#E5E2DC] dark:border-[#2A2A2A] bg-white dark:bg-[#1E1E1E] hover:border-[#7A1424] dark:hover:border-[#E06C75] hover:-translate-y-1 transition-all duration-300 flex flex-col"
                   onClick={() => openAlbum(album)}
                 >
-                  <div className="aspect-[4/3] relative overflow-hidden bg-gray-100 border-b-2 border-gray-200 group-hover:border-[#20232A] transition-colors">
+                  <div className="aspect-[4/3] relative overflow-hidden bg-[#1A1A1A] border-b border-[#E5E2DC] dark:border-[#2A2A2A]">
                     {coverImage ? (
                       <SmartImage
                         src={coverImage}
                         mode="card"
-                        fit="auto"
-                        containerClassName="w-full h-full"
-                        className="transition-transform duration-700 group-hover:scale-105"
+                        fit="cover"
+                        containerClassName="w-full h-full bg-[#1A1A1A]"
+                        className="w-full h-full object-cover object-center transition-transform duration-300 group-hover:scale-[1.02]"
                         alt={album.title}
                         fallbackLabel="Album Cover"
                         fallbackIcon={Images}
                       />
                     ) : (
-                      <div className="w-full h-full flex items-center justify-center text-gray-400">
+                      <div className="w-full h-full flex items-center justify-center text-[#76726B]">
                         <Images size={32} />
                       </div>
                     )}
 
-                    <div className="absolute bottom-0 right-0 bg-[#7A1424] px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-white border-t border-l border-[#5B0E1A] flex items-center gap-1.5">
+                    <div className="absolute bottom-0 right-0 bg-[#7A1424] px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-white flex items-center gap-1.5">
                       <Images size={11} />
                       {imageCount} {imageCount === 1 ? "Photo" : "Photos"}
                     </div>
                   </div>
 
-                  <div className="p-6 flex flex-col flex-1">
-                    <span className="block text-[11px] font-bold uppercase tracking-wider text-gray-500 mb-2 group-hover:text-amber-800 transition-colors">
+                  <div className="p-5 flex flex-col flex-1">
+                    <span className="block font-mono text-[11px] uppercase tracking-wider text-[#76726B] dark:text-[#A3A3A3] mb-1.5">
                       {formatDate(album.created_at)}
                     </span>
-                    <h2 className="text-xl font-serif font-black tracking-tight leading-snug group-hover:text-[#7A1424] transition-colors text-gray-900">
+                    <h2 className="text-xl font-serif font-bold tracking-tight leading-snug group-hover:text-[#7A1424] dark:group-hover:text-[#E06C75] transition-colors text-[#1A1A1A] dark:text-[#EAEAEA]">
                       {album.title}
                     </h2>
                   </div>

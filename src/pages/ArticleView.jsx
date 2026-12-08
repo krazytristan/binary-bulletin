@@ -116,7 +116,6 @@ export default function ArticleView() {
   const [copied, setCopied] = useState(false);
   const [lightboxImage, setLightboxImage] = useState(null);
   const [readProgress, setReadProgress] = useState(0);
-  const fontSizeClass = "text-base sm:text-[17px] leading-[1.85]";
 
   const [correctionModalOpen, setCorrectionModalOpen] = useState(false);
   const [correctionForm, setCorrectionForm] = useState({
@@ -433,10 +432,10 @@ export default function ArticleView() {
 
   return (
     <div className="min-h-screen bg-[#FAF9F6] dark:bg-[#121212] text-[#1A1A1A] dark:text-[#EAEAEA] font-sans flex flex-col">
-      {/* READING PROGRESS INDICATOR */}
-      <div className="fixed top-0 left-0 right-0 h-1 bg-transparent z-[60] pointer-events-none">
+      {/* STICKY 2PX READING PROGRESS INDICATOR */}
+      <div className="fixed top-0 left-0 right-0 h-0.5 bg-transparent z-[60] pointer-events-none">
         <div
-          className="h-full bg-[#A52A36] transition-[width] duration-100"
+          className="h-full bg-[#7A1424] transition-[width] duration-100"
           style={{ width: `${readProgress}%` }}
         />
       </div>
@@ -499,23 +498,31 @@ export default function ArticleView() {
               </div>
 
               {/* HEADLINE & SUBHEADLINE */}
-              <header className="space-y-4 border-b border-gray-200 pb-6">
-                <h1 className="font-serif font-black text-2xl sm:text-4xl lg:text-5xl text-[#20232A] leading-[1.14] tracking-tight break-words">
+              <header className="space-y-4 border-b border-[#E5E2DC] dark:border-[#2A2A2A] pb-6">
+                <h1 className="font-serif font-black text-3xl md:text-5xl text-[#1A1A1A] dark:text-[#EAEAEA] leading-tight tracking-tight break-words">
                   {cleanEditorialText(article.title)}
                 </h1>
                 {validDeck && (
-                  <p className="font-serif text-base sm:text-xl text-gray-600 leading-relaxed break-words">
+                  <p className="font-serif text-lg sm:text-xl text-[#4A4742] dark:text-[#B5B5B5] leading-relaxed break-words">
                     {validDeck}
                   </p>
                 )}
 
-                <div className="flex flex-wrap items-center justify-between gap-4 pt-2 text-xs text-gray-600">
-                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+                <div className="flex flex-wrap items-center justify-between gap-4 pt-3 font-mono text-xs text-[#76726B] dark:text-[#A3A3A3]">
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
                     <Link
                       to={`/author/${encodeURIComponent(article.author_name || "Editorial Staff")}`}
-                      className="inline-flex items-center gap-1.5 font-bold text-[#20232A] hover:text-[#7A1424]"
+                      className="inline-flex items-center gap-2 font-bold text-[#1A1A1A] dark:text-[#EAEAEA] hover:text-[#7A1424] dark:hover:text-[#E06C75]"
                     >
-                      <User size={13} className="text-[#7A1424]" />
+                      {authorBio?.photo_url ? (
+                        <img
+                          src={authorBio.photo_url}
+                          alt={article.author_name}
+                          className="w-6 h-6 rounded-full object-cover border border-[#E5E2DC] dark:border-[#2A2A2A]"
+                        />
+                      ) : (
+                        <User size={13} className="text-[#7A1424] dark:text-[#E06C75]" />
+                      )}
                       {article.author_name || "Editorial Staff"}
                     </Link>
                     <span>Published {formatDate(article.published_at || article.created_at)}</span>
@@ -532,16 +539,16 @@ export default function ArticleView() {
                     <button
                       type="button"
                       onClick={handleCopyLink}
-                      className="inline-flex items-center gap-1 px-2.5 py-1.5 border border-gray-300 text-[10px] font-bold uppercase tracking-wider hover:border-[#7A1424]"
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 border border-[#E5E2DC] dark:border-[#2A2A2A] text-[10px] font-bold uppercase tracking-wider text-[#1A1A1A] dark:text-[#EAEAEA] hover:border-[#7A1424] transition-colors"
                     >
-                      {copied ? <Check size={12} className="text-emerald-700" /> : <Share2 size={12} />}
+                      {copied ? <Check size={12} className="text-emerald-600" /> : <Share2 size={12} />}
                       {copied ? "Copied" : "Copy Link"}
                     </button>
                     <a
                       href={`https://www.facebook.com/sharer/sharer.php?u=${shareUrl}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="px-2.5 py-1.5 border border-gray-300 text-[10px] font-bold uppercase tracking-wider hover:border-[#7A1424]"
+                      className="px-2.5 py-1.5 border border-[#E5E2DC] dark:border-[#2A2A2A] text-[10px] font-bold uppercase tracking-wider text-[#1A1A1A] dark:text-[#EAEAEA] hover:border-[#7A1424] transition-colors"
                     >
                       Facebook
                     </a>
@@ -549,7 +556,7 @@ export default function ArticleView() {
                       href={`https://twitter.com/intent/tweet?url=${shareUrl}&text=${shareTitle}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="px-2.5 py-1.5 border border-gray-300 text-[10px] font-bold uppercase tracking-wider hover:border-[#7A1424]"
+                      className="px-2.5 py-1.5 border border-[#E5E2DC] dark:border-[#2A2A2A] text-[10px] font-bold uppercase tracking-wider text-[#1A1A1A] dark:text-[#EAEAEA] hover:border-[#7A1424] transition-colors"
                     >
                       X
                     </a>
@@ -605,18 +612,18 @@ export default function ArticleView() {
                 </blockquote>
               )}
 
-              {/* COMPLETE ARTICLE BODY (RESPONSIVE TWO-COLUMN ON LARGE SCREENS) */}
+              {/* DISTRACTION-FREE READING COLUMN (OPTIMAL 68CH MEASURE) */}
               {contentIsHtml ? (
                 <div
-                  className={`prose-editorial space-y-4 w-full lg:columns-2 lg:gap-8 font-sans ${fontSizeClass} text-[#20232A] break-words [&_h2]:font-serif [&_h2]:font-black [&_h2]:text-xl sm:[&_h2]:text-2xl [&_h2]:text-[#7A1424] [&_h2]:pt-4 [&_h2]:break-after-avoid [&_h3]:font-serif [&_h3]:font-bold [&_h3]:text-lg sm:[&_h3]:text-xl [&_h3]:break-after-avoid [&_blockquote]:border-l-4 [&_blockquote]:border-[#7A1424] [&_blockquote]:pl-4 [&_blockquote]:italic [&_blockquote]:font-serif [&_blockquote]:break-inside-avoid [&_figure]:break-inside-avoid [&_ul]:list-disc [&_ul]:ml-5 [&_ol]:list-decimal [&_ol]:ml-5 [&_a]:text-[#7A1424] [&_a]:underline [&_img]:max-w-full [&_img]:h-auto [&_img]:object-contain`}
+                  className="prose-editorial space-y-5 max-w-[68ch] mx-auto font-sans text-[18px] sm:text-[19px] leading-[1.75] text-[#1A1A1A] dark:text-[#EAEAEA] break-words [&_h2]:font-serif [&_h2]:font-black [&_h2]:text-2xl sm:[&_h2]:text-3xl [&_h2]:tracking-tight [&_h2]:text-[#7A1424] dark:[&_h2]:text-[#E06C75] [&_h2]:pt-5 [&_h3]:font-serif [&_h3]:font-bold [&_h3]:text-lg sm:[&_h3]:text-xl [&_blockquote]:border-l-4 [&_blockquote]:border-[#7A1424] [&_blockquote]:pl-5 [&_blockquote]:py-1 [&_blockquote]:italic [&_blockquote]:font-serif [&_blockquote]:text-xl [&_ul]:list-disc [&_ul]:ml-5 [&_ol]:list-decimal [&_ol]:ml-5 [&_a]:text-[#7A1424] dark:[&_a]:text-[#E06C75] [&_a]:underline [&_a]:underline-offset-4 [&_img]:max-w-full [&_img]:h-auto [&_img]:object-contain"
                   dangerouslySetInnerHTML={{ __html: sanitizedHtml }}
                 />
               ) : (
                 <div
-                  className={`space-y-5 w-full lg:columns-2 lg:gap-8 break-words ${
+                  className={`space-y-5 max-w-[68ch] mx-auto break-words ${
                     isLiterary
-                      ? "font-serif italic text-base sm:text-xl leading-[2.0] text-[#20232A] whitespace-pre-line bg-transparent/60 p-4 sm:p-8 border-l-4 border-[#7A1424]"
-                      : `font-sans ${fontSizeClass} text-[#20232A]`
+                      ? "font-serif italic text-lg sm:text-xl leading-[2.0] text-[#1A1A1A] dark:text-[#EAEAEA] whitespace-pre-line bg-[#FAF9F6] dark:bg-[#18181B] p-5 sm:p-8 border-l-4 border-[#7A1424]"
+                      : "font-sans text-[18px] sm:text-[19px] leading-[1.75] text-[#1A1A1A] dark:text-[#EAEAEA]"
                   }`}
                 >
                   {blocks.map((block, idx) => {
@@ -863,21 +870,21 @@ export default function ArticleView() {
           <aside className="lg:col-span-4 space-y-6 lg:sticky lg:top-20 no-print">
             {/* RELATED STORIES */}
             {related.length > 0 && (
-              <div className="glass-panel rounded-xl p-5">
-                <h2 className="font-serif font-black text-base uppercase tracking-wider text-[#20232A] border-b-2 border-[#7A1424] pb-2 mb-4 flex items-center gap-2">
-                  <BookOpen size={15} className="text-[#7A1424]" /> Related in {article.category}
+              <div className="bg-white dark:bg-[#1E1E1E] border border-[#E5E2DC] dark:border-[#2A2A2A] p-5">
+                <h2 className="font-mono text-xs font-bold uppercase tracking-wider text-[#1A1A1A] dark:text-[#EAEAEA] border-b border-[#7A1424] pb-2 mb-4 flex items-center gap-2">
+                  <BookOpen size={14} className="text-[#7A1424] dark:text-[#E06C75]" /> Related in {article.category}
                 </h2>
-                <div className="divide-y divide-gray-200">
+                <div className="divide-y divide-[#E5E2DC] dark:divide-[#2A2A2A]">
                   {related.map((rel) => (
                     <Link
                       key={rel.id}
                       to={`/article/${rel.slug || rel.id}`}
                       className="block py-3 first:pt-0 last:pb-0 group"
                     >
-                      <h3 className="font-serif font-bold text-sm text-[#20232A] group-hover:text-[#7A1424] leading-snug">
+                      <h3 className="font-serif font-bold tracking-tight text-sm text-[#1A1A1A] dark:text-[#EAEAEA] group-hover:text-[#7A1424] dark:group-hover:text-[#E06C75] leading-snug">
                         {cleanEditorialText(rel.title)}
                       </h3>
-                      <p className="text-[11px] text-gray-500 mt-1">
+                      <p className="font-mono text-[10px] text-[#76726B] dark:text-[#A3A3A3] mt-1">
                         {formatDate(rel.published_at || rel.created_at)}
                       </p>
                     </Link>
@@ -888,21 +895,21 @@ export default function ArticleView() {
 
             {/* MORE FROM AUTHOR */}
             {moreByAuthor.length > 0 && (
-              <div className="glass-panel rounded-xl p-5">
-                <h2 className="font-serif font-black text-base uppercase tracking-wider text-[#20232A] border-b-2 border-[#20232A] pb-2 mb-4">
+              <div className="bg-white dark:bg-[#1E1E1E] border border-[#E5E2DC] dark:border-[#2A2A2A] p-5">
+                <h2 className="font-mono text-xs font-bold uppercase tracking-wider text-[#1A1A1A] dark:text-[#EAEAEA] border-b border-[#1A1A1A] dark:border-[#EAEAEA] pb-2 mb-4">
                   More by {article.author_name}
                 </h2>
-                <div className="divide-y divide-gray-200">
+                <div className="divide-y divide-[#E5E2DC] dark:divide-[#2A2A2A]">
                   {moreByAuthor.map((item) => (
                     <Link
                       key={item.id}
                       to={`/article/${item.slug || item.id}`}
                       className="block py-3 first:pt-0 last:pb-0 group"
                     >
-                      <span className="text-[10px] font-bold uppercase tracking-widest text-[#7A1424]">
+                      <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#7A1424] dark:text-[#E06C75]">
                         {item.category}
                       </span>
-                      <h3 className="font-serif font-bold text-sm text-[#20232A] group-hover:text-[#7A1424] leading-snug">
+                      <h3 className="font-serif font-bold tracking-tight text-sm text-[#1A1A1A] dark:text-[#EAEAEA] group-hover:text-[#7A1424] dark:group-hover:text-[#E06C75] leading-snug">
                         {cleanEditorialText(item.title)}
                       </h3>
                     </Link>
@@ -913,19 +920,19 @@ export default function ArticleView() {
 
             {/* MOST READ / TRENDING */}
             {trending.length > 0 && (
-              <div className="glass-dark text-white p-5 rounded-xl">
-                <h2 className="font-serif font-black text-base uppercase tracking-wider border-b border-white/15 pb-2 mb-4 flex items-center gap-2">
-                  <TrendingUp size={15} className="text-[#A52A36]" /> Trending Campus Stories
+              <div className="bg-[#121212] text-[#EAEAEA] border border-[#2A2A2A] p-5">
+                <h2 className="font-mono text-xs font-bold uppercase tracking-wider border-b border-[#2A2A2A] pb-2 mb-4 flex items-center gap-2">
+                  <TrendingUp size={14} className="text-[#E06C75]" /> Trending Campus Stories
                 </h2>
                 <ol className="space-y-3">
                   {trending.map((t, idx) => (
                     <li key={t.id} className="flex items-start gap-3">
-                      <span className="font-serif font-black text-lg text-[#A52A36] leading-none">
+                      <span className="font-serif font-black text-lg text-[#E06C75] leading-none">
                         {idx + 1}
                       </span>
                       <Link
                         to={`/article/${t.slug || t.id}`}
-                        className="font-serif font-bold text-sm text-white hover:text-gray-300 leading-snug"
+                        className="font-serif font-bold tracking-tight text-sm text-[#EAEAEA] hover:text-white hover:underline underline-offset-4 leading-snug"
                       >
                         {cleanEditorialText(t.title)}
                       </Link>

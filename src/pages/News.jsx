@@ -37,6 +37,7 @@ export default function News() {
   const [dbCategories, setDbCategories] = useState([]);
   const [search, setSearch] = useState(searchParams.get("q") || "");
   const [category, setCategory] = useState(searchParams.get("category") || "All");
+  const [sortBy, setSortBy] = useState("newest");
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [loading, setLoading] = useState(true);
   const [showScrollTop, setShowScrollTop] = useState(false);
@@ -119,7 +120,7 @@ export default function News() {
   const filtered = useMemo(() => {
     const term = search.trim().toLowerCase();
     const catLower = category.toLowerCase();
-    return articles.filter((a) => {
+    const list = articles.filter((a) => {
       const matchesSearch =
         !term ||
         a.title?.toLowerCase().includes(term) ||
@@ -136,7 +137,11 @@ export default function News() {
         (catLower === "feature" && itemCat === "features");
       return matchesSearch && matchesCategory;
     });
-  }, [articles, search, category]);
+    if (sortBy === "views") {
+      return [...list].sort((a, b) => (Number(b.views) || 0) - (Number(a.views) || 0));
+    }
+    return list;
+  }, [articles, search, category, sortBy]);
 
   const paginated = useMemo(() => filtered.slice(0, visibleCount), [filtered, visibleCount]);
   const hasMore = filtered.length > visibleCount;
@@ -190,61 +195,153 @@ export default function News() {
             {category === "All" ? "News & Archive" : category}
           </h1>
 
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 sm:gap-6">
-            <div className="flex items-center gap-4 sm:gap-5 overflow-x-auto no-scrollbar pb-1 whitespace-nowrap -mx-3.5 px-3.5 md:mx-0 md:px-0">
-              {categoryTabs.map((cat) => (
-                <button
-                  key={cat}
-                  type="button"
-                  onClick={() => handleSelectCategory(cat)}
-                  className={`min-h-[40px] flex items-center text-xs font-bold uppercase tracking-widest transition-colors shrink-0 pb-1 ${
-                    category.toLowerCase() === cat.toLowerCase()
-                      ? "text-[#7A1424] border-b-2 border-[#7A1424]"
-                      : "text-gray-500 hover:text-[#7A1424]"
-                  }`}
-                >
-                  {cat}
-                </button>
-              ))}
-            </div>
-
-            <div className="relative w-full md:w-64 group">
+          {/* EDITORIAL SEARCH BAR & SORT */}
+          <div className="mt-4 mb-5 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div className="relative flex-1 max-w-2xl group">
               <Search
-                className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-[#7A1424] transition-colors"
-                size={15}
+                className="absolute left-0 top-1/2 -translate-y-1/2 text-[#76726B] dark:text-[#A3A3A3] group-focus-within:text-[#7A1424] transition-colors"
+                size={18}
               />
               <input
                 type="text"
                 aria-label="Search news and archive"
-                placeholder="Search title, author, topic..."
+                placeholder="Search stories, authors, or topics..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="w-full min-h-[42px] bg-white border border-gray-300 rounded-none py-2 pl-9 pr-4 text-sm sm:text-xs font-medium outline-none focus:border-[#7A1424] transition-colors"
+                className="w-full bg-transparent border-b-2 border-[#E5E2DC] dark:border-[#2A2A2A] py-2.5 pl-7 pr-4 text-base sm:text-lg font-serif text-[#1A1A1A] dark:text-[#EAEAEA] placeholder:text-[#76726B]/70 outline-none focus:border-[#7A1424] transition-colors"
               />
             </div>
+
+            <div className="flex items-center gap-3 shrink-0">
+              <span className="font-mono text-xs text-[#76726B] dark:text-[#A3A3A3] tabular-nums">
+                Showing {filtered.length} {filtered.length === 1 ? "result" : "results"}
+                {search.trim() ? ` for "${search.trim()}"` : ""}
+              </span>
+              <div className="inline-flex border border-[#E5E2DC] dark:border-[#2A2A2A] bg-white dark:bg-[#1E1E1E]">
+                <button
+                  type="button"
+                  onClick={() => setSortBy("newest")}
+                  className={`px-2.5 py-1.5 font-mono text-[10px] uppercase tracking-wider transition-colors ${
+                    sortBy === "newest"
+                      ? "bg-[#7A1424] text-white font-bold"
+                      : "text-[#76726B] dark:text-[#A3A3A3] hover:text-[#1A1A1A] dark:hover:text-white"
+                  }`}
+                >
+                  Newest
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSortBy("views")}
+                  className={`px-2.5 py-1.5 font-mono text-[10px] uppercase tracking-wider transition-colors ${
+                    sortBy === "views"
+                      ? "bg-[#7A1424] text-white font-bold"
+                      : "text-[#76726B] dark:text-[#A3A3A3] hover:text-[#1A1A1A] dark:hover:text-white"
+                  }`}
+                >
+                  Most Read
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-4 sm:gap-5 overflow-x-auto no-scrollbar pb-1 whitespace-nowrap -mx-3.5 px-3.5 md:mx-0 md:px-0">
+            {categoryTabs.map((cat) => (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => handleSelectCategory(cat)}
+                className={`min-h-[38px] flex items-center font-mono text-xs uppercase tracking-wider transition-colors shrink-0 pb-1 ${
+                  category.toLowerCase() === cat.toLowerCase()
+                    ? "text-[#7A1424] dark:text-[#E06C75] font-bold border-b-2 border-[#7A1424]"
+                    : "text-[#76726B] dark:text-[#A3A3A3] hover:text-[#7A1424]"
+                }`}
+              >
+                {cat}
+              </button>
+            ))}
           </div>
         </header>
 
         {loading ? (
           <div className="animate-pulse space-y-8">
-            <div className="h-[320px] bg-gray-200" />
+            <div className="h-[320px] bg-neutral-200 dark:bg-neutral-800" />
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
               {[1, 2, 3].map((i) => (
-                <div key={i} className="h-64 bg-gray-200" />
+                <div key={i} className="h-64 bg-neutral-200 dark:bg-neutral-800" />
               ))}
             </div>
           </div>
         ) : filtered.length === 0 ? (
-          <div className="text-center py-16 px-6 border-2 border-[#20232A] bg-white space-y-3">
-            <BookOpen size={32} className="mx-auto text-[#7A1424]/60" />
-            <h2 className="font-serif font-bold text-xl text-[#20232A]">
-              No Published {category === "All" ? "Articles" : category} Yet
+          <div className="text-center py-16 px-6 border border-[#E5E2DC] dark:border-[#2A2A2A] bg-white dark:bg-[#1E1E1E] space-y-4">
+            <BookOpen size={32} className="mx-auto text-[#7A1424]/70" />
+            <h2 className="font-serif font-bold text-2xl text-[#1A1A1A] dark:text-[#EAEAEA]">
+              No Published {category === "All" ? "Articles" : category} Matched
             </h2>
-            <p className="text-sm font-serif text-gray-600 max-w-md mx-auto">
+            <p className="text-sm font-serif text-[#4A4742] dark:text-[#B5B5B5] max-w-md mx-auto leading-relaxed">
               {search
-                ? `No published articles matched "${search}".`
+                ? `No published articles matched "${search}". Try clearing your search or exploring one of the sections below.`
                 : `Approved and published articles in the ${category} section will appear here automatically once cleared by the Editorial Board.`}
             </p>
+            <div className="flex flex-wrap justify-center gap-2 pt-2">
+              {["All", "News", "Features", "Opinion", "Sports"].map((sug) => (
+                <button
+                  key={sug}
+                  type="button"
+                  onClick={() => {
+                    setSearch("");
+                    handleSelectCategory(sug);
+                  }}
+                  className="px-3 py-1.5 border border-[#E5E2DC] dark:border-[#2A2A2A] font-mono text-xs uppercase tracking-wider text-[#1A1A1A] dark:text-[#EAEAEA] hover:border-[#7A1424] hover:text-[#7A1424] transition-colors"
+                >
+                  {sug}
+                </button>
+              ))}
+            </div>
+          </div>
+        ) : search.trim() ? (
+          /* --- SCANNABLE HORIZONTAL SEARCH RESULTS FEED --- */
+          <div className="max-w-4xl divide-y divide-[#E5E2DC] dark:divide-[#2A2A2A] border-y border-[#E5E2DC] dark:border-[#2A2A2A]">
+            {paginated.map((a) => (
+              <article key={a.id} className="py-6 flex flex-col sm:flex-row gap-5 items-start group">
+                <Link
+                  to={`/article/${a.slug || a.id}`}
+                  className="w-full sm:w-56 aspect-[16/10] bg-[#1A1A1A] border border-[#E5E2DC] dark:border-[#2A2A2A] overflow-hidden shrink-0"
+                >
+                  {a.image_url ? (
+                    <SmartImage
+                      src={a.image_url}
+                      mode="card"
+                      fit="cover"
+                      containerClassName="w-full h-full bg-[#1A1A1A]"
+                      className="w-full h-full object-cover object-center group-hover:scale-[1.02] transition-transform duration-300"
+                      alt={a.title}
+                      fallbackLabel={a.category}
+                    />
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center bg-[#FAF9F6] dark:bg-[#1E1E1E] text-[#7A1424]/40">
+                      <Newspaper size={26} />
+                    </div>
+                  )}
+                </Link>
+                <div className="flex-1 min-w-0 space-y-2">
+                  <div className="flex items-center gap-3 font-mono text-[11px] uppercase tracking-wider">
+                    <span className="text-[#7A1424] dark:text-[#E06C75] font-bold">{a.category}</span>
+                    <span className="text-[#76726B] dark:text-[#A3A3A3]">{formatDate(a.published_at || a.created_at)}</span>
+                  </div>
+                  <Link to={`/article/${a.slug || a.id}`}>
+                    <h2 className="font-serif font-bold tracking-tight text-xl sm:text-2xl text-[#1A1A1A] dark:text-[#EAEAEA] group-hover:text-[#7A1424] dark:group-hover:text-[#E06C75] leading-snug">
+                      {cleanEditorialText(a.title)}
+                    </h2>
+                  </Link>
+                  <p className="text-sm text-[#4A4742] dark:text-[#B5B5B5] leading-relaxed line-clamp-2">
+                    {getSummary(a)}
+                  </p>
+                  <p className="font-mono text-[11px] text-[#76726B] dark:text-[#A3A3A3]">
+                    By {a.author_name || "Editorial Staff"} &bull; {estimateReadingTime(a.content)}
+                  </p>
+                </div>
+              </article>
+            ))}
           </div>
         ) : isLiteraryMode ? (
           /* --- LITERARY MAGAZINE FOLIO LAYOUT --- */
