@@ -89,54 +89,132 @@ export default function About() {
   ];
 
   return (
-    <div className="min-h-screen bg-transparent text-[#111827] font-sans antialiased selection:bg-[#7A1424] selection:text-white flex flex-col">
+    <div className="min-h-screen bg-[#FAF9F6] dark:bg-[#121212] text-[#1A1A1A] dark:text-[#EAEAEA] font-sans antialiased selection:bg-[#7A1424] selection:text-white flex flex-col">
       <Navbar />
 
-      <main className="max-w-4xl mx-auto px-3.5 sm:px-6 py-8 sm:py-12 md:py-20 flex-1 w-full">
-        <header className="mb-10 sm:mb-14 text-center">
-          <p className="text-[11px] sm:text-xs font-bold uppercase tracking-[0.2em] text-[#7A1424] mb-3 sm:mb-4">
-            {PUBLICATION.institution}
+      <main className="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-16 flex-1 w-full">
+        {/* EDITORIAL STATEMENT HERO */}
+        <header className="mb-12 border-b border-[#1A1A1A] dark:border-[#EAEAEA] pb-8 sm:pb-10">
+          <p className="font-mono text-xs font-bold uppercase tracking-wider text-[#7A1424] dark:text-[#E06C75] mb-3">
+            About The Publication &bull; {PUBLICATION.institution}
           </p>
-          <h1 className="text-3xl sm:text-5xl md:text-7xl font-serif font-black uppercase tracking-tighter mb-5 sm:mb-6 text-[#7A1424]">
-            Masthead &amp; Charter
+          <h1 className="text-4xl md:text-5xl font-serif font-black tracking-tight text-[#1A1A1A] dark:text-[#EAEAEA] leading-[1.1] max-w-4xl">
+            Independent, student-led campus journalism committed to accuracy and public accountability.
           </h1>
-          <div className="w-24 h-[3px] bg-[#7A1424] mx-auto"></div>
         </header>
 
         {loading ? (
-          <div className="text-center font-serif italic text-gray-500 py-12">
+          <div className="text-center font-serif italic text-[#76726B] dark:text-[#A3A3A3] py-12">
             Retrieving publication records...
           </div>
         ) : (
-          <div className="space-y-20">
-            {/* MISSION */}
-            <section className="text-center">
-              <h2 className="text-2xl font-serif font-black uppercase mb-6 text-[#7A1424]">
-                Editorial Mission
-              </h2>
-              <blockquote className="text-lg md:text-xl font-serif text-gray-700 leading-relaxed italic max-w-2xl mx-auto border-l-4 border-[#7A1424] pl-6 text-left bg-white p-6 border border-gray-200">
-                &ldquo;
-                {missionOverride ||
-                  "To empower the AMA Computer College Lipa Campus community through accurate, timely, and responsible journalism. We are committed to upholding editorial integrity and providing a credible digital platform where student voices resonate with clarity and purpose."}
-                &rdquo;
-              </blockquote>
+          <div className="space-y-16">
+            {/* 2-COLUMN ASYMMETRIC SPLIT: MISSION & FOUNDING STORY + KEY FACTS SIDEBAR */}
+            <section className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+              <div className="lg:col-span-7 space-y-8 max-w-[65ch]">
+                <div>
+                  <h2 className="font-mono text-xs font-bold uppercase tracking-wider text-[#7A1424] dark:text-[#E06C75] mb-3">
+                    Editorial Mission
+                  </h2>
+                  <blockquote className="text-lg sm:text-xl font-serif text-[#1A1A1A] dark:text-[#EAEAEA] leading-relaxed italic border-l-4 border-[#7A1424] pl-5 py-1">
+                    &ldquo;
+                    {missionOverride ||
+                      "To empower the AMA Computer College Lipa Campus community through accurate, timely, and responsible journalism. We are committed to upholding editorial integrity and providing a credible digital platform where student voices resonate with clarity and purpose."}
+                    &rdquo;
+                  </blockquote>
+                </div>
+
+                <div className="space-y-6 pt-6 border-t border-[#E5E2DC] dark:border-[#2A2A2A]">
+                  <h2 className="font-mono text-xs font-bold uppercase tracking-wider text-[#7A1424] dark:text-[#E06C75]">
+                    Founding Story &amp; Institutional Record
+                  </h2>
+                  <div className="border-l-2 border-[#7A1424]/50 pl-5 space-y-6">
+                    <div>
+                      <div className="font-mono text-[11px] uppercase tracking-wider text-[#76726B] dark:text-[#A3A3A3] mb-1">
+                        January 2025
+                      </div>
+                      <h3 className="text-xl font-serif font-bold tracking-tight mb-1.5 text-[#1A1A1A] dark:text-[#EAEAEA]">
+                        Founding of The Binary Bulletin
+                      </h3>
+                      <p className="text-sm sm:text-base text-[#4A4742] dark:text-[#B5B5B5] leading-relaxed">
+                        The Binary Bulletin was established as the official student publication of {PUBLICATION.institution}, forming a student-led newsroom dedicated to credible campus reporting and academic integrity.
+                      </p>
+                    </div>
+                    <div>
+                      <div className="font-mono text-[11px] uppercase tracking-wider text-[#76726B] dark:text-[#A3A3A3] mb-1">
+                        January 2026
+                      </div>
+                      <h3 className="text-xl font-serif font-bold tracking-tight mb-1.5 text-[#1A1A1A] dark:text-[#EAEAEA]">
+                        Digital Newsroom Launch
+                      </h3>
+                      <p className="text-sm sm:text-base text-[#4A4742] dark:text-[#B5B5B5] leading-relaxed">
+                        The publication transitioned to a unified digital newsroom and archive platform, enabling timely campus bulletins, multimedia reporting, and direct engagement with students across the campus community.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* KEY FACTS & ARCHIVE INDEX SIDEBAR */}
+              <aside className="lg:col-span-5 bg-white dark:bg-[#1E1E1E] border border-[#E5E2DC] dark:border-[#2A2A2A] divide-y divide-[#E5E2DC] dark:divide-[#2A2A2A]">
+                <div className="p-5">
+                  <p className="font-mono text-xs font-bold uppercase tracking-wider text-[#7A1424] dark:text-[#E06C75]">
+                    Publication Key Facts
+                  </p>
+                </div>
+                <div className="p-5 flex items-baseline justify-between gap-4">
+                  <span className="font-mono text-xs uppercase tracking-wider text-[#76726B] dark:text-[#A3A3A3]">Founding Year</span>
+                  <span className="font-serif font-bold text-base text-[#1A1A1A] dark:text-[#EAEAEA]">January 2025</span>
+                </div>
+                <div className="p-5 flex items-baseline justify-between gap-4">
+                  <span className="font-mono text-xs uppercase tracking-wider text-[#76726B] dark:text-[#A3A3A3]">Campus</span>
+                  <span className="font-serif font-bold text-base text-[#1A1A1A] dark:text-[#EAEAEA] text-right">{PUBLICATION.location}</span>
+                </div>
+                <div className="p-5 flex items-baseline justify-between gap-4">
+                  <span className="font-mono text-xs uppercase tracking-wider text-[#76726B] dark:text-[#A3A3A3]">Frequency</span>
+                  <span className="font-serif font-bold text-base text-[#1A1A1A] dark:text-[#EAEAEA] text-right">Continuous Digital &amp; Print</span>
+                </div>
+                <div className="p-5">
+                  <p className="font-mono text-[10px] uppercase tracking-wider text-[#76726B] dark:text-[#A3A3A3] mb-3">
+                    Live Published Archive Index
+                  </p>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <div className="font-mono text-2xl font-bold text-[#7A1424] dark:text-[#E06C75] tabular-nums">{counts.articles}</div>
+                      <div className="font-mono text-[10px] uppercase tracking-wider text-[#76726B] dark:text-[#A3A3A3]">Articles</div>
+                    </div>
+                    <div>
+                      <div className="font-mono text-2xl font-bold text-[#7A1424] dark:text-[#E06C75] tabular-nums">{counts.announcements}</div>
+                      <div className="font-mono text-[10px] uppercase tracking-wider text-[#76726B] dark:text-[#A3A3A3]">Bulletins</div>
+                    </div>
+                    <div>
+                      <div className="font-mono text-2xl font-bold text-[#7A1424] dark:text-[#E06C75] tabular-nums">{counts.events}</div>
+                      <div className="font-mono text-[10px] uppercase tracking-wider text-[#76726B] dark:text-[#A3A3A3]">Events</div>
+                    </div>
+                    <div>
+                      <div className="font-mono text-2xl font-bold text-[#7A1424] dark:text-[#E06C75] tabular-nums">{counts.albums}</div>
+                      <div className="font-mono text-[10px] uppercase tracking-wider text-[#76726B] dark:text-[#A3A3A3]">Exhibits</div>
+                    </div>
+                  </div>
+                </div>
+              </aside>
             </section>
 
             {boardMembers.length > 0 && (
-              <section>
-                <h2 className="text-xs font-bold uppercase tracking-[0.2em] text-[#7A1424] mb-6 text-center flex items-center justify-center gap-2">
+              <section className="pt-8 border-t border-[#E5E2DC] dark:border-[#2A2A2A]">
+                <h2 className="font-mono text-xs font-bold uppercase tracking-wider text-[#7A1424] dark:text-[#E06C75] mb-6 flex items-center gap-2">
                   <Users size={15} /> Editorial Board
                 </h2>
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 max-w-3xl mx-auto">
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
                   {boardMembers.map((member, idx) => (
                     <div
                       key={idx}
-                      className="glass-card rounded-xl p-4 text-center"
+                      className="bg-white dark:bg-[#1E1E1E] border border-[#E5E2DC] dark:border-[#2A2A2A] p-4"
                     >
-                      <p className="font-serif font-bold text-[#7A1424] text-base">
+                      <p className="font-serif font-bold text-[#1A1A1A] dark:text-[#EAEAEA] text-base">
                         {member.name}
                       </p>
-                      <p className="text-[11px] font-bold uppercase tracking-wider text-[#7A1424] mt-1">
+                      <p className="font-mono text-[11px] uppercase tracking-wider text-[#7A1424] dark:text-[#E06C75] mt-1">
                         {member.position}
                       </p>
                     </div>
@@ -145,65 +223,24 @@ export default function About() {
               </section>
             )}
 
-            {/* LIVE ARCHIVE METRICS */}
-            <section>
-              <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#7A1424] mb-6 text-center">
-                Published Archive Index
-              </p>
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-6 py-10 border-y-[3px] border-[#20232A]">
-                <div className="text-center">
-                  <div className="text-4xl md:text-5xl font-serif font-black mb-2 text-[#7A1424]">
-                    {counts.articles}
-                  </div>
-                  <div className="text-[11px] font-bold uppercase tracking-widest text-amber-800">
-                    Articles &amp; Features
-                  </div>
-                </div>
-                <div className="text-center md:border-l border-gray-200">
-                  <div className="text-4xl md:text-5xl font-serif font-black mb-2 text-[#7A1424]">
-                    {counts.announcements}
-                  </div>
-                  <div className="text-[11px] font-bold uppercase tracking-widest text-amber-800">
-                    Official Bulletins
-                  </div>
-                </div>
-                <div className="text-center md:border-l border-gray-200">
-                  <div className="text-4xl md:text-5xl font-serif font-black mb-2 text-[#7A1424]">
-                    {counts.events}
-                  </div>
-                  <div className="text-[11px] font-bold uppercase tracking-widest text-amber-800">
-                    Campus Events
-                  </div>
-                </div>
-                <div className="text-center md:border-l border-gray-200">
-                  <div className="text-4xl md:text-5xl font-serif font-black mb-2 text-[#7A1424]">
-                    {counts.albums}
-                  </div>
-                  <div className="text-[11px] font-bold uppercase tracking-widest text-amber-800">
-                    Photo Exhibits
-                  </div>
-                </div>
-              </div>
-            </section>
-
-            {/* EDITORIAL STANDARDS */}
-            <section>
-              <h2 className="text-xs font-bold uppercase tracking-[0.2em] text-[#7A1424] mb-8 text-center">
+            {/* EDITORIAL STANDARDS & ETHICS GRID */}
+            <section className="border-y border-[#E5E2DC] dark:border-[#2A2A2A] py-10">
+              <h2 className="font-mono text-xs font-bold uppercase tracking-wider text-[#7A1424] dark:text-[#E06C75] mb-8">
                 Journalistic &amp; Editorial Standards
               </h2>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {standards.map((item) => (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 lg:divide-x divide-[#E5E2DC] dark:divide-[#2A2A2A] gap-8 lg:gap-0">
+                {standards.map((item, idx) => (
                   <div
                     key={item.title}
-                    className="glass-panel rounded-xl p-6 shadow-[4px_4px_0px_0px_rgba(122,20,36,1)]"
+                    className={`${idx > 0 ? "lg:pl-6" : ""} ${idx < standards.length - 1 ? "lg:pr-6" : ""} space-y-2.5`}
                   >
-                    <div className="flex items-center gap-2.5 mb-3">
+                    <div className="flex items-center gap-2">
                       {item.icon}
-                      <h3 className="font-serif font-black text-lg text-[#7A1424]">
+                      <h3 className="font-serif font-bold tracking-tight text-lg text-[#1A1A1A] dark:text-[#EAEAEA]">
                         {item.title}
                       </h3>
                     </div>
-                    <p className="font-serif text-sm text-gray-700 leading-relaxed">
+                    <p className="text-sm text-[#4A4742] dark:text-[#B5B5B5] leading-relaxed">
                       {item.description}
                     </p>
                   </div>
@@ -211,45 +248,27 @@ export default function About() {
               </div>
             </section>
 
-            {/* HISTORICAL RECORD */}
-            <section>
-              <h2 className="text-xs font-bold uppercase tracking-[0.2em] text-[#7A1424] mb-8 text-center">
-                Institutional Record
-              </h2>
-              <div className="space-y-10 max-w-2xl mx-auto">
-                <div className="border-l-4 border-[#7A1424] pl-6">
-                  <div className="text-xs font-bold uppercase tracking-widest text-gray-500 mb-1.5">
-                    January 2025
-                  </div>
-                  <h3 className="text-xl font-serif font-black uppercase mb-2.5 text-[#7A1424]">
-                    Founding of The Binary Bulletin
-                  </h3>
-                  <p className="font-serif text-gray-700 leading-relaxed">
-                    The Binary Bulletin was established as the official student publication of {PUBLICATION.institution}, forming a student-led newsroom dedicated to credible campus reporting and academic integrity.
-                  </p>
-                </div>
-                <div className="border-l-4 border-[#7A1424] pl-6">
-                  <div className="text-xs font-bold uppercase tracking-widest text-gray-500 mb-1.5">
-                    January 2026
-                  </div>
-                  <h3 className="text-xl font-serif font-black uppercase mb-2.5 text-[#7A1424]">
-                    Digital Publication Launch
-                  </h3>
-                  <p className="font-serif text-gray-700 leading-relaxed">
-                    The publication transitioned to a unified digital newsroom and archive platform, enabling timely campus bulletins, multimedia reporting, and direct engagement with students across the campus community.
-                  </p>
-                </div>
+            {/* JOIN THE NEWSROOM BANNER */}
+            <section className="bg-[#121212] text-[#EAEAEA] border border-[#2A2A2A] p-6 sm:p-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+              <div className="space-y-2 max-w-2xl">
+                <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#E06C75]">
+                  Student Opportunities
+                </p>
+                <h2 className="font-serif font-black tracking-tight text-2xl sm:text-3xl text-white">
+                  Join The Binary Bulletin Newsroom
+                </h2>
+                <p className="text-sm text-[#B5B5B5] leading-relaxed">
+                  Open tracks for <strong className="text-white">Student Writers</strong>, <strong className="text-white">Photojournalists</strong>, <strong className="text-white">Graphic Artists</strong>, and <strong className="text-white">Web Developers</strong> at {PUBLICATION.shortInstitution}.
+                </p>
               </div>
-            </section>
-
-            {/* CTA */}
-            <section className="text-center pt-4">
-              <Link
-                to="/contact"
-                className="inline-block bg-[#7A1424] text-white px-8 py-3.5 text-xs font-bold uppercase tracking-widest hover:bg-[#A52A36] transition-colors"
-              >
-                Write to the Editorial Board
-              </Link>
+              <div className="flex flex-wrap gap-3 shrink-0">
+                <Link
+                  to="/contact"
+                  className="inline-block bg-[#7A1424] text-white px-6 py-3 font-mono text-xs font-bold uppercase tracking-wider hover:bg-[#A52A36] transition-colors"
+                >
+                  Apply / Contact Desk &rarr;
+                </Link>
+              </div>
             </section>
           </div>
         )}
