@@ -38,7 +38,7 @@ const STATUS_COLORS = {
 /**
  * Responsive SVG Line + Area Graph for Readership & Activity Trends.
  */
-function SvgLineChart({ data, valueLabel = "Views", stroke = "#7A1424" }) {
+function SvgLineChart({ data, valueLabel = "Views", stroke = "#7A1324" }) {
   const [hoverIdx, setHoverIdx] = useState(null);
 
   if (!data || data.length === 0) {
@@ -251,7 +251,7 @@ function SvgColumnChart({ data }) {
               y={padT + innerH - hPub}
               width={barW}
               height={Math.max(d.published > 0 ? 2 : 0, hPub)}
-              fill="#7A1424"
+              fill="#7A1324"
               opacity={hoverIdx === i ? 1 : 0.9}
             />
             <text x={cx} y={height - 10} textAnchor="middle" className="fill-gray-500 text-[9px] font-mono">
@@ -529,9 +529,9 @@ export default function Analytics() {
   return (
     <div className="space-y-6 print:space-y-4">
       {/* Unified Header */}
-      <div className="glass-panel rounded-xl p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4 print:pb-3">
+      <div className="bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-lg p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4 print:pb-3">
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#7A1424]">
+          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#7A1324]">
             Publication Intelligence &bull; Live Metrics
           </p>
           <h2 className="font-serif font-black text-2xl text-[#20232A] uppercase">
@@ -546,7 +546,7 @@ export default function Analytics() {
           <select
             value={range}
             onChange={(e) => setRange(e.target.value)}
-            className="px-3 py-2 text-xs glass-panel rounded-xl font-bold text-[#20232A]"
+            className="px-3 py-2 text-xs bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-lg font-bold text-[#20232A]"
           >
             {DATE_RANGES.map((r) => (
               <option key={r.id} value={r.id}>
@@ -566,7 +566,7 @@ export default function Analytics() {
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#7A1424] text-white text-xs font-bold uppercase tracking-wider hover:bg-[#A52A36]"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#7A1324] text-white text-xs font-bold uppercase tracking-wider hover:bg-[#A52A36]"
           >
             <Printer className="w-3.5 h-3.5" /> Print / PDF
           </button>
@@ -576,18 +576,18 @@ export default function Analytics() {
       {/* Top KPI Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-3.5">
         {[
-          { label: "Article Views", value: totalViews.toLocaleString(), sub: "Recorded on articles", icon: <Eye className="w-4 h-4 text-[#7A1424]" /> },
+          { label: "Article Views", value: totalViews.toLocaleString(), sub: "Recorded on articles", icon: <Eye className="w-4 h-4 text-[#7A1324]" /> },
           {
             label: "Page Visits",
             value: hasPageViewsTable ? filteredPageViews.length.toLocaleString() : "N/A",
             sub: hasPageViewsTable ? "Tracked reader sessions" : "Run migration 001",
-            icon: <TrendingUp className="w-4 h-4 text-[#7A1424]" />,
+            icon: <TrendingUp className="w-4 h-4 text-[#7A1324]" />,
           },
           { label: "Published Output", value: publishedArticles.length, sub: `Out of ${filteredArticles.length} articles`, icon: <FileText className="w-4 h-4 text-emerald-700" /> },
           { label: "Comments & Reactions", value: filteredComments.length + filteredReactions.length, sub: `${filteredComments.length} comments • ${filteredReactions.length} reactions`, icon: <Users className="w-4 h-4 text-indigo-700" /> },
           { label: "Avg Turnaround", value: avgTurnaroundHours !== null ? `${avgTurnaroundHours}h` : "N/A", sub: `Staff accounts: ${profiles.length}`, icon: <Clock className="w-4 h-4 text-amber-600" /> },
         ].map((kpi) => (
-          <div key={kpi.label} className="glass-panel rounded-xl p-4">
+          <div key={kpi.label} className="bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-lg p-4">
             <div className="flex items-center justify-between text-gray-500 mb-2">
               <span className="text-[10px] font-bold uppercase tracking-wider">{kpi.label}</span>
               {kpi.icon}
@@ -602,25 +602,25 @@ export default function Analytics() {
 
       {/* PRIMARY GRAPHS ROW: LINE GRAPH + MONTHLY COLUMN CHART */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <div className="glass-panel rounded-xl p-5">
+        <div className="bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-lg p-5">
           <div className="flex items-center justify-between mb-3 border-b border-gray-200 pb-2">
             <div>
               <h3 className="text-xs font-black uppercase tracking-wider text-[#20232A] flex items-center gap-1.5">
-                <Activity className="w-4 h-4 text-[#7A1424]" /> Readership Trend (Line Graph)
+                <Activity className="w-4 h-4 text-[#7A1324]" /> Readership Trend (Line Graph)
               </h3>
               <p className="text-[10px] text-gray-500">
                 {filteredPageViews.length > 0 ? "Daily tracked page visits" : "Article views by publication date"}
               </p>
             </div>
           </div>
-          <SvgLineChart data={readershipLineSeries} valueLabel="reads" stroke="#7A1424" />
+          <SvgLineChart data={readershipLineSeries} valueLabel="reads" stroke="#7A1324" />
         </div>
 
-        <div className="glass-panel rounded-xl p-5">
+        <div className="bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-lg p-5">
           <div className="flex items-center justify-between mb-3 border-b border-gray-200 pb-2">
             <div>
               <h3 className="text-xs font-black uppercase tracking-wider text-[#20232A] flex items-center gap-1.5">
-                <BarChart3 className="w-4 h-4 text-[#7A1424]" /> Monthly Output (Column Graph)
+                <BarChart3 className="w-4 h-4 text-[#7A1324]" /> Monthly Output (Column Graph)
               </h3>
               <p className="text-[10px] text-gray-500">Charcoal: Total Created &bull; Maroon: Published</p>
             </div>
@@ -631,19 +631,19 @@ export default function Analytics() {
 
       {/* SECONDARY GRAPHS ROW: STATUS DONUT + SECTION BAR CHART */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <div className="glass-panel rounded-xl p-5">
+        <div className="bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-lg p-5">
           <div className="flex items-center justify-between mb-4 border-b border-gray-200 pb-2">
             <h3 className="text-xs font-black uppercase tracking-wider text-[#20232A] flex items-center gap-1.5">
-              <PieChart className="w-4 h-4 text-[#7A1424]" /> Editorial Workflow Distribution
+              <PieChart className="w-4 h-4 text-[#7A1324]" /> Editorial Workflow Distribution
             </h3>
           </div>
           <SvgDonutChart segments={statusDonutSegments} />
         </div>
 
-        <div className="glass-panel rounded-xl p-5">
+        <div className="bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-lg p-5">
           <div className="flex items-center justify-between mb-4 border-b border-gray-200 pb-2">
             <h3 className="text-xs font-black uppercase tracking-wider text-[#20232A] flex items-center gap-1.5">
-              <BarChart3 className="w-4 h-4 text-[#7A1424]" /> Readership by Publication Section
+              <BarChart3 className="w-4 h-4 text-[#7A1324]" /> Readership by Publication Section
             </h3>
           </div>
           {popularCategories.length === 0 ? (
@@ -658,11 +658,11 @@ export default function Analytics() {
                       <span className="font-bold text-[#20232A]">
                         {c.category} ({c.articles} {c.articles === 1 ? "article" : "articles"})
                       </span>
-                      <span className="font-bold text-[#7A1424]">{c.views.toLocaleString()} views</span>
+                      <span className="font-bold text-[#7A1324]">{c.views.toLocaleString()} views</span>
                     </div>
                     <div className="h-2.5 bg-[#F5F3EF] border border-gray-200 overflow-hidden">
                       <div
-                        className="h-full bg-[#7A1424]"
+                        className="h-full bg-[#7A1324]"
                         style={{ width: `${c.views > 0 ? Math.max(5, pct) : 4}%` }}
                       />
                     </div>
@@ -676,7 +676,7 @@ export default function Analytics() {
 
       {/* TABLES: MOST-READ ARTICLES & CONTRIBUTOR PRODUCTIVITY */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <div className="glass-panel rounded-xl overflow-hidden">
+        <div className="bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-lg overflow-hidden">
           <div className="px-5 py-3.5 border-b-2 border-[#20232A] bg-[#F5F3EF]">
             <h3 className="text-xs font-black uppercase tracking-wider text-[#20232A]">Most-Read Articles</h3>
           </div>
@@ -694,7 +694,7 @@ export default function Analytics() {
                       {normalizeCategoryName(art.category)} &middot; {art.author_name || "Staff"}
                     </p>
                   </div>
-                  <span className="font-black text-[#7A1424] shrink-0">
+                  <span className="font-black text-[#7A1324] shrink-0">
                     {(Number(art.views) || 0).toLocaleString()} views
                   </span>
                 </div>
@@ -703,7 +703,7 @@ export default function Analytics() {
           </div>
         </div>
 
-        <div className="glass-panel rounded-xl overflow-hidden">
+        <div className="bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-lg overflow-hidden">
           <div className="px-5 py-3.5 border-b-2 border-[#20232A] bg-[#F5F3EF]">
             <h3 className="text-xs font-black uppercase tracking-wider text-[#20232A]">Contributor Productivity</h3>
           </div>
@@ -716,7 +716,7 @@ export default function Analytics() {
                     {c.total} total &middot; <span className="text-emerald-700 font-semibold">{c.published} published</span>
                   </p>
                 </div>
-                <span className="font-black text-[#7A1424] shrink-0">{c.views.toLocaleString()} views</span>
+                <span className="font-black text-[#7A1324] shrink-0">{c.views.toLocaleString()} views</span>
               </div>
             ))}
           </div>
@@ -737,7 +737,7 @@ export default function Analytics() {
                     <td className="py-2.5 px-4 font-bold text-[#20232A]">{c.author}</td>
                     <td className="py-2.5 px-3">{c.total}</td>
                     <td className="py-2.5 px-3 text-emerald-700 font-bold">{c.published}</td>
-                    <td className="py-2.5 px-4 text-right font-bold text-[#7A1424]">
+                    <td className="py-2.5 px-4 text-right font-bold text-[#7A1324]">
                       {c.views.toLocaleString()}
                     </td>
                   </tr>

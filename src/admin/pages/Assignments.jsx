@@ -37,7 +37,7 @@ const EMPTY_ASSIGNMENT = {
 
 const STATUS_BADGES = {
   assigned: "bg-slate-100 text-slate-800 border-slate-300",
-  in_progress: "bg-blue-100 text-[#7A1424] border-blue-300",
+  in_progress: "bg-blue-100 text-[#7A1324] border-blue-300",
   submitted: "bg-amber-100 text-amber-900 border-amber-300",
   revision_requested: "bg-orange-100 text-orange-900 border-orange-300",
   completed: "bg-emerald-100 text-emerald-900 border-emerald-300",
@@ -48,7 +48,7 @@ const PRIORITY_BADGES = {
   low: "bg-gray-100 text-gray-600 border-gray-300",
   normal: "bg-slate-100 text-slate-700 border-slate-300",
   high: "bg-amber-100 text-amber-900 border-amber-300",
-  urgent: "bg-[#7A1424] text-white border-[#7A1424]",
+  urgent: "bg-[#7A1324] text-white border-[#7A1324]",
 };
 
 export default function Assignments() {
@@ -371,13 +371,13 @@ export default function Assignments() {
 
   if (!tableReady) {
     return (
-      <div className="bg-white border-2 border-[#7A1424] p-8 max-w-2xl">
+      <div className="bg-white border-2 border-[#7A1324] p-8 max-w-2xl">
         <h2 className="font-serif font-black text-2xl text-[#20232A] uppercase mb-3">
           Editorial Assignments Setup Required
         </h2>
         <p className="text-sm text-gray-700 mb-4 leading-relaxed">
           Run the migration script{" "}
-          <code className="bg-[#F5F3EF] px-2 py-0.5 text-[#7A1424] font-mono text-xs">
+          <code className="bg-[#F5F3EF] px-2 py-0.5 text-[#7A1324] font-mono text-xs">
             client/supabase/migrations/003_comprehensive_newsroom_upgrade.sql
           </code>{" "}
           in your Supabase SQL Editor to enable the Editorial Assignments table and backend RLS policies.
@@ -392,7 +392,7 @@ export default function Assignments() {
         <div
           className={`p-3.5 border-2 text-xs font-bold uppercase tracking-wider flex items-center justify-between ${
             toast.type === "error"
-              ? "bg-red-50 border-[#A52A36] text-[#7A1424]"
+              ? "bg-red-50 border-[#A52A36] text-[#7A1324]"
               : "bg-emerald-50 border-emerald-700 text-emerald-900"
           }`}
         >
@@ -404,9 +404,9 @@ export default function Assignments() {
       )}
 
       {/* HEADER & ACTION */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 glass-panel rounded-xl p-5">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-lg p-5">
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#7A1424]">
+          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#7A1324]">
             Newsroom Desk &bull; Story Tracking
           </p>
           <h2 className="font-serif font-black text-2xl text-[#20232A] uppercase">
@@ -420,7 +420,7 @@ export default function Assignments() {
           <button
             type="button"
             onClick={openCreateModal}
-            className="inline-flex items-center justify-center gap-2 bg-[#7A1424] text-white px-5 py-3 text-xs font-bold uppercase tracking-widest hover:bg-[#A52A36] transition shrink-0"
+            className="inline-flex items-center justify-center gap-2 bg-[#7A1324] text-white px-5 py-3 text-xs font-bold uppercase tracking-widest hover:bg-[#A52A36] transition shrink-0"
           >
             <Plus size={16} /> New Assignment
           </button>
@@ -469,7 +469,7 @@ export default function Assignments() {
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
-          className="border-2 border-gray-300 bg-white px-3 py-2 text-xs font-bold uppercase text-[#20232A] outline-none focus:border-[#7A1424]"
+          className="border-2 border-gray-300 bg-white px-3 py-2 text-xs font-bold uppercase text-[#20232A] outline-none focus:border-[#7A1324]"
         >
           <option value="all">All Statuses</option>
           <option value="assigned">Assigned</option>
@@ -483,8 +483,8 @@ export default function Assignments() {
           onClick={() => setOnlyOverdue((p) => !p)}
           className={`px-3 py-2 text-xs font-bold uppercase border-2 transition ${
             onlyOverdue
-              ? "bg-[#7A1424] text-white border-[#7A1424]"
-              : "bg-white text-[#20232A] border-gray-300 hover:border-[#7A1424]"
+              ? "bg-[#7A1324] text-white border-[#7A1324]"
+              : "bg-white text-[#20232A] border-gray-300 hover:border-[#7A1324]"
           }`}
         >
           Overdue Only ({stats.overdue})
@@ -493,16 +493,16 @@ export default function Assignments() {
 
       {/* ASSIGNMENTS LIST */}
       {loading ? (
-        <div className="glass-panel rounded-xl p-10 text-center text-sm font-serif italic text-gray-500">
+        <div className="bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-lg p-10 text-center text-sm font-serif italic text-gray-500">
           Loading editorial assignments...
         </div>
       ) : filteredAssignments.length === 0 ? (
-        <div className="glass-panel rounded-xl p-10 text-center">
+        <div className="bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-lg p-10 text-center">
           <ClipboardList size={32} className="mx-auto text-gray-300 mb-3" />
           <p className="font-serif font-bold text-[#20232A]">No assignments match the current filter.</p>
         </div>
       ) : (
-        <div className="glass-panel rounded-xl overflow-hidden">
+        <div className="bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-lg overflow-hidden">
           {/* Mobile / Tablet Cards (<lg) */}
           <div className="lg:hidden divide-y divide-gray-200">
             {filteredAssignments.map((item) => {
@@ -524,7 +524,7 @@ export default function Assignments() {
                       {item.priority}
                     </span>
                     {overdue && (
-                      <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase px-2 py-0.5 bg-[#7A1424] text-white rounded">
+                      <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase px-2 py-0.5 bg-[#7A1324] text-white rounded">
                         <AlertTriangle size={10} /> Overdue
                       </span>
                     )}
@@ -544,7 +544,7 @@ export default function Assignments() {
                           setSubmitNotes(item.submission_notes || "");
                           setSubmitArticleId(item.article_id || "");
                         }}
-                        className="px-3 py-1.5 bg-[#7A1424] text-white text-[11px] font-bold uppercase rounded-lg"
+                        className="px-3 py-1.5 bg-[#7A1324] text-white text-[11px] font-bold uppercase rounded-lg"
                       >
                         Submit
                       </button>
@@ -601,12 +601,12 @@ export default function Assignments() {
                         <p className="font-serif font-bold text-sm text-[#20232A]">{item.title}</p>
                         <p className="text-[11px] text-gray-600 line-clamp-1 mt-0.5">{item.topic}</p>
                         {item.editor_feedback && (
-                          <p className="text-[10px] text-[#7A1424] mt-1 line-clamp-1">
+                          <p className="text-[10px] text-[#7A1324] mt-1 line-clamp-1">
                             Feedback: {item.editor_feedback}
                           </p>
                         )}
                       </td>
-                      <td className="py-3.5 px-4 font-bold text-[#7A1424] whitespace-nowrap">
+                      <td className="py-3.5 px-4 font-bold text-[#7A1324] whitespace-nowrap">
                         {item.section}
                       </td>
                       <td className="py-3.5 px-4 text-gray-700 whitespace-nowrap">
@@ -615,10 +615,10 @@ export default function Assignments() {
                       <td className="py-3.5 px-4 text-gray-700 whitespace-nowrap">
                         {item.editor_name || "Unassigned"}
                       </td>
-                      <td className={`py-3.5 px-4 whitespace-nowrap ${overdue ? "text-[#7A1424] font-bold" : "text-gray-600"}`}>
+                      <td className={`py-3.5 px-4 whitespace-nowrap ${overdue ? "text-[#7A1324] font-bold" : "text-gray-600"}`}>
                         {formatDate(item.deadline)}
                         {overdue && (
-                          <span className="ml-1.5 inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[9px] font-bold uppercase bg-[#7A1424] text-white rounded">
+                          <span className="ml-1.5 inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[9px] font-bold uppercase bg-[#7A1324] text-white rounded">
                             Overdue
                           </span>
                         )}
@@ -643,7 +643,7 @@ export default function Assignments() {
                                 setSubmitNotes(item.submission_notes || "");
                                 setSubmitArticleId(item.article_id || "");
                               }}
-                              className="px-2.5 py-1.5 bg-[#7A1424] text-white text-[10px] font-bold uppercase rounded-lg hover:bg-[#A52A36]"
+                              className="px-2.5 py-1.5 bg-[#7A1324] text-white text-[10px] font-bold uppercase rounded-lg hover:bg-[#A52A36]"
                             >
                               Submit
                             </button>
@@ -664,7 +664,7 @@ export default function Assignments() {
                               <button
                                 type="button"
                                 onClick={() => openEditModal(item)}
-                                className="p-1.5 border border-gray-300 rounded-lg text-[#20232A] hover:border-[#7A1424]"
+                                className="p-1.5 border border-gray-300 rounded-lg text-[#20232A] hover:border-[#7A1324]"
                                 title="Edit"
                               >
                                 <Edit3 size={13} />
@@ -707,7 +707,7 @@ export default function Assignments() {
               value={form.title}
               onChange={(e) => setForm({ ...form, title: e.target.value })}
               placeholder="e.g., Coverage of Intramurals Opening Ceremony"
-              className="w-full border-2 border-gray-300 px-3 py-2 text-sm focus:border-[#7A1424] outline-none"
+              className="w-full border-2 border-gray-300 px-3 py-2 text-sm focus:border-[#7A1324] outline-none"
             />
           </div>
 
@@ -719,7 +719,7 @@ export default function Assignments() {
               <select
                 value={form.section}
                 onChange={(e) => setForm({ ...form, section: e.target.value })}
-                className="w-full border-2 border-gray-300 px-3 py-2 text-sm focus:border-[#7A1424] outline-none bg-white"
+                className="w-full border-2 border-gray-300 px-3 py-2 text-sm focus:border-[#7A1324] outline-none bg-white"
               >
                 {EDITORIAL_SECTIONS.map((s) => (
                   <option key={s.name} value={s.name}>
@@ -735,7 +735,7 @@ export default function Assignments() {
               <select
                 value={form.priority}
                 onChange={(e) => setForm({ ...form, priority: e.target.value })}
-                className="w-full border-2 border-gray-300 px-3 py-2 text-sm focus:border-[#7A1424] outline-none bg-white"
+                className="w-full border-2 border-gray-300 px-3 py-2 text-sm focus:border-[#7A1324] outline-none bg-white"
               >
                 <option value="low">Low</option>
                 <option value="normal">Normal</option>
@@ -755,7 +755,7 @@ export default function Assignments() {
               value={form.topic}
               onChange={(e) => setForm({ ...form, topic: e.target.value })}
               placeholder="Specific focus, angle, or key event to cover"
-              className="w-full border-2 border-gray-300 px-3 py-2 text-sm focus:border-[#7A1424] outline-none"
+              className="w-full border-2 border-gray-300 px-3 py-2 text-sm focus:border-[#7A1324] outline-none"
             />
           </div>
 
@@ -768,7 +768,7 @@ export default function Assignments() {
               value={form.objectives}
               onChange={(e) => setForm({ ...form, objectives: e.target.value })}
               placeholder="Required interviews, photo needs, word count target, sources to verify..."
-              className="w-full border-2 border-gray-300 px-3 py-2 text-sm focus:border-[#7A1424] outline-none"
+              className="w-full border-2 border-gray-300 px-3 py-2 text-sm focus:border-[#7A1324] outline-none"
             />
           </div>
 
@@ -780,7 +780,7 @@ export default function Assignments() {
               <select
                 value={form.writer_id}
                 onChange={(e) => setForm({ ...form, writer_id: e.target.value })}
-                className="w-full border-2 border-gray-300 px-3 py-2 text-sm focus:border-[#7A1424] outline-none bg-white"
+                className="w-full border-2 border-gray-300 px-3 py-2 text-sm focus:border-[#7A1324] outline-none bg-white"
               >
                 <option value="">-- Select Writer --</option>
                 {profiles.map((p) => (
@@ -797,7 +797,7 @@ export default function Assignments() {
               <select
                 value={form.editor_id}
                 onChange={(e) => setForm({ ...form, editor_id: e.target.value })}
-                className="w-full border-2 border-gray-300 px-3 py-2 text-sm focus:border-[#7A1424] outline-none bg-white"
+                className="w-full border-2 border-gray-300 px-3 py-2 text-sm focus:border-[#7A1324] outline-none bg-white"
               >
                 <option value="">-- Select Editor --</option>
                 {profiles.map((p) => (
@@ -819,7 +819,7 @@ export default function Assignments() {
                 required
                 value={form.deadline}
                 onChange={(e) => setForm({ ...form, deadline: e.target.value })}
-                className="w-full border-2 border-gray-300 px-3 py-2 text-sm focus:border-[#7A1424] outline-none"
+                className="w-full border-2 border-gray-300 px-3 py-2 text-sm focus:border-[#7A1324] outline-none"
               />
             </div>
             <div>
@@ -829,7 +829,7 @@ export default function Assignments() {
               <select
                 value={form.status}
                 onChange={(e) => setForm({ ...form, status: e.target.value })}
-                className="w-full border-2 border-gray-300 px-3 py-2 text-sm focus:border-[#7A1424] outline-none bg-white"
+                className="w-full border-2 border-gray-300 px-3 py-2 text-sm focus:border-[#7A1324] outline-none bg-white"
               >
                 <option value="assigned">Assigned</option>
                 <option value="in_progress">In Progress</option>
@@ -852,7 +852,7 @@ export default function Assignments() {
             <button
               type="submit"
               disabled={saving}
-              className="px-5 py-2 bg-[#7A1424] text-white text-xs font-bold uppercase tracking-widest hover:bg-[#A52A36] disabled:opacity-50"
+              className="px-5 py-2 bg-[#7A1324] text-white text-xs font-bold uppercase tracking-widest hover:bg-[#A52A36] disabled:opacity-50"
             >
               {saving ? "Saving..." : form.id ? "Update Assignment" : "Create Assignment"}
             </button>
@@ -875,7 +875,7 @@ export default function Assignments() {
             <select
               value={submitArticleId}
               onChange={(e) => setSubmitArticleId(e.target.value)}
-              className="w-full border-2 border-gray-300 px-3 py-2 text-sm bg-white focus:border-[#7A1424] outline-none"
+              className="w-full border-2 border-gray-300 px-3 py-2 text-sm bg-white focus:border-[#7A1324] outline-none"
             >
               <option value="">-- Select an article --</option>
               {articles.map((a) => (
@@ -894,7 +894,7 @@ export default function Assignments() {
               value={submitNotes}
               onChange={(e) => setSubmitNotes(e.target.value)}
               placeholder="Summarize sources interviewed, photos attached, or notes for the editor..."
-              className="w-full border-2 border-gray-300 px-3 py-2 text-sm focus:border-[#7A1424] outline-none"
+              className="w-full border-2 border-gray-300 px-3 py-2 text-sm focus:border-[#7A1324] outline-none"
             />
           </div>
           <div className="flex justify-end gap-3 pt-2">
@@ -908,7 +908,7 @@ export default function Assignments() {
             <button
               type="submit"
               disabled={saving}
-              className="px-5 py-2 bg-[#7A1424] text-white text-xs font-bold uppercase tracking-widest hover:bg-[#A52A36]"
+              className="px-5 py-2 bg-[#7A1324] text-white text-xs font-bold uppercase tracking-widest hover:bg-[#A52A36]"
             >
               {saving ? "Submitting..." : "Submit to Editor"}
             </button>
@@ -931,7 +931,7 @@ export default function Assignments() {
             <select
               value={feedbackAction}
               onChange={(e) => setFeedbackAction(e.target.value)}
-              className="w-full border-2 border-gray-300 px-3 py-2 text-sm bg-white focus:border-[#7A1424] outline-none"
+              className="w-full border-2 border-gray-300 px-3 py-2 text-sm bg-white focus:border-[#7A1324] outline-none"
             >
               <option value="revision_requested">Request Revisions</option>
               <option value="completed">Mark Assignment Completed</option>
@@ -947,7 +947,7 @@ export default function Assignments() {
               value={feedbackText}
               onChange={(e) => setFeedbackText(e.target.value)}
               placeholder="Provide constructive copy-editing notes, fact-check questions, or approval remarks..."
-              className="w-full border-2 border-gray-300 px-3 py-2 text-sm focus:border-[#7A1424] outline-none"
+              className="w-full border-2 border-gray-300 px-3 py-2 text-sm focus:border-[#7A1324] outline-none"
             />
           </div>
           <div className="flex justify-end gap-3 pt-2">
@@ -961,7 +961,7 @@ export default function Assignments() {
             <button
               type="submit"
               disabled={saving}
-              className="px-5 py-2 bg-[#7A1424] text-white text-xs font-bold uppercase tracking-widest hover:bg-[#A52A36]"
+              className="px-5 py-2 bg-[#7A1324] text-white text-xs font-bold uppercase tracking-widest hover:bg-[#A52A36]"
             >
               {saving ? "Saving..." : "Save Decision"}
             </button>

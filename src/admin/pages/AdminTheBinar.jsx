@@ -5,6 +5,7 @@ import { hasPermission } from "../../utils/rbac";
 import { logActivity } from "../../utils/cmsService";
 import { Trash2, Plus, Video, Link as LinkIcon, Loader2 } from "lucide-react";
 import ResponsiveModal from "../../components/ResponsiveModal";
+import { AdminPageHeader, ADMIN_PRIMARY_BTN_CLASS } from "../components/AdminUI";
 
 export default function AdminTheBinar() {
   const { user, profile, role = "Staff Writer" } = useOutletContext() || {};
@@ -155,42 +156,37 @@ export default function AdminTheBinar() {
   return (
     <div className="space-y-6">
       {/* HEADER */}
-      <div className="glass-panel rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#7A1424]">
-            Content &amp; Media &bull; Multimedia Broadcasts
-          </p>
-          <h2 className="font-serif font-black text-2xl text-[#20232A] uppercase">
-            The Binary &amp; Video
-          </h2>
-          <p className="text-xs text-gray-600 mt-1">
-            Manage video broadcasts, campus features, and embedded multimedia reports.
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={() => setModalOpen(true)}
-          className="inline-flex items-center justify-center gap-2 bg-[#7A1424] text-white px-5 py-3 text-xs font-bold uppercase tracking-widest hover:bg-[#A52A36] transition shrink-0"
-        >
-          <Plus size={16} /> Add Video
-        </button>
-      </div>
+      <AdminPageHeader
+        section="MEDIA & ISSUES"
+        title="The Binary & Video"
+        subtitle="Manage video broadcasts, campus features, and embedded multimedia reports."
+        badge={`${videos.length} Releases`}
+        actions={
+          <button
+            type="button"
+            onClick={() => setModalOpen(true)}
+            className={ADMIN_PRIMARY_BTN_CLASS}
+          >
+            <Plus size={15} /> Add Video
+          </button>
+        }
+      />
 
       {/* LIST GRID */}
       {fetching ? (
-        <div className="glass-panel rounded-xl p-12 flex justify-center">
-          <Loader2 className="animate-spin text-[#7A1424]" size={32} />
+        <div className="bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-lg p-12 flex justify-center">
+          <Loader2 className="animate-spin text-[#7A1324]" size={32} />
         </div>
       ) : videos.length === 0 ? (
-        <div className="glass-panel rounded-xl p-12 text-center">
+        <div className="bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-lg p-12 text-center">
           <Video className="mx-auto text-gray-300 mb-3" size={40} />
           <p className="font-serif italic text-gray-500">No videos uploaded yet.</p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
           {videos.map((v) => (
-            <div key={v.id} className="glass-panel rounded-xl overflow-hidden group hover:border-[#7A1424] transition">
-              <div className="aspect-video bg-[#20232A] relative border-b border-gray-200">
+            <div key={v.id} className="bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-lg overflow-hidden group hover:border-[#7A1324] transition flex flex-col">
+              <div className="aspect-[4/3] w-full bg-[#141416] relative border-b border-[#E2E8F0] dark:border-neutral-800 overflow-hidden">
                 {isYouTube(v.video_url) ? (
                   <iframe
                     src={getYouTubeEmbed(v.video_url)}
@@ -199,22 +195,24 @@ export default function AdminTheBinar() {
                     allowFullScreen
                   />
                 ) : (
-                  <video src={v.video_url} controls className="w-full h-full object-cover" />
+                  <video src={v.video_url} controls className="w-full h-full object-contain" />
                 )}
                 <button 
                   aria-label={`Delete ${v.title}`}
                   onClick={() => setDeleteId(v.id)}
-                  className="absolute top-2 right-2 min-w-[38px] min-h-[38px] flex items-center justify-center bg-white/95 border border-[#20232A] p-2 text-red-700 hover:bg-red-700 hover:text-white opacity-100 md:opacity-0 md:group-hover:opacity-100 transition shadow"
+                  className="absolute top-2.5 right-2.5 min-w-[34px] min-h-[34px] flex items-center justify-center bg-white/95 border border-[#E2E8F0] rounded-lg p-1.5 text-red-700 hover:bg-[#7A1324] hover:text-white opacity-100 md:opacity-0 md:group-hover:opacity-100 transition"
                 >
-                  <Trash2 size={15} />
+                  <Trash2 size={14} />
                 </button>
               </div>
-              <div className="p-5 space-y-2">
-                <span className="text-[10px] font-bold uppercase tracking-widest text-[#7A1424] bg-[#F5F3EF] border border-gray-300 px-2 py-0.5 inline-block">
-                  {v.video_type === 'link' ? 'Remote Link' : 'Internal File'}
-                </span>
-                <h3 className="font-serif font-bold text-[#20232A] text-base line-clamp-1">{v.title}</h3>
-                <p className="text-xs text-gray-600 line-clamp-2">{v.excerpt}</p>
+              <div className="p-4 space-y-2 flex-1 flex flex-col justify-between">
+                <div>
+                  <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#7A1324] bg-[#F8FAFC] dark:bg-[#141416] border border-[#E2E8F0] dark:border-neutral-800 px-2 py-0.5 rounded inline-block mb-1.5">
+                    {v.video_type === 'link' ? 'Remote Link' : 'Internal File'}
+                  </span>
+                  <h3 className="font-serif font-bold text-slate-900 dark:text-white text-sm line-clamp-2 leading-snug">{v.title}</h3>
+                </div>
+                <p className="text-xs text-slate-500 dark:text-neutral-400 line-clamp-2">{v.excerpt || "Multimedia broadcast"}</p>
               </div>
             </div>
           ))}
@@ -237,7 +235,7 @@ export default function AdminTheBinar() {
               placeholder="Enter video headline"
               value={form.title}
               onChange={(e) => setForm({ ...form, title: e.target.value })}
-              className="w-full border-gray-200 bg-gray-50 p-3 rounded-lg focus:ring-2 focus:ring-[#7A1424]/20 outline-none border transition"
+              className="w-full border-gray-200 bg-gray-50 p-3 rounded-lg focus:ring-2 focus:ring-[#7A1324]/20 outline-none border transition"
             />
           </div>
 
@@ -247,7 +245,7 @@ export default function AdminTheBinar() {
               placeholder="Short description..."
               value={form.excerpt}
               onChange={(e) => setForm({ ...form, excerpt: e.target.value })}
-              className="w-full border-gray-200 bg-gray-50 p-3 rounded-lg focus:ring-2 focus:ring-[#7A1424]/20 outline-none border h-20 transition"
+              className="w-full border-gray-200 bg-gray-50 p-3 rounded-lg focus:ring-2 focus:ring-[#7A1324]/20 outline-none border h-20 transition"
             />
           </div>
 
@@ -258,7 +256,7 @@ export default function AdminTheBinar() {
                 placeholder="Name"
                 value={form.author_name}
                 onChange={(e) => setForm({ ...form, author_name: e.target.value })}
-                className="w-full border-gray-200 bg-gray-50 p-3 rounded-lg focus:ring-2 focus:ring-[#7A1424]/20 outline-none border transition"
+                className="w-full border-gray-200 bg-gray-50 p-3 rounded-lg focus:ring-2 focus:ring-[#7A1324]/20 outline-none border transition"
               />
             </div>
             <div className="space-y-1">
@@ -271,7 +269,7 @@ export default function AdminTheBinar() {
                   setFile(null);
                   setPreview("");
                 }}
-                className="w-full border-gray-200 bg-gray-50 p-3 rounded-lg focus:ring-2 focus:ring-[#7A1424]/20 outline-none border transition"
+                className="w-full border-gray-200 bg-gray-50 p-3 rounded-lg focus:ring-2 focus:ring-[#7A1324]/20 outline-none border transition"
               />
             </div>
           </div>
@@ -280,17 +278,17 @@ export default function AdminTheBinar() {
             <input type="file" accept="video/*" onChange={handleFile} className="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
             <div className="text-sm text-gray-500">
               <Video className="mx-auto mb-2 text-gray-400" />
-              {file ? <span className="text-[#7A1424] font-bold">{file.name}</span> : "Click to upload video file instead"}
+              {file ? <span className="text-[#7A1324] font-bold">{file.name}</span> : "Click to upload video file instead"}
             </div>
           </div>
 
           {preview && (
-            <video src={preview} className="h-32 w-full rounded-lg object-cover bg-[#7A1424]" />
+            <video src={preview} className="h-32 w-full rounded-lg object-cover bg-[#7A1324]" />
           )}
 
           <button
             disabled={loading}
-            className="w-full bg-[#7A1424] text-white py-3.5 rounded-lg font-bold flex items-center justify-center gap-3 hover:bg-[#5E0E1B] transition disabled:bg-gray-300 mt-4"
+            className="w-full bg-[#7A1324] text-white py-3.5 rounded-lg font-bold flex items-center justify-center gap-3 hover:bg-[#5E0E1B] transition disabled:bg-gray-300 mt-4"
           >
             {loading ? <Loader2 className="animate-spin" /> : "Publish Video"}
           </button>

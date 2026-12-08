@@ -229,7 +229,7 @@ export default function AdminLayout() {
   if (loading) {
     return (
       <div className="flex flex-col items-center justify-center h-screen bg-[#F5F3EF]">
-        <Loader2 className="w-8 h-8 text-[#7A1424] animate-spin mb-4" />
+        <Loader2 className="w-8 h-8 text-[#7A1324] animate-spin mb-4" />
         <p className="font-serif italic text-gray-600">Loading Newsroom CMS...</p>
       </div>
     );
@@ -238,8 +238,8 @@ export default function AdminLayout() {
   if (profileData.is_active === false) {
     return (
       <div className="min-h-screen bg-[#F5F3EF] flex items-center justify-center p-6">
-        <div className="max-w-md w-full bg-white border-2 border-[#7A1424] p-8 text-center shadow-[8px_8px_0px_0px_rgba(122,20,36,1)]">
-          <ShieldAlert size={40} className="mx-auto text-[#7A1424] mb-4" />
+        <div className="max-w-md w-full bg-white border-2 border-[#7A1324] p-8 text-center shadow-[8px_8px_0px_0px_rgba(122,20,36,1)]">
+          <ShieldAlert size={40} className="mx-auto text-[#7A1324] mb-4" />
           <h1 className="font-serif font-black text-2xl text-gray-900 uppercase mb-3">
             Account Deactivated
           </h1>
@@ -249,7 +249,7 @@ export default function AdminLayout() {
           <button
             type="button"
             onClick={handleLogout}
-            className="bg-[#7A1424] text-white px-6 py-3 text-xs font-bold uppercase tracking-widest hover:bg-[#A52A36] transition-colors"
+            className="bg-[#7A1324] text-white px-6 py-3 text-xs font-bold uppercase tracking-widest hover:bg-[#A52A36] transition-colors"
           >
             Sign Out
           </button>
@@ -259,7 +259,7 @@ export default function AdminLayout() {
   }
 
   return (
-    <div className="min-h-screen flex font-sans bg-[#F8FAFC] dark:bg-[#0F0F11] text-neutral-900 dark:text-neutral-100 selection:bg-[#7A1424] selection:text-white">
+    <div className="min-h-screen flex font-sans bg-[#F8FAFC] dark:bg-[#0F0F11] text-neutral-900 dark:text-neutral-100 selection:bg-[#7A1324] selection:text-white">
       {/* MOBILE OVERLAY */}
       {sidebarOpen && (
         <div
@@ -298,7 +298,7 @@ export default function AdminLayout() {
               onClick={() => setSidebarOpen(true)}
               className="md:hidden min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800 transition shrink-0"
             >
-              <Menu size={20} className="text-[#7A1424]" />
+              <Menu size={20} className="text-[#7A1324]" />
             </button>
             <div className="min-w-0 flex items-center gap-2">
               <Link
@@ -318,7 +318,7 @@ export default function AdminLayout() {
             {hasPermission(profileData.role, "createArticle") && (
               <Link
                 to="/admin-panel/articles?action=new"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#7A1424] hover:bg-[#5B0E1A] text-white text-xs font-semibold transition-colors whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#7A1324] hover:bg-[#5B0E1A] text-white text-xs font-semibold transition-colors whitespace-nowrap"
               >
                 <Plus size={14} />
                 <span className="hidden xs:inline">New Article</span>
@@ -335,7 +335,7 @@ export default function AdminLayout() {
               >
                 <Bell size={18} />
                 {unreadCount > 0 && (
-                  <span className="absolute top-1 right-1 min-w-[15px] h-3.5 px-1 bg-[#7A1424] text-white font-mono text-[9px] font-bold flex items-center justify-center rounded-full">
+                  <span className="absolute top-1 right-1 min-w-[15px] h-3.5 px-1 bg-[#7A1324] text-white font-mono text-[9px] font-bold flex items-center justify-center rounded-full">
                     {unreadCount > 9 ? "9+" : unreadCount}
                   </span>
                 )}
@@ -344,14 +344,14 @@ export default function AdminLayout() {
               {notifOpen && (
                 <div className="fixed inset-x-3 top-16 sm:inset-x-auto sm:absolute sm:right-0 sm:top-full sm:mt-2 sm:w-96 bg-white dark:bg-[#18181B] border border-neutral-200 dark:border-neutral-800 rounded-xl shadow-lg z-50 max-h-[75dvh] flex flex-col overflow-hidden">
                   <div className="px-4 py-3 border-b border-gray-200 flex items-center justify-between gap-2 bg-gray-50 shrink-0">
-                    <span className="text-xs font-bold uppercase tracking-widest text-[#7A1424] truncate">
+                    <span className="text-xs font-bold uppercase tracking-widest text-[#7A1324] truncate">
                       Notifications ({unreadCount} unread)
                     </span>
                     {unreadCount > 0 && (
                       <button
                         type="button"
                         onClick={markAllRead}
-                        className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[#7A1424] hover:text-[#7A1424] shrink-0"
+                        className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[#7A1324] hover:text-[#7A1324] shrink-0"
                       >
                         <CheckCheck size={12} /> Mark all read
                       </button>
@@ -392,7 +392,7 @@ export default function AdminLayout() {
                     <Link
                       to="/admin-panel/activity"
                       onClick={() => setNotifOpen(false)}
-                      className="text-[11px] font-bold uppercase tracking-widest text-[#7A1424] hover:text-[#7A1424]"
+                      className="text-[11px] font-bold uppercase tracking-widest text-[#7A1324] hover:text-[#7A1324]"
                     >
                       Open Activity &amp; Notification Center &rarr;
                     </Link>
@@ -418,17 +418,17 @@ export default function AdminLayout() {
                     fallbackLabel=""
                   />
                 ) : (
-                  <div className="w-8 h-8 bg-[#7A1424] flex items-center justify-center shrink-0">
+                  <div className="w-8 h-8 bg-[#7A1324] flex items-center justify-center shrink-0">
                     <span className="text-white font-serif font-black text-sm">
                       {(profileData.full_name || user?.email || "E").charAt(0).toUpperCase()}
                     </span>
                   </div>
                 )}
                 <div className="hidden lg:block text-left pr-1">
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#7A1424] leading-tight">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#7A1324] leading-tight">
                     {profileData.full_name}
                   </p>
-                  <p className="text-[10px] font-bold text-[#7A1424] uppercase tracking-widest leading-tight">
+                  <p className="text-[10px] font-bold text-[#7A1324] uppercase tracking-widest leading-tight">
                     {profileData.role}
                   </p>
                 </div>
@@ -441,7 +441,7 @@ export default function AdminLayout() {
               </button>
 
               {dropdownOpen && (
-                <div className="absolute right-0 mt-2 w-56 max-w-[calc(100vw-1.5rem)] glass-panel rounded-xl shadow-[4px_4px_0px_0px_rgba(122,20,36,1)] overflow-hidden z-50">
+                <div className="absolute right-0 mt-2 w-56 max-w-[calc(100vw-1.5rem)] bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-lg shadow-[4px_4px_0px_0px_rgba(122,20,36,1)] overflow-hidden z-50">
                   <div className="px-4 py-2.5 bg-gray-50 border-b border-gray-200">
                     <p className="text-[10px] font-bold uppercase tracking-wider text-gray-500 truncate">
                       {profileData.email}
@@ -453,7 +453,7 @@ export default function AdminLayout() {
                       navigate("/admin-panel/settings");
                       setDropdownOpen(false);
                     }}
-                    className="w-full flex items-center gap-3 px-4 py-3 text-[11px] font-bold uppercase tracking-widest text-[#7A1424] hover:bg-gray-100 border-b border-gray-200 transition"
+                    className="w-full flex items-center gap-3 px-4 py-3 text-[11px] font-bold uppercase tracking-widest text-[#7A1324] hover:bg-gray-100 border-b border-gray-200 transition"
                   >
                     <Settings size={14} /> Profile &amp; Settings
                   </button>
@@ -471,16 +471,18 @@ export default function AdminLayout() {
         </header>
 
         {/* CONTENT VIEWPORT */}
-        <main className="flex-1 overflow-y-auto p-4 sm:p-6 md:p-8">
-          <Outlet
-            context={{
-              user,
-              profile: profileData,
-              role: profileData.role,
-              refreshProfile: () => user && fetchProfile(user),
-              refreshNotifications: fetchNotifications,
-            }}
-          />
+        <main className="flex-1 overflow-y-auto bg-[#F8FAFC] dark:bg-[#0F0F11]">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+            <Outlet
+              context={{
+                user,
+                profile: profileData,
+                role: profileData.role,
+                refreshProfile: () => user && fetchProfile(user),
+                refreshNotifications: fetchNotifications,
+              }}
+            />
+          </div>
         </main>
       </div>
     </div>

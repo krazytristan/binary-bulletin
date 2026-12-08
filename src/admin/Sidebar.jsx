@@ -278,7 +278,7 @@ export default function Sidebar({
       <div className="p-2.5 border-t border-neutral-200 dark:border-neutral-800 bg-neutral-50/70 dark:bg-[#141417] space-y-2 shrink-0">
         {!collapsed && (
           <div className="flex items-center gap-2.5 px-1.5 py-1">
-            <div className="w-7 h-7 rounded-full bg-[#7A1424] text-white text-xs font-semibold flex items-center justify-center shrink-0">
+            <div className="w-7 h-7 rounded-full bg-[#7A1324] text-white text-xs font-semibold flex items-center justify-center shrink-0">
               {displayName.charAt(0).toUpperCase()}
             </div>
             <div className="min-w-0 flex-1">
@@ -296,7 +296,7 @@ export default function Sidebar({
           <NavLink
             to="/"
             title="View Live Site"
-            className={`flex items-center justify-center gap-1.5 ${collapsed ? "w-9 h-9" : "flex-1 py-1.5 px-2.5"} rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#18181B] text-xs font-medium text-neutral-700 dark:text-neutral-300 hover:border-[#7A1424] hover:text-[#7A1424] dark:hover:text-white transition-colors`}
+            className={`flex items-center justify-center gap-1.5 ${collapsed ? "w-9 h-9" : "flex-1 py-1.5 px-2.5"} rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#18181B] text-xs font-medium text-neutral-700 dark:text-neutral-300 hover:border-[#7A1324] hover:text-[#7A1324] dark:hover:text-white transition-colors`}
           >
             {collapsed ? <ExternalLink size={14} /> : (
               <>
@@ -312,7 +312,7 @@ export default function Sidebar({
               onClick={toggleDarkMode}
               title={darkMode ? "Switch to Light Mode" : "Switch to Dark Mode"}
               aria-label={darkMode ? "Switch to Light Mode" : "Switch to Dark Mode"}
-              className="w-9 h-8 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#18181B] text-neutral-600 dark:text-neutral-300 hover:border-[#7A1424] flex items-center justify-center transition-colors shrink-0"
+              className="w-9 h-8 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#18181B] text-neutral-600 dark:text-neutral-300 hover:border-[#7A1324] flex items-center justify-center transition-colors shrink-0"
             >
               {darkMode ? <Sun size={14} /> : <Moon size={14} />}
             </button>

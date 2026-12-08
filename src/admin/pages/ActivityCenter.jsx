@@ -89,7 +89,7 @@ export default function ActivityCenter() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-200 pb-5">
         <div>
-          <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#7A1424] mb-1">
+          <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#7A1324] mb-1">
             Audit &amp; Alerts
           </p>
           <h1 className="text-2xl font-black text-slate-900 tracking-tight">
@@ -140,7 +140,7 @@ export default function ActivityCenter() {
             onClick={() => setTab("notifications")}
             className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-bold ${
               tab === "notifications"
-                ? "bg-[#7A1424] text-white"
+                ? "bg-[#7A1324] text-white"
                 : "bg-white border border-slate-200 text-slate-600"
             }`}
           >
@@ -153,7 +153,7 @@ export default function ActivityCenter() {
             onClick={() => setTab("logs")}
             className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-bold ${
               tab === "logs"
-                ? "bg-[#7A1424] text-white"
+                ? "bg-[#7A1324] text-white"
                 : "bg-white border border-slate-200 text-slate-600"
             }`}
           >
@@ -175,11 +175,11 @@ export default function ActivityCenter() {
       </div>
 
       {loading ? (
-        <div className="glass-panel rounded-xl p-10 text-center text-xs text-slate-500">
+        <div className="bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-lg p-10 text-center text-xs text-slate-500">
           Loading newsroom timeline...
         </div>
       ) : tab === "notifications" ? (
-        <div className="glass-panel rounded-xl divide-y divide-slate-100">
+        <div className="bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-lg divide-y divide-slate-100">
           {filteredNotifs.length === 0 ? (
             <div className="p-10 text-center text-xs text-slate-500">
               No notifications yet.
@@ -209,7 +209,7 @@ export default function ActivityCenter() {
                   {n.link && (
                     <Link
                       to={n.link}
-                      className="inline-flex items-center gap-1 text-[11px] font-bold text-[#7A1424] hover:underline"
+                      className="inline-flex items-center gap-1 text-[11px] font-bold text-[#7A1324] hover:underline"
                     >
                       Open <ExternalLink className="w-3 h-3" />
                     </Link>
@@ -229,7 +229,7 @@ export default function ActivityCenter() {
           )}
         </div>
       ) : (
-        <div className="glass-panel rounded-xl overflow-hidden">
+        <div className="bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-lg overflow-hidden">
           {filteredLogs.length === 0 ? (
             <div className="p-10 text-center text-xs text-slate-500">
               No administrative actions recorded yet.

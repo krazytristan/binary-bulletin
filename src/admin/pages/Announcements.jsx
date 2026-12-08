@@ -3,8 +3,8 @@ import { useOutletContext } from "react-router-dom";
 import { supabase } from "../../lib/supabase";
 import { hasPermission } from "../../utils/rbac";
 import { logActivity } from "../../utils/cmsService";
-import SmartImage from "../../components/SmartImage";
 import ResponsiveModal from "../../components/ResponsiveModal";
+import { AdminPageHeader, ADMIN_PRIMARY_BTN_CLASS } from "../components/AdminUI";
 import { ACCEPTED_IMAGE_INPUT, validateImageFile } from "../../utils/imageUtils";
 import { Plus, Edit2, Trash2, Image as ImageIcon, Loader2, Eye } from "lucide-react";
 
@@ -172,75 +172,74 @@ export default function AdminAnnouncements() {
   return (
     <div className="space-y-6">
       {/* HEADER */}
-      <div className="glass-panel rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#7A1424]">
-            Newsroom Desk &bull; Campus Advisories
-          </p>
-          <h2 className="font-serif font-black text-2xl text-[#20232A] uppercase">
-            Official Announcements
-          </h2>
-          <p className="text-xs text-gray-600 mt-1">
-            Create and manage verified campus notices, memoranda, and public updates.
-          </p>
-        </div>
-
-        <button
-          type="button"
-          onClick={() => setModalOpen(true)}
-          className="inline-flex items-center justify-center gap-2 bg-[#7A1424] hover:bg-[#A52A36] text-white px-5 py-3 text-xs font-bold uppercase tracking-widest transition shrink-0"
-        >
-          <Plus size={16} />
-          New Announcement
-        </button>
-      </div>
+      <AdminPageHeader
+        section="EDITORIAL"
+        title="Official Announcements"
+        subtitle="Create and manage verified campus notices, memoranda, and public updates."
+        badge={`${announcements.length} Notices`}
+        actions={
+          <button
+            type="button"
+            onClick={() => setModalOpen(true)}
+            className={ADMIN_PRIMARY_BTN_CLASS}
+          >
+            <Plus size={15} />
+            New Announcement
+          </button>
+        }
+      />
 
       {/* LISTING */}
       {fetching ? (
-        <div className="glass-panel rounded-xl p-12 flex justify-center">
-          <Loader2 className="animate-spin text-[#7A1424]" size={32} />
+        <div className="bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-lg p-12 flex justify-center">
+          <Loader2 className="animate-spin text-[#7A1324]" size={32} />
         </div>
       ) : announcements.length === 0 ? (
-        <div className="glass-panel rounded-xl p-12 text-center font-serif italic text-gray-500">
+        <div className="bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-lg p-12 text-center font-serif italic text-gray-500">
           No announcements published yet.
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
           {announcements.map((a) => (
-            <div key={a.id} className="glass-panel rounded-xl overflow-hidden flex flex-col group hover:border-[#7A1424] transition">
-              <div className="relative h-48 bg-[#F3F1EC] dark:bg-[#141416] border-b border-[#E5E2DC] flex items-center justify-center overflow-hidden">
-                <SmartImage
-                  src={a.image_url}
-                  alt={a.title}
-                  mode="card"
-                  fit="contain"
-                  containerClassName="h-48 w-full"
-                  fallbackLabel="No Featured Image"
-                />
-                <div className="absolute top-3 right-3 flex gap-2 z-10">
+            <div key={a.id} className="bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-lg overflow-hidden flex flex-col group hover:border-[#7A1324] transition">
+              <div className="relative aspect-[4/3] w-full bg-[#F3F1EC] dark:bg-[#141416] border-b border-[#E2E8F0] dark:border-neutral-800 flex items-center justify-center overflow-hidden">
+                {a.image_url ? (
+                  <img
+                    src={a.image_url}
+                    alt={a.title}
+                    className="w-full h-full object-contain p-2 transition-transform duration-300 group-hover:scale-[1.03]"
+                  />
+                ) : (
+                  <span className="font-mono text-[10px] uppercase tracking-wider text-slate-400">
+                    Text Bulletin
+                  </span>
+                )}
+                <div className="absolute top-2.5 right-2.5 flex gap-1.5 z-10">
                   <button
                     type="button"
                     onClick={() => setPreviewNotice(a)}
-                    className="p-2.5 bg-white/95 border border-[#20232A] text-[#1A1A1A] hover:bg-[#7A1424] hover:text-white transition-colors min-w-[38px] min-h-[38px] flex items-center justify-center"
+                    className="p-2 bg-white/95 border border-[#E2E8F0] rounded-lg text-slate-700 hover:bg-[#7A1324] hover:text-white transition-colors"
                     aria-label="Preview Official Bulletin"
                   >
-                    <Eye size={15} />
+                    <Eye size={14} />
                   </button>
-                  <button onClick={() => handleEdit(a)} className="p-2.5 bg-white/95 border border-[#20232A] text-[#7A1424] hover:bg-[#7A1424] hover:text-white transition-colors min-w-[38px] min-h-[38px] flex items-center justify-center" aria-label="Edit announcement">
-                    <Edit2 size={15} />
+                  <button onClick={() => handleEdit(a)} className="p-2 bg-white/95 border border-[#E2E8F0] rounded-lg text-[#7A1324] hover:bg-[#7A1324] hover:text-white transition-colors" aria-label="Edit announcement">
+                    <Edit2 size={14} />
                   </button>
-                  <button onClick={() => handleDelete(a.id)} className="p-2.5 bg-white/95 border border-[#20232A] text-red-700 hover:bg-red-700 hover:text-white transition-colors min-w-[38px] min-h-[38px] flex items-center justify-center" aria-label="Delete announcement">
-                    <Trash2 size={15} />
+                  <button onClick={() => handleDelete(a.id)} className="p-2 bg-white/95 border border-[#E2E8F0] rounded-lg text-red-700 hover:bg-red-700 hover:text-white transition-colors" aria-label="Delete announcement">
+                    <Trash2 size={14} />
                   </button>
                 </div>
               </div>
 
-              <div className="p-5 flex-1 flex flex-col">
-                <span className="text-[10px] font-bold uppercase tracking-widest text-[#7A1424] mb-2">
-                  {new Date(a.created_at).toLocaleDateString(undefined, { dateStyle: 'long' })}
-                </span>
-                <h3 className="font-serif font-bold text-[#20232A] text-lg mb-2 line-clamp-2">{a.title}</h3>
-                <p className="text-gray-600 text-xs line-clamp-3 flex-1 leading-relaxed">{a.content}</p>
+              <div className="p-4 flex-1 flex flex-col justify-between gap-2">
+                <div>
+                  <span className="font-mono text-[10px] font-bold uppercase tracking-wider tabular-nums text-[#7A1324] mb-1.5 block">
+                    {new Date(a.created_at).toLocaleDateString(undefined, { dateStyle: 'medium' })}
+                  </span>
+                  <h3 className="font-serif font-bold text-slate-900 dark:text-white text-sm line-clamp-2 min-h-[2.5rem] leading-snug">{a.title}</h3>
+                </div>
+                <p className="text-slate-500 dark:text-neutral-400 text-xs line-clamp-2 leading-relaxed">{a.content}</p>
               </div>
             </div>
           ))}
@@ -263,7 +262,7 @@ export default function AdminAnnouncements() {
               required
               value={form.title}
               onChange={(e) => setForm({ ...form, title: e.target.value })}
-              className="w-full border-gray-200 border p-3 rounded-lg focus:ring-2 focus:ring-[#7A1424]/20 outline-none transition-all"
+              className="w-full border-gray-200 border p-3 rounded-lg focus:ring-2 focus:ring-[#7A1324]/20 outline-none transition-all"
               placeholder="Enter a catchy title..."
             />
           </div>
@@ -275,7 +274,7 @@ export default function AdminAnnouncements() {
               rows="5"
               value={form.content}
               onChange={(e) => setForm({ ...form, content: e.target.value })}
-              className="w-full border-gray-200 border p-3 rounded-lg focus:ring-2 focus:ring-[#7A1424]/20 outline-none transition-all resize-none"
+              className="w-full border-gray-200 border p-3 rounded-lg focus:ring-2 focus:ring-[#7A1324]/20 outline-none transition-all resize-none"
               placeholder="Write the announcement details here..."
             />
           </div>
@@ -372,7 +371,7 @@ export default function AdminAnnouncements() {
             <button
               type="submit"
               disabled={loading}
-              className="flex-1 px-4 py-3 bg-[#7A1424] hover:bg-[#5E0E1B] text-white rounded-lg font-bold transition-all flex items-center justify-center gap-2 min-h-[44px]"
+              className="flex-1 px-4 py-3 bg-[#7A1324] hover:bg-[#5E0E1B] text-white rounded-lg font-bold transition-all flex items-center justify-center gap-2 min-h-[44px]"
             >
               {loading && <Loader2 size={18} className="animate-spin" />}
               {editing ? "Update Post" : "Publish Post"}

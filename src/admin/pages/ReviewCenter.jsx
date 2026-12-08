@@ -287,8 +287,8 @@ export default function ReviewCenter() {
 
   if (!canReview) {
     return (
-      <div className="bg-white border-2 border-[#7A1424] p-8">
-        <p className="font-serif font-bold text-[#7A1424]">
+      <div className="bg-white border-2 border-[#7A1324] p-8">
+        <p className="font-serif font-bold text-[#7A1324]">
           You do not have permission to access the Editorial Review Center.
         </p>
       </div>
@@ -301,7 +301,7 @@ export default function ReviewCenter() {
         <div
           className={`p-3.5 border-2 text-xs font-bold uppercase tracking-wider flex items-center justify-between ${
             toast.type === "error"
-              ? "bg-red-50 border-[#A52A36] text-[#7A1424]"
+              ? "bg-red-50 border-[#A52A36] text-[#7A1324]"
               : "bg-emerald-50 border-emerald-700 text-emerald-900"
           }`}
         >
@@ -348,13 +348,13 @@ export default function ReviewCenter() {
                     type="button"
                     onClick={() => setSelectedId(item.id)}
                     className={`w-full text-left p-4 transition ${
-                      active ? "bg-[#7A1424] text-white" : "hover:bg-[#F5F3EF]"
+                      active ? "bg-[#7A1324] text-white" : "hover:bg-[#F5F3EF]"
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2 mb-1">
                       <span
                         className={`text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 border ${
-                          active ? "bg-white text-[#7A1424] border-white" : meta.badge
+                          active ? "bg-white text-[#7A1324] border-white" : meta.badge
                         }`}
                       >
                         {meta.label}
@@ -377,17 +377,17 @@ export default function ReviewCenter() {
         {/* RIGHT WORKSPACE */}
         <div className="lg:col-span-8 space-y-5">
           {!selectedArticle ? (
-            <div className="glass-panel rounded-xl p-12 text-center">
+            <div className="bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-lg p-12 text-center">
               <FileText size={32} className="mx-auto text-gray-300 mb-3" />
               <p className="font-serif text-gray-600">Select an article from the review queue.</p>
             </div>
           ) : (
             <>
               {/* ARTICLE HEADER & TABS */}
-              <div className="glass-panel rounded-xl p-5">
+              <div className="bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-lg p-5">
                 <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
                   <div className="flex items-center gap-2">
-                    <span className="text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 bg-[#7A1424] text-white">
+                    <span className="text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 bg-[#7A1324] text-white">
                       {selectedArticle.category || "News"}
                     </span>
                     <span
@@ -425,7 +425,7 @@ export default function ReviewCenter() {
                       className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider border transition ${
                         activeTab === t.id
                           ? "bg-[#20232A] text-white border-[#20232A]"
-                          : "bg-white text-[#20232A] border-gray-300 hover:border-[#7A1424]"
+                          : "bg-white text-[#20232A] border-gray-300 hover:border-[#7A1324]"
                       }`}
                     >
                       {t.icon} {t.label}
@@ -437,7 +437,7 @@ export default function ReviewCenter() {
               {/* TAB CONTENT */}
               {activeTab === "article" && (
                 <div className="grid grid-cols-1 xl:grid-cols-12 gap-5">
-                  <div className="xl:col-span-7 glass-panel rounded-xl p-6 space-y-4">
+                  <div className="xl:col-span-7 bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-lg p-6 space-y-4">
                     {selectedArticle.image_url && (
                       <figure>
                         <SmartImage
@@ -462,13 +462,13 @@ export default function ReviewCenter() {
                         category: selectedArticle.category,
                       }).map((blk, i) =>
                         blk.type === "heading" ? (
-                          <h3 key={i} className="font-serif font-bold text-lg text-[#7A1424] pt-2">
+                          <h3 key={i} className="font-serif font-bold text-lg text-[#7A1324] pt-2">
                             {blk.text}
                           </h3>
                         ) : blk.type === "quote" ? (
                           <blockquote
                             key={i}
-                            className="border-l-4 border-[#7A1424] pl-4 italic font-serif text-gray-700"
+                            className="border-l-4 border-[#7A1324] pl-4 italic font-serif text-gray-700"
                           >
                             {blk.text}
                           </blockquote>
@@ -482,8 +482,8 @@ export default function ReviewCenter() {
                   {/* CHECKLIST + FACT-CHECK + DECISION */}
                   <div className="xl:col-span-5 space-y-4">
                     {/* COMPLETENESS & GRAMMAR CHECKLIST */}
-                    <div className="glass-panel rounded-xl p-4 space-y-3">
-                      <h3 className="text-xs font-bold uppercase tracking-widest text-[#7A1424] flex items-center gap-1.5">
+                    <div className="bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-lg p-4 space-y-3">
+                      <h3 className="text-xs font-bold uppercase tracking-widest text-[#7A1324] flex items-center gap-1.5">
                         <Sparkles size={14} /> Completeness &amp; Quality Checks
                       </h3>
                       <div className="space-y-1.5">
@@ -509,7 +509,7 @@ export default function ReviewCenter() {
                               onChange={(e) =>
                                 setChecklist((prev) => ({ ...prev, [item.key]: e.target.checked }))
                               }
-                              className="mt-0.5 accent-[#7A1424]"
+                              className="mt-0.5 accent-[#7A1324]"
                             />
                             <span>{item.label}</span>
                           </label>
@@ -518,14 +518,14 @@ export default function ReviewCenter() {
                     </div>
 
                     {/* FACT-CHECKING STATUS */}
-                    <div className="glass-panel rounded-xl p-4 space-y-3">
-                      <h3 className="text-xs font-bold uppercase tracking-widest text-[#7A1424] flex items-center gap-1.5">
+                    <div className="bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-lg p-4 space-y-3">
+                      <h3 className="text-xs font-bold uppercase tracking-widest text-[#7A1324] flex items-center gap-1.5">
                         <ShieldCheck size={14} /> Fact-Checking Desk
                       </h3>
                       <select
                         value={factStatus}
                         onChange={(e) => setFactStatus(e.target.value)}
-                        className="w-full border-2 border-gray-300 px-3 py-2 text-xs font-bold bg-white focus:border-[#7A1424] outline-none"
+                        className="w-full border-2 border-gray-300 px-3 py-2 text-xs font-bold bg-white focus:border-[#7A1324] outline-none"
                       >
                         <option value="unverified">Unverified</option>
                         <option value="in_verification">In Verification</option>
@@ -536,7 +536,7 @@ export default function ReviewCenter() {
                         value={factNotes}
                         onChange={(e) => setFactNotes(e.target.value)}
                         placeholder="Verification sources or fact-check notes..."
-                        className="w-full border-2 border-gray-300 px-3 py-2 text-xs focus:border-[#7A1424] outline-none"
+                        className="w-full border-2 border-gray-300 px-3 py-2 text-xs focus:border-[#7A1324] outline-none"
                       />
                       <button
                         type="button"
@@ -549,8 +549,8 @@ export default function ReviewCenter() {
                     </div>
 
                     {/* EDITORIAL DECISION */}
-                    <div className="bg-white border-2 border-[#7A1424] p-4 space-y-3">
-                      <h3 className="text-xs font-bold uppercase tracking-widest text-[#7A1424] flex items-center gap-1.5">
+                    <div className="bg-white border-2 border-[#7A1324] p-4 space-y-3">
+                      <h3 className="text-xs font-bold uppercase tracking-widest text-[#7A1324] flex items-center gap-1.5">
                         <CheckSquare size={14} /> Editorial Decision
                       </h3>
                       <textarea
@@ -558,14 +558,14 @@ export default function ReviewCenter() {
                         value={decisionNote}
                         onChange={(e) => setDecisionNote(e.target.value)}
                         placeholder="Optional note for approval history or revision request..."
-                        className="w-full border-2 border-gray-300 px-3 py-2 text-xs focus:border-[#7A1424] outline-none"
+                        className="w-full border-2 border-gray-300 px-3 py-2 text-xs focus:border-[#7A1324] outline-none"
                       />
                       <div className="grid grid-cols-2 gap-2">
                         <button
                           type="button"
                           disabled={saving}
                           onClick={() => handleTransitionStatus("in_review")}
-                          className="py-2 px-2 border border-blue-300 bg-blue-50 text-[#7A1424] text-[10px] font-bold uppercase tracking-wider hover:bg-blue-100"
+                          className="py-2 px-2 border border-blue-300 bg-blue-50 text-[#7A1324] text-[10px] font-bold uppercase tracking-wider hover:bg-blue-100"
                         >
                           Mark In Review
                         </button>
@@ -603,7 +603,7 @@ export default function ReviewCenter() {
                           type="button"
                           disabled={saving}
                           onClick={() => handleTransitionStatus("published")}
-                          className="w-full py-2.5 bg-[#7A1424] text-white text-xs font-bold uppercase tracking-widest hover:bg-[#A52A36] transition"
+                          className="w-full py-2.5 bg-[#7A1324] text-white text-xs font-bold uppercase tracking-widest hover:bg-[#A52A36] transition"
                         >
                           Publish Now
                         </button>
@@ -614,19 +614,19 @@ export default function ReviewCenter() {
               )}
 
               {activeTab === "comments" && (
-                <div className="glass-panel rounded-xl p-6 space-y-4">
+                <div className="bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-lg p-6 space-y-4">
                   <form onSubmit={handleAddComment} className="flex gap-2">
                     <input
                       type="text"
                       value={newComment}
                       onChange={(e) => setNewComment(e.target.value)}
                       placeholder="Add internal editorial review note..."
-                      className="flex-1 border-2 border-gray-300 px-3 py-2 text-sm focus:border-[#7A1424] outline-none"
+                      className="flex-1 border-2 border-gray-300 px-3 py-2 text-sm focus:border-[#7A1324] outline-none"
                     />
                     <button
                       type="submit"
                       disabled={saving}
-                      className="px-4 py-2 bg-[#7A1424] text-white text-xs font-bold uppercase tracking-wider inline-flex items-center gap-1.5"
+                      className="px-4 py-2 bg-[#7A1324] text-white text-xs font-bold uppercase tracking-wider inline-flex items-center gap-1.5"
                     >
                       <Send size={13} /> Post
                     </button>
@@ -640,7 +640,7 @@ export default function ReviewCenter() {
                           <div className="flex items-center justify-between text-xs">
                             <span className="font-bold text-[#20232A]">
                               {c.author_name}{" "}
-                              <span className="text-[#7A1424] font-normal">({c.author_role || "Staff"})</span>
+                              <span className="text-[#7A1324] font-normal">({c.author_role || "Staff"})</span>
                             </span>
                             <span className="text-gray-400">{formatDate(c.created_at)}</span>
                           </div>
@@ -653,7 +653,7 @@ export default function ReviewCenter() {
               )}
 
               {activeTab === "revisions" && (
-                <div className="glass-panel rounded-xl p-6 divide-y divide-gray-200">
+                <div className="bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-lg p-6 divide-y divide-gray-200">
                   {revisions.length === 0 ? (
                     <p className="text-xs font-serif italic text-gray-500">No revision snapshots recorded yet.</p>
                   ) : (
@@ -674,7 +674,7 @@ export default function ReviewCenter() {
               )}
 
               {activeTab === "history" && (
-                <div className="glass-panel rounded-xl p-6 divide-y divide-gray-200">
+                <div className="bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-lg p-6 divide-y divide-gray-200">
                   {history.length === 0 ? (
                     <p className="text-xs font-serif italic text-gray-500">No approval transitions recorded yet.</p>
                   ) : (
@@ -683,7 +683,7 @@ export default function ReviewCenter() {
                         <div>
                           <p className="font-bold text-[#20232A]">
                             {h.from_status || "new"} &rarr;{" "}
-                            <span className="text-[#7A1424]">{h.to_status}</span>
+                            <span className="text-[#7A1324]">{h.to_status}</span>
                           </p>
                           <p className="text-gray-600 mt-0.5">
                             By {h.actor_name} ({h.actor_role || "Editor"})

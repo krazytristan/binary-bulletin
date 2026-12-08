@@ -241,9 +241,9 @@ export default function Events() {
   return (
     <div className="space-y-6">
       {/* HEADER SECTION */}
-      <div className="glass-panel rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-lg p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#7A1424]">
+          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#7A1324]">
             Newsroom Desk &bull; Campus Schedule
           </p>
           <h2 className="font-serif font-black text-2xl text-[#20232A] uppercase">
@@ -256,7 +256,7 @@ export default function Events() {
         <button 
           type="button"
           onClick={() => { resetForm(); setModalOpen(true); }}
-          className="inline-flex items-center justify-center gap-2 bg-[#7A1424] text-white px-5 py-3 text-xs font-bold uppercase tracking-widest hover:bg-[#A52A36] transition shrink-0"
+          className="inline-flex items-center justify-center gap-2 bg-[#7A1324] text-white px-5 py-3 text-xs font-bold uppercase tracking-widest hover:bg-[#A52A36] transition shrink-0"
         >
           <Plus size={16} /> New Event
         </button>
@@ -264,20 +264,20 @@ export default function Events() {
 
       {/* SEARCH BAR */}
       <div className="relative group max-w-md">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-[#7A1424] transition-colors" size={16} />
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-[#7A1324] transition-colors" size={16} />
         <input 
           type="text"
           placeholder="Search events or venues..."
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
-          className="w-full pl-10 pr-4 py-2.5 bg-white border-2 border-gray-300 text-sm outline-none focus:border-[#7A1424] transition"
+          className="w-full pl-10 pr-4 py-2.5 bg-white border-2 border-gray-300 text-sm outline-none focus:border-[#7A1324] transition"
         />
       </div>
 
       {/* TABLE/LIST (Mobile Cards + Desktop Table) */}
-      <div className="glass-panel rounded-xl overflow-hidden">
+      <div className="bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-lg overflow-hidden">
         {loading ? (
-          <div className="p-20 flex justify-center"><Loader2 className="animate-spin text-[#7A1424]" size={32} /></div>
+          <div className="p-20 flex justify-center"><Loader2 className="animate-spin text-[#7A1324]" size={32} /></div>
         ) : filteredEvents.length === 0 ? (
           <div className="p-20 text-center text-gray-400">No events scheduled.</div>
         ) : (
@@ -297,7 +297,7 @@ export default function Events() {
                     />
                     <div className="min-w-0 flex-1">
                       <p className="font-bold text-sm text-gray-900 line-clamp-2">{event.title}</p>
-                      <p className="text-xs font-semibold text-[#7A1424] mt-1">
+                      <p className="text-xs font-semibold text-[#7A1324] mt-1">
                         {new Date(event.event_date).toLocaleDateString()} &bull; {event.event_time}
                       </p>
                       <p className="text-xs text-gray-500 flex items-center gap-1 mt-0.5 truncate">
@@ -310,7 +310,7 @@ export default function Events() {
                     <button
                       type="button"
                       onClick={() => openEdit(event)}
-                      className="min-h-[38px] px-3 inline-flex items-center gap-1.5 text-xs font-bold bg-[#7A1424] text-white"
+                      className="min-h-[38px] px-3 inline-flex items-center gap-1.5 text-xs font-bold bg-[#7A1324] text-white"
                     >
                       <Edit3 size={14} /> Edit
                     </button>
@@ -379,7 +379,7 @@ export default function Events() {
                         >
                           <Eye size={18} />
                         </button>
-                        <button onClick={() => openEdit(event)} className="p-2 text-gray-400 hover:text-[#7A1424] hover:bg-blue-50 rounded-none transition">
+                        <button onClick={() => openEdit(event)} className="p-2 text-gray-400 hover:text-[#7A1324] hover:bg-blue-50 rounded-none transition">
                           <Edit3 size={18} />
                         </button>
                         <button onClick={() => setDeleteId(event.id)} className="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-none transition">
@@ -409,21 +409,21 @@ export default function Events() {
             <div className="space-y-4">
               <div>
                 <label className="block text-xs font-bold text-gray-400 uppercase mb-1">Title</label>
-                <input required value={form.title} onChange={e => setForm({...form, title: e.target.value})} className="w-full p-3 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#7A1424]/20 outline-none" />
+                <input required value={form.title} onChange={e => setForm({...form, title: e.target.value})} className="w-full p-3 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#7A1324]/20 outline-none" />
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-bold text-gray-400 uppercase mb-1">Date</label>
-                  <input type="date" required value={form.event_date} onChange={e => setForm({...form, event_date: e.target.value})} className="w-full p-3 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#7A1424]/20 outline-none text-sm" />
+                  <input type="date" required value={form.event_date} onChange={e => setForm({...form, event_date: e.target.value})} className="w-full p-3 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#7A1324]/20 outline-none text-sm" />
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-gray-400 uppercase mb-1">Time</label>
-                  <input type="text" placeholder="10:00 AM" required value={form.event_time} onChange={e => setForm({...form, event_time: e.target.value})} className="w-full p-3 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#7A1424]/20 outline-none text-sm" />
+                  <input type="text" placeholder="10:00 AM" required value={form.event_time} onChange={e => setForm({...form, event_time: e.target.value})} className="w-full p-3 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#7A1324]/20 outline-none text-sm" />
                 </div>
               </div>
               <div>
                 <label className="block text-xs font-bold text-gray-400 uppercase mb-1">Venue / Campus Location</label>
-                <input required value={form.location} onChange={e => setForm({...form, location: e.target.value})} className="w-full p-3 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#7A1424]/20 outline-none" />
+                <input required value={form.location} onChange={e => setForm({...form, location: e.target.value})} className="w-full p-3 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#7A1324]/20 outline-none" />
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
@@ -479,7 +479,7 @@ export default function Events() {
 
           <div>
             <label className="block text-xs font-bold text-gray-400 uppercase mb-1">Description</label>
-            <textarea rows="4" value={form.description} onChange={e => setForm({...form, description: e.target.value})} className="w-full p-3 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#7A1424]/20 outline-none" placeholder="Provide event details..." />
+            <textarea rows="4" value={form.description} onChange={e => setForm({...form, description: e.target.value})} className="w-full p-3 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#7A1324]/20 outline-none" placeholder="Provide event details..." />
           </div>
 
           <div className="flex flex-col sm:flex-row gap-3">
@@ -492,7 +492,7 @@ export default function Events() {
             </button>
             <button 
               disabled={saving}
-              className="flex-1 bg-[#7A1424] text-white py-3.5 rounded-lg font-bold hover:bg-[#5E0E1B] transition flex items-center justify-center gap-2 disabled:bg-gray-300"
+              className="flex-1 bg-[#7A1324] text-white py-3.5 rounded-lg font-bold hover:bg-[#5E0E1B] transition flex items-center justify-center gap-2 disabled:bg-gray-300"
             >
               {saving ? <Loader2 className="animate-spin" size={20} /> : (editing ? "Update Event" : "Publish Event")}
             </button>

@@ -26,8 +26,8 @@ const EMPTY_ENTRY = {
 };
 
 const TYPE_BADGES = {
-  article_schedule: "bg-blue-100 text-[#7A1424] border-blue-300",
-  special_report: "bg-[#7A1424] text-white border-[#7A1424]",
+  article_schedule: "bg-blue-100 text-[#7A1324] border-blue-300",
+  special_report: "bg-[#7A1324] text-white border-[#7A1324]",
   event_coverage: "bg-emerald-100 text-emerald-900 border-emerald-300",
   deadline: "bg-amber-100 text-amber-900 border-amber-300",
 };
@@ -245,7 +245,7 @@ export default function PublicationCalendar() {
         <div
           className={`p-3.5 border-2 text-xs font-bold uppercase tracking-wider flex items-center justify-between ${
             toast.type === "error"
-              ? "bg-red-50 border-[#A52A36] text-[#7A1424]"
+              ? "bg-red-50 border-[#A52A36] text-[#7A1324]"
               : "bg-emerald-50 border-emerald-700 text-emerald-900"
           }`}
         >
@@ -264,9 +264,9 @@ export default function PublicationCalendar() {
       )}
 
       {/* HEADER */}
-      <div className="glass-panel rounded-xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-lg p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#7A1424]">
+          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#7A1324]">
             Editorial Planning &bull; Schedules &amp; Deadlines
           </p>
           <h2 className="font-serif font-black text-2xl text-[#20232A] uppercase">
@@ -323,7 +323,7 @@ export default function PublicationCalendar() {
                 setForm({ ...EMPTY_ENTRY, scheduled_date: selectedDayIso });
                 setModalOpen(true);
               }}
-              className="inline-flex items-center gap-1.5 bg-[#7A1424] text-white px-4 py-2 text-xs font-bold uppercase tracking-widest hover:bg-[#A52A36]"
+              className="inline-flex items-center gap-1.5 bg-[#7A1324] text-white px-4 py-2 text-xs font-bold uppercase tracking-widest hover:bg-[#A52A36]"
             >
               <Plus size={15} /> Plan Entry
             </button>
@@ -333,11 +333,11 @@ export default function PublicationCalendar() {
 
       {/* CALENDAR VIEW */}
       {loading ? (
-        <div className="glass-panel rounded-xl p-10 text-center text-sm font-serif italic text-gray-500">
+        <div className="bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-lg p-10 text-center text-sm font-serif italic text-gray-500">
           Loading publication schedule...
         </div>
       ) : viewMode === "monthly" ? (
-        <div className="glass-panel rounded-xl overflow-x-auto">
+        <div className="bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-lg overflow-x-auto">
           <div className="min-w-[720px] grid grid-cols-7 border-b-2 border-[#20232A] bg-[#F5F3EF]">
             {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((d) => (
               <div key={d} className="p-2.5 text-center text-[11px] font-bold uppercase tracking-widest text-[#20232A]">
@@ -361,7 +361,7 @@ export default function PublicationCalendar() {
                     <span
                       className={`text-xs font-bold ${
                         isToday
-                          ? "bg-[#7A1424] text-white w-6 h-6 rounded-full flex items-center justify-center"
+                          ? "bg-[#7A1324] text-white w-6 h-6 rounded-full flex items-center justify-center"
                           : "text-gray-600"
                       }`}
                     >
@@ -374,7 +374,7 @@ export default function PublicationCalendar() {
                           setForm({ ...EMPTY_ENTRY, scheduled_date: cell.iso });
                           setModalOpen(true);
                         }}
-                        className="text-[10px] text-gray-400 hover:text-[#7A1424]"
+                        className="text-[10px] text-gray-400 hover:text-[#7A1324]"
                         title="Add entry on this date"
                       >
                         +
@@ -394,7 +394,7 @@ export default function PublicationCalendar() {
                       </div>
                     ))}
                     {dayItems.length > 3 && (
-                      <p className="text-[10px] font-bold text-[#7A1424]">+{dayItems.length - 3} more</p>
+                      <p className="text-[10px] font-bold text-[#7A1324]">+{dayItems.length - 3} more</p>
                     )}
                   </div>
                 </div>
@@ -407,8 +407,8 @@ export default function PublicationCalendar() {
           {weekDays.map((wd) => {
             const dayItems = unifiedItems.filter((i) => i.date === wd.iso);
             return (
-              <div key={wd.iso} className="glass-panel rounded-xl p-3 flex flex-col gap-2 min-h-[220px]">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-[#7A1424] border-b border-gray-200 pb-2">
+              <div key={wd.iso} className="bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-lg p-3 flex flex-col gap-2 min-h-[220px]">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-[#7A1324] border-b border-gray-200 pb-2">
                   {wd.label}
                 </p>
                 {dayItems.length === 0 ? (
@@ -429,7 +429,7 @@ export default function PublicationCalendar() {
           })}
         </div>
       ) : (
-        <div className="glass-panel rounded-xl p-6 space-y-3">
+        <div className="bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-lg p-6 space-y-3">
           <h3 className="font-serif font-black text-lg text-[#20232A]">
             Schedule for {formatDate(selectedDayIso)}
           </h3>
@@ -466,7 +466,7 @@ export default function PublicationCalendar() {
                           setForm({ ...EMPTY_ENTRY, ...item.raw });
                           setModalOpen(true);
                         }}
-                        className="p-2 border border-gray-300 hover:border-[#7A1424]"
+                        className="p-2 border border-gray-300 hover:border-[#7A1324]"
                       >
                         <Edit3 size={14} />
                       </button>
@@ -501,7 +501,7 @@ export default function PublicationCalendar() {
               required
               value={form.title}
               onChange={(e) => setForm({ ...form, title: e.target.value })}
-              className="w-full border-2 border-gray-300 px-3 py-2 text-sm focus:border-[#7A1424] outline-none"
+              className="w-full border-2 border-gray-300 px-3 py-2 text-sm focus:border-[#7A1324] outline-none"
             />
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -584,7 +584,7 @@ export default function PublicationCalendar() {
             <button
               type="submit"
               disabled={saving}
-              className="px-5 py-2 bg-[#7A1424] text-white text-xs font-bold uppercase tracking-widest hover:bg-[#A52A36]"
+              className="px-5 py-2 bg-[#7A1324] text-white text-xs font-bold uppercase tracking-widest hover:bg-[#A52A36]"
             >
               {saving ? "Saving..." : "Save Entry"}
             </button>

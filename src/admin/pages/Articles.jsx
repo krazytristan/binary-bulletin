@@ -877,7 +877,7 @@ export default function Articles() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-200 pb-5">
         <div>
-          <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#7A1424] mb-1">
+          <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#7A1324] mb-1">
             Content Management System
           </p>
           <h1 className="text-2xl font-black text-slate-900 tracking-tight">
@@ -893,7 +893,7 @@ export default function Articles() {
           <button
             type="button"
             onClick={openNewArticle}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#7A1424] text-white text-xs font-bold hover:bg-[#A52A36] transition shadow-sm self-start sm:self-auto"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#7A1324] text-white text-xs font-bold hover:bg-[#A52A36] transition shadow-sm self-start sm:self-auto"
           >
             <Plus className="w-4 h-4" />
             Create Article
@@ -931,7 +931,7 @@ export default function Articles() {
               }}
               className={`px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition ${
                 statusFilter === st.value
-                  ? "bg-[#7A1424] text-white"
+                  ? "bg-[#7A1324] text-white"
                   : "bg-white border border-slate-200 text-slate-600 hover:bg-slate-50"
               }`}
             >
@@ -1068,7 +1068,7 @@ export default function Articles() {
                         <button
                           type="button"
                           onClick={() => setPreviewArticle(art)}
-                          className="min-w-[36px] min-h-[36px] px-2.5 inline-flex items-center gap-1 rounded-lg border border-slate-200 text-xs font-semibold text-slate-600 hover:text-[#7A1424] hover:bg-blue-50"
+                          className="min-w-[36px] min-h-[36px] px-2.5 inline-flex items-center gap-1 rounded-lg border border-slate-200 text-xs font-semibold text-slate-600 hover:text-[#7A1324] hover:bg-blue-50"
                         >
                           <Eye className="w-3.5 h-3.5" />
                           <span>Preview</span>
@@ -1077,7 +1077,7 @@ export default function Articles() {
                           <button
                             type="button"
                             onClick={() => openEditArticle(art)}
-                            className="min-w-[36px] min-h-[36px] px-2.5 inline-flex items-center gap-1 rounded-lg bg-[#7A1424] text-white text-xs font-semibold hover:bg-[#A52A36]"
+                            className="min-w-[36px] min-h-[36px] px-2.5 inline-flex items-center gap-1 rounded-lg bg-[#7A1324] text-white text-xs font-semibold hover:bg-[#A52A36]"
                           >
                             <Edit3 className="w-3.5 h-3.5" />
                             <span>Edit</span>
@@ -1228,7 +1228,7 @@ export default function Articles() {
                             type="button"
                             onClick={() => setPreviewArticle(art)}
                             title="Preview"
-                            className="p-1.5 rounded-lg text-slate-500 hover:text-[#7A1424] hover:bg-blue-50"
+                            className="p-1.5 rounded-lg text-slate-500 hover:text-[#7A1324] hover:bg-blue-50"
                           >
                             <Eye className="w-3.5 h-3.5" />
                           </button>
@@ -1238,7 +1238,7 @@ export default function Articles() {
                               type="button"
                               onClick={() => openEditArticle(art)}
                               title="Edit & Workflow"
-                              className="p-1.5 rounded-lg text-slate-500 hover:text-[#7A1424] hover:bg-blue-50"
+                              className="p-1.5 rounded-lg text-slate-500 hover:text-[#7A1324] hover:bg-blue-50"
                             >
                               <Edit3 className="w-3.5 h-3.5" />
                             </button>
@@ -1349,7 +1349,7 @@ export default function Articles() {
             {/* Modal Top Bar */}
             <div className="px-4 sm:px-5 py-3 border-b border-slate-200 flex items-center justify-between gap-2 bg-slate-50 shrink-0">
               <div className="flex flex-wrap items-center gap-2 min-w-0">
-                <span className="text-xs font-black uppercase tracking-wider text-[#7A1424]">
+                <span className="text-xs font-black uppercase tracking-wider text-[#7A1324]">
                   {form.id ? "Edit Article" : "New Article"}
                 </span>
                 <span
@@ -1452,7 +1452,7 @@ export default function Articles() {
                     onClick={() => setEditorTab(tab.id)}
                     className={`py-3 text-xs font-bold border-b-2 flex items-center gap-1.5 transition disabled:opacity-40 ${
                       editorTab === tab.id
-                        ? "border-[#20232A] text-[#7A1424]"
+                        ? "border-[#20232A] text-[#7A1324]"
                         : "border-transparent text-slate-500 hover:text-slate-800"
                     }`}
                   >
@@ -1480,7 +1480,7 @@ export default function Articles() {
                           handleFieldChange("title", e.target.value)
                         }
                         placeholder="Enter concise, active-voice headline..."
-                        className="w-full px-4 py-3 font-serif font-bold tracking-tight text-2xl sm:text-3xl text-neutral-900 border border-neutral-200 rounded-xl focus:outline-none focus:border-[#7A1424] focus:ring-2 focus:ring-[#7A1424]/15"
+                        className="w-full px-4 py-3 font-serif font-bold tracking-tight text-2xl sm:text-3xl text-neutral-900 border border-neutral-200 rounded-xl focus:outline-none focus:border-[#7A1324] focus:ring-2 focus:ring-[#7A1324]/15"
                       />
                     </div>
 
@@ -1495,7 +1495,7 @@ export default function Articles() {
                           handleFieldChange("subheadline", e.target.value)
                         }
                         placeholder="Secondary summary sentence supporting the headline..."
-                        className="w-full px-3.5 py-2.5 text-sm border border-neutral-200 rounded-lg focus:outline-none focus:border-[#7A1424]"
+                        className="w-full px-3.5 py-2.5 text-sm border border-neutral-200 rounded-lg focus:outline-none focus:border-[#7A1324]"
                       />
                     </div>
 
@@ -1702,7 +1702,7 @@ export default function Articles() {
                         <button
                           type="button"
                           onClick={openMediaPickerForCover}
-                          className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 bg-blue-50 border border-blue-200 rounded-lg text-xs font-bold text-[#7A1424] hover:bg-blue-100"
+                          className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 bg-blue-50 border border-blue-200 rounded-lg text-xs font-bold text-[#7A1324] hover:bg-blue-100"
                         >
                           <ImageIcon className="w-3.5 h-3.5" />
                           Media Library
@@ -1786,7 +1786,7 @@ export default function Articles() {
               {/* Internal Editorial Comments Tab */}
               {editorTab === "comments" && (
                 <div className="max-w-3xl space-y-4">
-                  <div className="bg-blue-50 border border-blue-200 rounded-xl p-3 text-xs text-[#7A1424]">
+                  <div className="bg-blue-50 border border-blue-200 rounded-xl p-3 text-xs text-[#7A1324]">
                     Internal newsroom comments between writers and editors.
                     These notes are never shown on the public website.
                   </div>
@@ -1842,7 +1842,7 @@ export default function Articles() {
                         <button
                           type="button"
                           onClick={handleAddEditorialComment}
-                          className="px-4 py-2 bg-[#7A1424] text-white text-xs font-bold rounded-lg hover:bg-[#A52A36] self-end"
+                          className="px-4 py-2 bg-[#7A1324] text-white text-xs font-bold rounded-lg hover:bg-[#A52A36] self-end"
                         >
                           Post Note
                         </button>
@@ -1873,7 +1873,7 @@ export default function Articles() {
                       >
                         <div>
                           <div className="flex items-center gap-2">
-                            <span className="text-xs font-black text-[#7A1424]">
+                            <span className="text-xs font-black text-[#7A1324]">
                               Revision #{revisions.length - revIdx}
                             </span>
                             <span className="text-[10px] px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-bold">

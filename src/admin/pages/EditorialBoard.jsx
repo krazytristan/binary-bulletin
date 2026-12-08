@@ -204,13 +204,13 @@ export default function EditorialBoard() {
 
   if (!tableReady) {
     return (
-      <div className="bg-white border-2 border-[#7A1424] p-8 max-w-2xl">
+      <div className="bg-white border-2 border-[#7A1324] p-8 max-w-2xl">
         <h2 className="font-serif font-black text-2xl text-[#20232A] uppercase mb-3">
           Editorial Board Module Setup Required
         </h2>
         <p className="text-sm text-gray-700 leading-relaxed">
           Run{" "}
-          <code className="bg-[#F5F3EF] px-2 py-0.5 text-[#7A1424] font-mono text-xs">
+          <code className="bg-[#F5F3EF] px-2 py-0.5 text-[#7A1324] font-mono text-xs">
             client/supabase/migrations/003_comprehensive_newsroom_upgrade.sql
           </code>{" "}
           in Supabase SQL Editor to enable verified Editorial Board management.
@@ -225,7 +225,7 @@ export default function EditorialBoard() {
         <div
           className={`p-3.5 border-2 text-xs font-bold uppercase tracking-wider flex items-center justify-between ${
             toast.type === "error"
-              ? "bg-red-50 border-[#A52A36] text-[#7A1424]"
+              ? "bg-red-50 border-[#A52A36] text-[#7A1324]"
               : "bg-emerald-50 border-emerald-700 text-emerald-900"
           }`}
         >
@@ -236,9 +236,9 @@ export default function EditorialBoard() {
         </div>
       )}
 
-      <div className="glass-panel rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-lg p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#7A1424]">
+          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#7A1324]">
             Masthead &amp; Contributors
           </p>
           <h2 className="font-serif font-black text-2xl text-[#20232A] uppercase">
@@ -255,7 +255,7 @@ export default function EditorialBoard() {
               setForm(EMPTY_MEMBER);
               setModalOpen(true);
             }}
-            className="inline-flex items-center gap-2 bg-[#7A1424] text-white px-5 py-3 text-xs font-bold uppercase tracking-widest hover:bg-[#A52A36] shrink-0"
+            className="inline-flex items-center gap-2 bg-[#7A1324] text-white px-5 py-3 text-xs font-bold uppercase tracking-widest hover:bg-[#A52A36] shrink-0"
           >
             <Plus size={16} /> Add Verified Member
           </button>
@@ -263,11 +263,11 @@ export default function EditorialBoard() {
       </div>
 
       {loading ? (
-        <div className="glass-panel rounded-xl p-10 text-center text-sm font-serif italic text-gray-500">
+        <div className="bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-lg p-10 text-center text-sm font-serif italic text-gray-500">
           Loading editorial board...
         </div>
       ) : members.length === 0 ? (
-        <div className="glass-panel rounded-xl p-10 text-center space-y-2">
+        <div className="bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-lg p-10 text-center space-y-2">
           <Award size={32} className="mx-auto text-gray-300" />
           <p className="font-serif font-bold text-[#20232A]">No verified editorial board appointments added yet.</p>
           <p className="text-xs text-gray-500">
@@ -277,7 +277,7 @@ export default function EditorialBoard() {
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
           {members.map((m) => (
-            <div key={m.id} className="glass-panel rounded-xl p-5 flex flex-col justify-between gap-4">
+            <div key={m.id} className="bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-lg p-5 flex flex-col justify-between gap-4">
               <div className="flex items-start gap-4">
                 {m.photo_url ? (
                   <SmartImage
@@ -288,7 +288,7 @@ export default function EditorialBoard() {
                     containerClassName="w-16 h-16 border-2 border-[#20232A] shrink-0"
                   />
                 ) : (
-                  <div className="w-16 h-16 bg-[#7A1424] text-white flex items-center justify-center font-serif font-black text-xl shrink-0">
+                  <div className="w-16 h-16 bg-[#7A1324] text-white flex items-center justify-center font-serif font-black text-xl shrink-0">
                     {m.full_name.charAt(0).toUpperCase()}
                   </div>
                 )}
@@ -306,7 +306,7 @@ export default function EditorialBoard() {
                     <span
                       className={`inline-flex items-center gap-1 text-[9px] font-bold uppercase px-1.5 py-0.5 border ${
                         m.is_active
-                          ? "bg-blue-50 text-[#7A1424] border-blue-200"
+                          ? "bg-blue-50 text-[#7A1324] border-blue-200"
                           : "bg-gray-100 text-gray-500 border-gray-300"
                       }`}
                     >
@@ -315,7 +315,7 @@ export default function EditorialBoard() {
                     </span>
                   </div>
                   <h3 className="font-serif font-black text-lg text-[#20232A] truncate">{m.full_name}</h3>
-                  <p className="text-xs font-bold uppercase tracking-wider text-[#7A1424]">{m.position}</p>
+                  <p className="text-xs font-bold uppercase tracking-wider text-[#7A1324]">{m.position}</p>
                   <p className="text-[11px] text-gray-500 mt-0.5">
                     {m.assigned_section ? `Section: ${m.assigned_section} • ` : ""}
                     {m.term_label}
@@ -337,7 +337,7 @@ export default function EditorialBoard() {
                         setForm({ ...EMPTY_MEMBER, ...m, profile_id: m.profile_id || "" });
                         setModalOpen(true);
                       }}
-                      className="p-1.5 border border-gray-300 hover:border-[#7A1424]"
+                      className="p-1.5 border border-gray-300 hover:border-[#7A1324]"
                     >
                       <Edit3 size={14} />
                     </button>
@@ -490,7 +490,7 @@ export default function EditorialBoard() {
                 type="checkbox"
                 checked={form.is_verified}
                 onChange={(e) => setForm({ ...form, is_verified: e.target.checked })}
-                className="accent-[#7A1424]"
+                className="accent-[#7A1324]"
               />
               Verified Official Appointment (Visible on Public Site)
             </label>
@@ -499,7 +499,7 @@ export default function EditorialBoard() {
                 type="checkbox"
                 checked={form.is_active}
                 onChange={(e) => setForm({ ...form, is_active: e.target.checked })}
-                className="accent-[#7A1424]"
+                className="accent-[#7A1324]"
               />
               Active Member
             </label>
@@ -516,7 +516,7 @@ export default function EditorialBoard() {
             <button
               type="submit"
               disabled={saving}
-              className="px-5 py-2 bg-[#7A1424] text-white text-xs font-bold uppercase tracking-widest hover:bg-[#A52A36]"
+              className="px-5 py-2 bg-[#7A1324] text-white text-xs font-bold uppercase tracking-widest hover:bg-[#A52A36]"
             >
               {saving ? "Saving..." : "Save Member"}
             </button>

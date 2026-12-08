@@ -191,7 +191,7 @@ export default function Comments() {
 
       {/* Header */}
       <div className="border-b border-slate-200 pb-5">
-        <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#7A1424] mb-1">
+        <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#7A1324] mb-1">
           Reader Engagement
         </p>
         <h1 className="text-2xl font-black text-slate-900 tracking-tight">
@@ -213,7 +213,7 @@ export default function Comments() {
               onClick={() => setFilterStatus(f.id)}
               className={`px-3 py-2 rounded-lg text-xs font-bold whitespace-nowrap shrink-0 min-h-[38px] ${
                 filterStatus === f.id
-                  ? "bg-[#7A1424] text-white"
+                  ? "bg-[#7A1324] text-white"
                   : "bg-white border border-slate-200 text-slate-600"
               }`}
             >
@@ -238,11 +238,11 @@ export default function Comments() {
         {/* Comments List */}
         <div className="lg:col-span-3 space-y-3">
           {loading ? (
-            <div className="glass-panel rounded-xl p-10 text-center text-xs text-slate-500">
+            <div className="bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-lg p-10 text-center text-xs text-slate-500">
               Loading reader comments...
             </div>
           ) : filtered.length === 0 ? (
-            <div className="glass-panel rounded-xl p-10 text-center text-xs text-slate-500">
+            <div className="bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-lg p-10 text-center text-xs text-slate-500">
               No comments match the selected filter.
             </div>
           ) : (
@@ -251,7 +251,7 @@ export default function Comments() {
               return (
                 <div
                   key={c.id}
-                  className="glass-panel rounded-xl p-4 space-y-2.5"
+                  className="bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-lg p-4 space-y-2.5"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
@@ -286,7 +286,7 @@ export default function Comments() {
                   </p>
 
                   <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
-                    <span className="text-[11px] text-[#7A1424] font-semibold">
+                    <span className="text-[11px] text-[#7A1324] font-semibold">
                       Article: {getArticleTitle(c.article_id)}
                     </span>
 
@@ -337,9 +337,9 @@ export default function Comments() {
         </div>
 
         {/* Most Discussed Summary */}
-        <div className="glass-panel rounded-xl p-5 h-fit space-y-3">
+        <div className="bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-lg p-5 h-fit space-y-3">
           <div className="flex items-center gap-2">
-            <MessageSquare className="w-4 h-4 text-[#7A1424]" />
+            <MessageSquare className="w-4 h-4 text-[#7A1324]" />
             <h2 className="text-xs font-black uppercase tracking-wider text-slate-900">
               Engagement by Article
             </h2>
@@ -357,7 +357,7 @@ export default function Comments() {
                   <span className="text-xs font-semibold text-slate-800 truncate">
                     {getArticleTitle(Number(artId) || artId)}
                   </span>
-                  <span className="text-xs font-black text-[#7A1424] shrink-0">
+                  <span className="text-xs font-black text-[#7A1324] shrink-0">
                     {count}
                   </span>
                 </div>

@@ -210,7 +210,7 @@ export default function HomepageCMS() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-200 pb-5">
         <div>
-          <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#7A1424] mb-1">
+          <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#7A1324] mb-1">
             Front Page &amp; Masthead Controls
           </p>
           <h1 className="text-2xl font-black text-slate-900 tracking-tight">
@@ -227,7 +227,7 @@ export default function HomepageCMS() {
             type="button"
             disabled={saving}
             onClick={handleSave}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#7A1424] text-white text-xs font-bold hover:bg-[#A52A36] disabled:opacity-50 self-start sm:self-auto"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#7A1324] text-white text-xs font-bold hover:bg-[#A52A36] disabled:opacity-50 self-start sm:self-auto"
           >
             <Save className="w-4 h-4" />
             {saving ? "Publishing Changes..." : "Publish Homepage Changes"}
@@ -258,7 +258,7 @@ export default function HomepageCMS() {
         {/* Editor Controls */}
         <form onSubmit={handleSave} className="xl:col-span-2 space-y-5 text-xs">
           {/* Breaking News Banner */}
-          <div className="glass-panel rounded-xl p-5 space-y-3">
+          <div className="bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-lg p-5 space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Flame className="w-4 h-4 text-red-600" />
@@ -305,7 +305,7 @@ export default function HomepageCMS() {
           </div>
 
           {/* Lead Story & Homepage Sections */}
-          <div className="glass-panel rounded-xl p-5 space-y-4">
+          <div className="bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-lg p-5 space-y-4">
             <div className="flex items-center gap-2">
               <Star className="w-4 h-4 text-amber-500" />
               <h2 className="text-xs font-black uppercase tracking-wider text-slate-900">
@@ -387,10 +387,10 @@ export default function HomepageCMS() {
           </div>
 
           {/* About Us & Editorial Board */}
-          <div className="glass-panel rounded-xl p-5 space-y-4">
+          <div className="bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-lg p-5 space-y-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <LayoutTemplate className="w-4 h-4 text-[#7A1424]" />
+                <LayoutTemplate className="w-4 h-4 text-[#7A1324]" />
                 <h2 className="text-xs font-black uppercase tracking-wider text-slate-900">
                   About Us &amp; Editorial Board
                 </h2>
@@ -399,7 +399,7 @@ export default function HomepageCMS() {
                 <button
                   type="button"
                   onClick={addBoardMember}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-blue-50 text-[#7A1424] font-bold hover:bg-blue-100"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-blue-50 text-[#7A1324] font-bold hover:bg-blue-100"
                 >
                   <Plus className="w-3 h-3" /> Add Member
                 </button>
@@ -458,7 +458,7 @@ export default function HomepageCMS() {
           </div>
 
           {/* Footer Contact & Social Links */}
-          <div className="glass-panel rounded-xl p-5 space-y-3">
+          <div className="bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-lg p-5 space-y-3">
             <h2 className="text-xs font-black uppercase tracking-wider text-slate-900">
               Footer, Contact &amp; Social Media Links
             </h2>
@@ -525,9 +525,9 @@ export default function HomepageCMS() {
         </form>
 
         {/* Live Front-Page Preview Pane */}
-        <div className="glass-panel rounded-xl p-5 h-fit sticky top-20 space-y-4">
+        <div className="bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-lg p-5 h-fit sticky top-20 space-y-4">
           <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-            <span className="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-[#7A1424]">
+            <span className="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-[#7A1324]">
               <Eye className="w-4 h-4" /> Live Front-Page Preview
             </span>
           </div>
@@ -559,7 +559,7 @@ export default function HomepageCMS() {
               </div>
 
               <div className="p-3 bg-white rounded-lg border border-slate-200">
-                <span className="text-[9px] font-bold uppercase text-[#7A1424]">
+                <span className="text-[9px] font-bold uppercase text-[#7A1324]">
                   Featured Lead Story
                 </span>
                 <p className="font-serif font-bold text-sm text-slate-900 mt-0.5">
@@ -586,7 +586,7 @@ export default function HomepageCMS() {
                     .map(([, label]) => (
                       <span
                         key={label}
-                        className="px-2 py-0.5 bg-blue-50 text-[#7A1424] rounded text-[10px] font-bold"
+                        className="px-2 py-0.5 bg-blue-50 text-[#7A1324] rounded text-[10px] font-bold"
                       >
                         {label}
                       </span>

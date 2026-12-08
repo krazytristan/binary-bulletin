@@ -276,7 +276,7 @@ export default function Categories() {
 
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-200 pb-5">
         <div>
-          <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#7A1424] mb-1">
+          <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#7A1324] mb-1">
             Editorial Structure
           </p>
           <h1 className="text-2xl font-black text-slate-900 tracking-tight">
@@ -292,7 +292,7 @@ export default function Categories() {
           <button
             type="button"
             onClick={openCreate}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#7A1424] text-white text-xs font-bold hover:bg-[#A52A36] transition shadow-sm self-start sm:self-auto"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#7A1324] text-white text-xs font-bold hover:bg-[#A52A36] transition shadow-sm self-start sm:self-auto"
           >
             <Plus className="w-4 h-4" />
             Add Section
@@ -307,7 +307,7 @@ export default function Categories() {
         </div>
       )}
 
-      <div className="glass-panel rounded-xl overflow-hidden">
+      <div className="bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-lg overflow-hidden">
         {loading ? (
           <div className="p-10 text-center text-xs text-slate-500">
             Loading sections...
@@ -326,7 +326,7 @@ export default function Categories() {
                   <div key={`m-${cat.id}`} className="p-4 space-y-2.5">
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex items-center gap-2 min-w-0">
-                        <FolderTree className="w-4 h-4 text-[#7A1424] shrink-0" />
+                        <FolderTree className="w-4 h-4 text-[#7A1324] shrink-0" />
                         <div className="min-w-0">
                           <p className="font-bold text-sm text-slate-900 truncate">
                             #{cat.sort_order ?? idx + 1} &middot; {cat.name}
@@ -383,7 +383,7 @@ export default function Categories() {
                           <button
                             type="button"
                             onClick={() => openEdit(cat)}
-                            className="min-w-[34px] min-h-[34px] px-2.5 inline-flex items-center gap-1 rounded-lg bg-[#7A1424] text-white font-semibold"
+                            className="min-w-[34px] min-h-[34px] px-2.5 inline-flex items-center gap-1 rounded-lg bg-[#7A1324] text-white font-semibold"
                           >
                             <Edit3 className="w-3.5 h-3.5" /> Edit
                           </button>
@@ -451,7 +451,7 @@ export default function Categories() {
                       </td>
                       <td className="py-3 px-4">
                         <div className="flex items-center gap-2.5">
-                          <FolderTree className="w-4 h-4 text-[#7A1424] shrink-0" />
+                          <FolderTree className="w-4 h-4 text-[#7A1324] shrink-0" />
                           <div>
                             <p className="font-bold text-slate-900">
                               {cat.name}
@@ -490,7 +490,7 @@ export default function Categories() {
                           <button
                             type="button"
                             onClick={() => openEdit(cat)}
-                            className="p-1.5 rounded-lg text-slate-500 hover:text-[#7A1424] hover:bg-blue-50 mr-1"
+                            className="p-1.5 rounded-lg text-slate-500 hover:text-[#7A1324] hover:bg-blue-50 mr-1"
                           >
                             <Edit3 className="w-3.5 h-3.5" />
                           </button>
@@ -661,7 +661,7 @@ export default function Categories() {
             <button
               type="submit"
               disabled={saving}
-              className="px-4 py-2.5 rounded-lg bg-[#7A1424] text-white font-bold hover:bg-[#A52A36] disabled:opacity-50 min-h-[42px]"
+              className="px-4 py-2.5 rounded-lg bg-[#7A1324] text-white font-bold hover:bg-[#A52A36] disabled:opacity-50 min-h-[42px]"
             >
               {saving ? "Saving..." : "Save Section"}
             </button>

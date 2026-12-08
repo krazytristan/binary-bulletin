@@ -128,12 +128,12 @@ export default function Messages() {
           </p>
         </div>
         <div className="bg-[#F5F3EF] border-2 border-[#20232A] px-4 py-2 text-xs font-bold uppercase tracking-wider text-[#20232A] shrink-0">
-          <span className="text-[#7A1424]">{messages.filter(m => !m.is_read).length}</span> Unread
+          <span className="text-[#7A1324]">{messages.filter(m => !m.is_read).length}</span> Unread
         </div>
       </div>
 
       {/* Main Interface Grid (Mobile Master-Detail Switch + Desktop Split) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-0 glass-panel rounded-xl overflow-hidden flex-1 min-h-[420px]">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-0 bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-lg overflow-hidden flex-1 min-h-[420px]">
           
           {/* Message List Panel */}
           <div className={`lg:col-span-4 lg:border-r-2 border-[#20232A] flex-col bg-white ${selectedMessage ? "hidden lg:flex" : "flex"}`}>
@@ -143,7 +143,7 @@ export default function Messages() {
             
             <div className="overflow-y-auto custom-scrollbar flex-1 divide-y divide-gray-200">
               {loading ? (
-                <div className="p-10 flex justify-center"><Loader2 className="animate-spin text-[#7A1424]" /></div>
+                <div className="p-10 flex justify-center"><Loader2 className="animate-spin text-[#7A1324]" /></div>
               ) : messages.length === 0 ? (
                 <div className="p-10 text-center text-gray-400 text-sm font-serif italic">No reader letters found.</div>
               ) : (
@@ -156,10 +156,10 @@ export default function Messages() {
                     }`}
                   >
                     {!msg.is_read && (
-                      <div className="absolute left-0 top-0 bottom-0 w-1 bg-[#7A1424]" />
+                      <div className="absolute left-0 top-0 bottom-0 w-1 bg-[#7A1324]" />
                     )}
                     <div className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 border ${
-                      msg.is_read ? "bg-gray-50 text-gray-400 border-gray-200" : "bg-[#7A1424] text-white border-[#7A1424]"
+                      msg.is_read ? "bg-gray-50 text-gray-400 border-gray-200" : "bg-[#7A1324] text-white border-[#7A1324]"
                     }`}>
                       <User size={16} />
                     </div>
@@ -193,7 +193,7 @@ export default function Messages() {
                     <button
                       type="button"
                       onClick={() => setSelectedMessage(null)}
-                      className="lg:hidden min-h-[38px] px-2.5 inline-flex items-center gap-1 text-xs font-bold text-[#7A1424] border border-[#7A1424] bg-white"
+                      className="lg:hidden min-h-[38px] px-2.5 inline-flex items-center gap-1 text-xs font-bold text-[#7A1324] border border-[#7A1324] bg-white"
                     >
                       &larr; Inbox
                     </button>
@@ -202,7 +202,7 @@ export default function Messages() {
                       className="min-w-[40px] min-h-[40px] flex items-center justify-center hover:bg-white border border-transparent hover:border-gray-200 rounded-none text-gray-500 transition-all active:scale-95"
                       title="Mark as unread"
                     >
-                      {selectedMessage.is_read ? <Mail size={18} /> : <MailOpen size={18} className="text-[#7A1424]" />}
+                      {selectedMessage.is_read ? <Mail size={18} /> : <MailOpen size={18} className="text-[#7A1324]" />}
                     </button>
                     <button 
                       onClick={() => deleteMessage(selectedMessage.id)}
@@ -224,10 +224,10 @@ export default function Messages() {
                   <header className="mb-8 pb-8 border-b border-gray-50 flex flex-col md:flex-row justify-between gap-6">
                     <div>
                       <div className="flex items-center gap-2 mb-2">
-                         <span className="px-2 py-0.5 bg-blue-50 text-[#7A1424] text-[10px] font-bold uppercase rounded">Reader Submission</span>
+                         <span className="px-2 py-0.5 bg-blue-50 text-[#7A1324] text-[10px] font-bold uppercase rounded">Reader Submission</span>
                       </div>
                       <h2 className="text-3xl font-bold text-gray-900 leading-tight">{selectedMessage.name}</h2>
-                      <div className="flex items-center gap-2 text-[#7A1424] font-medium mt-1">
+                      <div className="flex items-center gap-2 text-[#7A1324] font-medium mt-1">
                         <AtSign size={14} />
                         <span className="text-sm underline underline-offset-4">{selectedMessage.email}</span>
                       </div>
@@ -251,7 +251,7 @@ export default function Messages() {
                   <div className="mt-12 flex gap-4 no-print">
                     <a 
                       href={`mailto:${selectedMessage.email}`}
-                      className="bg-[#7A1424] text-white px-6 py-3 rounded-none font-bold hover:bg-gray-800 transition-all  shadow-red-100 active:scale-95 text-sm"
+                      className="bg-[#7A1324] text-white px-6 py-3 rounded-none font-bold hover:bg-gray-800 transition-all  shadow-red-100 active:scale-95 text-sm"
                     >
                       Reply to Sender
                     </a>

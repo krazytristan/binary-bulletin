@@ -271,7 +271,7 @@ export default function Users() {
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-slate-200 pb-5">
         <div>
-          <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#7A1424] mb-1">
+          <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#7A1324] mb-1">
             Role-Based Access Control
           </p>
           <h1 className="text-2xl font-black text-slate-900 tracking-tight">
@@ -283,7 +283,7 @@ export default function Users() {
           </p>
         </div>
 
-        <div className="bg-blue-50 border border-blue-200 rounded-xl px-4 py-2.5 text-[11px] text-[#7A1424] max-w-md">
+        <div className="bg-blue-50 border border-blue-200 rounded-xl px-4 py-2.5 text-[11px] text-[#7A1324] max-w-md">
           <strong>Adding New Staff Accounts:</strong> Invite new members via
           Supabase Auth &rarr; Users, then assign their editorial role and
           section here.
@@ -314,7 +314,7 @@ export default function Users() {
       </ResponsiveFilterBar>
 
       {/* Staff Directory (Mobile Cards + Desktop Table) */}
-      <div className="glass-panel rounded-xl overflow-hidden">
+      <div className="bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-lg overflow-hidden">
         {loading ? (
           <div className="p-10 text-center text-xs text-slate-500">
             Loading editorial staff...
@@ -346,7 +346,7 @@ export default function Users() {
                             fallbackLabel=""
                           />
                         ) : (
-                          <div className="w-10 h-10 rounded-full bg-blue-100 text-[#7A1424] font-black text-sm flex items-center justify-center shrink-0">
+                          <div className="w-10 h-10 rounded-full bg-blue-100 text-[#7A1324] font-black text-sm flex items-center justify-center shrink-0">
                             {(u.full_name || u.email || "U")
                               .charAt(0)
                               .toUpperCase()}
@@ -373,7 +373,7 @@ export default function Users() {
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2 text-[11px] text-slate-600">
-                      <span className="inline-flex items-center gap-1 font-bold px-2.5 py-0.5 rounded-full bg-blue-50 text-[#7A1424]">
+                      <span className="inline-flex items-center gap-1 font-bold px-2.5 py-0.5 rounded-full bg-blue-50 text-[#7A1324]">
                         <Shield className="w-3 h-3" />
                         {normRole}
                       </span>
@@ -404,7 +404,7 @@ export default function Users() {
                               type="button"
                               onClick={() => openEditModal(u)}
                               title="Edit Role & Profile"
-                              className="min-w-[36px] min-h-[36px] px-2.5 inline-flex items-center gap-1 rounded-lg bg-[#7A1424] text-white font-semibold"
+                              className="min-w-[36px] min-h-[36px] px-2.5 inline-flex items-center gap-1 rounded-lg bg-[#7A1324] text-white font-semibold"
                             >
                               <Edit3 className="w-3.5 h-3.5" />
                               <span>Edit</span>
@@ -476,7 +476,7 @@ export default function Users() {
                               fallbackLabel=""
                             />
                           ) : (
-                            <div className="w-8 h-8 rounded-full bg-blue-100 text-[#7A1424] font-black text-xs flex items-center justify-center">
+                            <div className="w-8 h-8 rounded-full bg-blue-100 text-[#7A1324] font-black text-xs flex items-center justify-center">
                               {(u.full_name || u.email || "U")
                                 .charAt(0)
                                 .toUpperCase()}
@@ -493,7 +493,7 @@ export default function Users() {
                         </div>
                       </td>
                       <td className="py-3 px-3">
-                        <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-blue-50 text-[#7A1424]">
+                        <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-blue-50 text-[#7A1324]">
                           <Shield className="w-3 h-3" />
                           {normRole}
                         </span>
@@ -531,7 +531,7 @@ export default function Users() {
                             type="button"
                             onClick={() => setActivityUser(u)}
                             title="View Contributor Activity"
-                            className="p-1.5 rounded-lg text-slate-500 hover:text-[#7A1424] hover:bg-blue-50"
+                            className="p-1.5 rounded-lg text-slate-500 hover:text-[#7A1324] hover:bg-blue-50"
                           >
                             <Activity className="w-3.5 h-3.5" />
                           </button>
@@ -542,7 +542,7 @@ export default function Users() {
                                 type="button"
                                 onClick={() => openEditModal(u)}
                                 title="Edit Role & Profile"
-                                className="p-1.5 rounded-lg text-slate-500 hover:text-[#7A1424] hover:bg-blue-50"
+                                className="p-1.5 rounded-lg text-slate-500 hover:text-[#7A1324] hover:bg-blue-50"
                               >
                                 <Edit3 className="w-3.5 h-3.5" />
                               </button>
@@ -589,9 +589,9 @@ export default function Users() {
       </div>
 
       {/* Role Permissions Reference */}
-      <div className="glass-panel rounded-xl p-5">
+      <div className="bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-lg p-5">
         <div className="flex items-center gap-2 mb-3">
-          <UsersIcon className="w-4 h-4 text-[#7A1424]" />
+          <UsersIcon className="w-4 h-4 text-[#7A1324]" />
           <h2 className="text-xs font-black uppercase tracking-wider text-slate-900">
             Newsroom Role Hierarchy
           </h2>
@@ -602,7 +602,7 @@ export default function Users() {
               key={r}
               className="p-3 rounded-lg border border-slate-100 bg-slate-50"
             >
-              <p className="font-bold text-[#7A1424]">{r}</p>
+              <p className="font-bold text-[#7A1324]">{r}</p>
               <p className="text-[11px] text-slate-600 mt-0.5">
                 {ROLE_DESCRIPTIONS[r]}
               </p>
@@ -720,7 +720,7 @@ export default function Users() {
               <button
                 type="submit"
                 disabled={saving}
-                className="px-4 py-2.5 rounded-lg bg-[#7A1424] text-white font-bold hover:bg-[#A52A36] disabled:opacity-50 min-h-[42px]"
+                className="px-4 py-2.5 rounded-lg bg-[#7A1324] text-white font-bold hover:bg-[#A52A36] disabled:opacity-50 min-h-[42px]"
               >
                 {saving ? "Saving..." : "Save Changes"}
               </button>

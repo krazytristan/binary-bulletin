@@ -210,8 +210,8 @@ export default function Dashboard() {
       sub: "All newsroom records",
       value: totalArticles,
       icon: FileText,
-      tone: "text-[#7A1424] bg-[#7A1424]/10 border-[#7A1424]/20",
-      bar: "bg-[#7A1424]",
+      tone: "text-[#7A1324] bg-[#7A1324]/10 border-[#7A1324]/20",
+      bar: "bg-[#7A1324]",
       to: "/admin-panel/articles",
     },
     {
@@ -307,7 +307,7 @@ export default function Dashboard() {
       {/* Studio Newsroom Header */}
       <div className="bg-white dark:bg-[#18181B] border border-neutral-200 dark:border-neutral-800 rounded-xl p-5 sm:p-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
-          <p className="font-mono text-[11px] font-medium uppercase tracking-wider text-[#7A1424] dark:text-[#E06C75] mb-1">
+          <p className="font-mono text-[11px] font-medium uppercase tracking-wider text-[#7A1324] dark:text-[#E06C75] mb-1">
             Newsroom Operations Center &bull; Live Database
           </p>
           <h1 className="text-xl md:text-2xl font-sans font-semibold text-neutral-900 dark:text-neutral-100 tracking-tight">
@@ -318,7 +318,7 @@ export default function Dashboard() {
             <span className="font-semibold text-neutral-900 dark:text-neutral-100">
               {profile?.full_name || "Editorial Staff"}
             </span>{" "}
-            <span className="inline-block px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider bg-[#7A1424]/10 text-[#7A1424] dark:text-[#E06C75] rounded-md ml-1">
+            <span className="inline-block px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider bg-[#7A1324]/10 text-[#7A1324] dark:text-[#E06C75] rounded-md ml-1">
               {role}
             </span>
           </p>
@@ -342,14 +342,14 @@ export default function Dashboard() {
             onClick={() => setStyleGuideOpen(true)}
             className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#18181B] text-neutral-700 dark:text-neutral-200 text-xs font-medium hover:bg-neutral-50 dark:hover:bg-neutral-800 transition"
           >
-            <BookOpen className="w-3.5 h-3.5 text-[#7A1424]" />
+            <BookOpen className="w-3.5 h-3.5 text-[#7A1324]" />
             Style Guide
           </button>
 
           {hasPermission(role, "createArticle") && (
             <Link
               to="/admin-panel/articles?action=new"
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#7A1424] text-white text-xs font-semibold hover:bg-[#5B0E1A] transition"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#7A1324] text-white text-xs font-semibold hover:bg-[#5B0E1A] transition"
             >
               <PenTool className="w-3.5 h-3.5" />
               New Article
@@ -387,12 +387,12 @@ export default function Dashboard() {
       {!loading && articles.length > 0 && totalPublished === 0 && (
         <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
           <div className="flex items-start gap-3">
-            <FileText className="w-5 h-5 text-[#7A1424] shrink-0 mt-0.5" />
+            <FileText className="w-5 h-5 text-[#7A1324] shrink-0 mt-0.5" />
             <div className="text-xs text-[#20232A]">
               <p className="font-bold text-sm">
                 All {articles.length} current articles are saved as drafts
               </p>
-              <p className="text-[#7A1424] mt-0.5">
+              <p className="text-[#7A1324] mt-0.5">
                 Review and publish approved articles in Article Management so they
                 appear in the public published feed.
               </p>
@@ -400,7 +400,7 @@ export default function Dashboard() {
           </div>
           <Link
             to="/admin-panel/articles"
-            className="shrink-0 self-start sm:self-auto px-3.5 py-2 bg-[#7A1424] text-white text-xs font-bold rounded-lg hover:bg-[#A52A36] transition"
+            className="shrink-0 self-start sm:self-auto px-3.5 py-2 bg-[#7A1324] text-white text-xs font-bold rounded-lg hover:bg-[#A52A36] transition"
           >
             Review Articles
           </Link>
@@ -415,7 +415,7 @@ export default function Dashboard() {
             <Link
               key={card.label}
               to={card.to}
-              className="group bg-white dark:bg-[#18181B] border border-neutral-200 dark:border-neutral-800 hover:border-[#7A1424] dark:hover:border-[#7A1424] rounded-xl p-4 flex flex-col justify-between transition-colors"
+              className="group bg-white dark:bg-[#18181B] border border-neutral-200 dark:border-neutral-800 hover:border-[#7A1324] dark:hover:border-[#7A1324] rounded-xl p-4 flex flex-col justify-between transition-colors"
             >
               <div className="flex items-center justify-between mb-3">
                 <span
@@ -423,7 +423,7 @@ export default function Dashboard() {
                 >
                   <Icon className="w-4 h-4" />
                 </span>
-                <ArrowUpRight className="w-4 h-4 text-neutral-300 dark:text-neutral-600 group-hover:text-[#7A1424] transition-colors" />
+                <ArrowUpRight className="w-4 h-4 text-neutral-300 dark:text-neutral-600 group-hover:text-[#7A1324] transition-colors" />
               </div>
               <div>
                 <p className="font-mono text-2xl sm:text-3xl font-bold text-neutral-900 dark:text-neutral-100 tracking-tight tabular-nums">
@@ -446,7 +446,7 @@ export default function Dashboard() {
           className="glass-card rounded-xl px-4 py-3.5 flex items-center justify-between"
         >
           <div className="flex items-center gap-3">
-            <span className="p-2 rounded-lg bg-[#7A1424]/10 text-[#7A1424]">
+            <span className="p-2 rounded-lg bg-[#7A1324]/10 text-[#7A1324]">
               <Calendar className="w-4 h-4" />
             </span>
             <span className="text-xs font-bold text-[#20232A]">Campus Events</span>
@@ -496,7 +496,7 @@ export default function Dashboard() {
             </span>
             <span className="text-xs font-bold text-[#20232A]">Publication Calendar</span>
           </div>
-          <span className="text-[11px] font-bold uppercase tracking-wider text-[#7A1424]">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-[#7A1324]">
             Open &rarr;
           </span>
         </Link>
@@ -505,7 +505,7 @@ export default function Dashboard() {
       {/* Publication Charts Row */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         {/* Status Pipeline Chart */}
-        <div className="glass-panel rounded-xl p-5">
+        <div className="bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-lg p-5">
           <div className="flex items-center justify-between mb-4">
             <div>
               <h2 className="text-sm font-black text-slate-900 uppercase tracking-wider">
@@ -515,7 +515,7 @@ export default function Dashboard() {
                 Current articles grouped by workflow status
               </p>
             </div>
-            <TrendingUp className="w-4 h-4 text-[#7A1424]" />
+            <TrendingUp className="w-4 h-4 text-[#7A1324]" />
           </div>
 
           <div className="space-y-3">
@@ -547,7 +547,7 @@ export default function Dashboard() {
         </div>
 
         {/* Category Performance Chart */}
-        <div className="glass-panel rounded-xl p-5">
+        <div className="bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-lg p-5">
           <div className="flex items-center justify-between mb-4">
             <div>
               <h2 className="text-sm font-black text-slate-900 uppercase tracking-wider">
@@ -559,7 +559,7 @@ export default function Dashboard() {
             </div>
             <Link
               to="/admin-panel/analytics"
-              className="text-xs font-bold text-[#7A1424] hover:underline"
+              className="text-xs font-bold text-[#7A1324] hover:underline"
             >
               Full Analytics &rarr;
             </Link>
@@ -590,7 +590,7 @@ export default function Dashboard() {
                     </div>
                     <div className="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
                       <div
-                        className="h-full bg-[#7A1424] rounded-full transition-all duration-500"
+                        className="h-full bg-[#7A1324] rounded-full transition-all duration-500"
                         style={{ width: `${Math.max(5, widthPct)}%` }}
                       />
                     </div>
@@ -603,7 +603,7 @@ export default function Dashboard() {
       </div>
 
       {/* Full-Width Editorial Articles & Workflow Table */}
-      <div className="glass-panel rounded-xl overflow-hidden">
+      <div className="bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-lg overflow-hidden">
         <div className="px-5 py-4 border-b border-[#20232A]/10 flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="text-sm font-black text-[#20232A] uppercase tracking-wider">
@@ -619,7 +619,7 @@ export default function Dashboard() {
             </span>
             <Link
               to="/admin-panel/articles"
-              className="text-xs font-bold text-[#7A1424] hover:underline"
+              className="text-xs font-bold text-[#7A1324] hover:underline"
             >
               Manage All &rarr;
             </Link>
@@ -687,7 +687,7 @@ export default function Dashboard() {
                       <td className="py-3 px-5 font-serif font-bold text-sm text-[#20232A] max-w-md">
                         <span className="line-clamp-1">{art.title}</span>
                       </td>
-                      <td className="py-3 px-4 font-bold text-[#7A1424] whitespace-nowrap">
+                      <td className="py-3 px-4 font-bold text-[#7A1324] whitespace-nowrap">
                         {art.category || "News"}
                       </td>
                       <td className="py-3 px-4 text-gray-700 whitespace-nowrap">
@@ -707,7 +707,7 @@ export default function Dashboard() {
                       <td className="py-3 px-5 text-right whitespace-nowrap">
                         <Link
                           to={`/admin-panel/articles?edit=${art.id}`}
-                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#7A1424]/10 text-[#7A1424] font-bold hover:bg-[#7A1424] hover:text-white transition"
+                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#7A1324]/10 text-[#7A1324] font-bold hover:bg-[#7A1324] hover:text-white transition"
                         >
                           Open &rarr;
                         </Link>
@@ -723,12 +723,12 @@ export default function Dashboard() {
 
       {/* Full-Width Secondary Tables: Most Viewed & Scheduled Queue */}
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
-        <div className="glass-panel rounded-xl overflow-hidden">
+        <div className="bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-lg overflow-hidden">
           <div className="px-5 py-3.5 border-b border-[#20232A]/10 flex items-center justify-between">
             <h2 className="text-sm font-black text-[#20232A] uppercase tracking-wider">
               Most Viewed Articles
             </h2>
-            <Eye className="w-4 h-4 text-[#7A1424]" />
+            <Eye className="w-4 h-4 text-[#7A1324]" />
           </div>
           <div className="w-full overflow-x-auto">
             <table className="w-full text-left text-xs">
@@ -750,9 +750,9 @@ export default function Dashboard() {
                 ) : (
                   mostViewed.map((art, idx) => (
                     <tr key={art.id} className="hover:bg-white/60 transition">
-                      <td className="py-2.5 px-4 font-black text-[#7A1424]">{idx + 1}</td>
+                      <td className="py-2.5 px-4 font-black text-[#7A1324]">{idx + 1}</td>
                       <td className="py-2.5 px-3 font-bold text-[#20232A] max-w-[260px] truncate">
-                        <Link to={`/admin-panel/articles?edit=${art.id}`} className="hover:text-[#7A1424]">
+                        <Link to={`/admin-panel/articles?edit=${art.id}`} className="hover:text-[#7A1324]">
                           {art.title}
                         </Link>
                       </td>
@@ -768,12 +768,12 @@ export default function Dashboard() {
           </div>
         </div>
 
-        <div className="glass-panel rounded-xl overflow-hidden">
+        <div className="bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-lg overflow-hidden">
           <div className="px-5 py-3.5 border-b border-[#20232A]/10 flex items-center justify-between">
             <h2 className="text-sm font-black text-[#20232A] uppercase tracking-wider">
               Scheduled Publications
             </h2>
-            <CalendarClock className="w-4 h-4 text-[#7A1424]" />
+            <CalendarClock className="w-4 h-4 text-[#7A1324]" />
           </div>
           <div className="w-full overflow-x-auto">
             <table className="w-full text-left text-xs">
@@ -795,14 +795,14 @@ export default function Dashboard() {
                   scheduledList.map((art) => (
                     <tr key={art.id} className="hover:bg-white/60 transition">
                       <td className="py-2.5 px-4 font-bold text-[#20232A] max-w-[260px] truncate">
-                        <Link to={`/admin-panel/articles?edit=${art.id}`} className="hover:text-[#7A1424]">
+                        <Link to={`/admin-panel/articles?edit=${art.id}`} className="hover:text-[#7A1324]">
                           {art.title}
                         </Link>
                       </td>
                       <td className="py-2.5 px-3 text-gray-600 whitespace-nowrap">
                         {art.author_name || "Editorial Staff"}
                       </td>
-                      <td className="py-2.5 px-4 text-right font-bold text-[#7A1424] whitespace-nowrap">
+                      <td className="py-2.5 px-4 text-right font-bold text-[#7A1324] whitespace-nowrap">
                         {art.scheduled_at ? new Date(art.scheduled_at).toLocaleString() : "Pending"}
                       </td>
                     </tr>
@@ -816,12 +816,12 @@ export default function Dashboard() {
 
       {/* Bottom Row: Latest Reader Comments & Recent Editorial Activity Tables */}
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
-        <div className="glass-panel rounded-xl overflow-hidden">
+        <div className="bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-lg overflow-hidden">
           <div className="px-5 py-3.5 border-b border-[#20232A]/10 flex items-center justify-between">
             <h2 className="text-sm font-black text-[#20232A] uppercase tracking-wider">
               Latest Reader Comments
             </h2>
-            <Link to="/admin-panel/comments" className="text-xs font-bold text-[#7A1424] hover:underline">
+            <Link to="/admin-panel/comments" className="text-xs font-bold text-[#7A1324] hover:underline">
               Moderate &rarr;
             </Link>
           </div>
@@ -849,7 +849,7 @@ export default function Dashboard() {
                       </td>
                       <td className="py-2.5 px-3 text-gray-700 max-w-[260px]">
                         <p className="truncate">{c.content}</p>
-                        <p className="text-[10px] text-[#7A1424] truncate">
+                        <p className="text-[10px] text-[#7A1324] truncate">
                           {getArticleTitleById(c.article_id)}
                         </p>
                       </td>
@@ -864,12 +864,12 @@ export default function Dashboard() {
           </div>
         </div>
 
-        <div className="glass-panel rounded-xl overflow-hidden">
+        <div className="bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-lg overflow-hidden">
           <div className="px-5 py-3.5 border-b border-[#20232A]/10 flex items-center justify-between">
             <h2 className="text-sm font-black text-[#20232A] uppercase tracking-wider">
               Recent Editorial Activity
             </h2>
-            <Link to="/admin-panel/activity" className="text-xs font-bold text-[#7A1424] hover:underline">
+            <Link to="/admin-panel/activity" className="text-xs font-bold text-[#7A1324] hover:underline">
               Full Log &rarr;
             </Link>
           </div>
@@ -894,7 +894,7 @@ export default function Dashboard() {
                     <tr key={log.id} className="hover:bg-white/60 transition">
                       <td className="py-2.5 px-4 font-medium text-[#20232A] max-w-[280px] truncate">
                         <span className="inline-flex items-center gap-1.5">
-                          <Activity className="w-3.5 h-3.5 text-[#7A1424] shrink-0" />
+                          <Activity className="w-3.5 h-3.5 text-[#7A1324] shrink-0" />
                           <span className="truncate">{log.action}</span>
                         </span>
                       </td>

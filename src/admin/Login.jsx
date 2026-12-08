@@ -140,9 +140,9 @@ export default function Login() {
   const activeQuote = PRESS_QUOTES[quoteIdx];
 
   return (
-    <div className="min-h-screen flex bg-[#F5F3EF] font-sans text-[#20232A] selection:bg-[#7A1424] selection:text-white">
+    <div className="min-h-screen flex bg-[#F5F3EF] font-sans text-[#20232A] selection:bg-[#7A1324] selection:text-white">
       {/* LEFT PANE: PRESS ROOM BRANDING & INTERACTIVE PRINCIPLES */}
-      <div className="hidden lg:flex lg:w-1/2 relative bg-[#7A1424] flex-col justify-between overflow-hidden border-r-4 border-[#20232A]">
+      <div className="hidden lg:flex lg:w-1/2 relative bg-[#7A1324] flex-col justify-between overflow-hidden border-r-4 border-[#20232A]">
         <div className="absolute inset-0">
           <img
             src="/ama-bg.jpg"
@@ -152,7 +152,7 @@ export default function Login() {
               e.target.style.display = "none";
             }}
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#20232A] via-[#7A1424]/70 to-[#7A1424]/90" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#20232A] via-[#7A1324]/70 to-[#7A1324]/90" />
         </div>
 
         <div className="relative z-10 p-12 h-full flex flex-col justify-between">
@@ -243,7 +243,7 @@ export default function Login() {
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.3 }}
-          className="w-full max-w-md glass-panel rounded-xl p-6 sm:p-8 shadow-[6px_6px_0px_0px_rgba(122,20,36,1)]"
+          className="w-full max-w-md bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-lg p-6 sm:p-8 shadow-[6px_6px_0px_0px_rgba(122,20,36,1)]"
         >
           {/* MOBILE / TABLET BRAND HEADER */}
           <div className="lg:hidden flex items-center gap-3 pb-5 mb-5 border-b border-gray-200">
@@ -256,14 +256,14 @@ export default function Login() {
               <p className="font-serif font-black text-base uppercase text-[#20232A] leading-none">
                 {PUBLICATION.name}
               </p>
-              <p className="text-[10px] font-bold uppercase tracking-widest text-[#7A1424] mt-1">
+              <p className="text-[10px] font-bold uppercase tracking-widest text-[#7A1324] mt-1">
                 Press Room CMS
               </p>
             </div>
           </div>
 
           <div className="mb-6">
-            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#7A1424] mb-1 flex items-center gap-1.5">
+            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#7A1324] mb-1 flex items-center gap-1.5">
               <Newspaper size={12} /> Authorized Staff Access
             </p>
             <h1 className="text-2xl sm:text-3xl font-serif font-black text-[#20232A] tracking-tight">
@@ -287,7 +287,7 @@ export default function Login() {
               }}
               className={`py-2.5 text-xs font-bold uppercase tracking-wider transition ${
                 mode === "login"
-                  ? "bg-[#7A1424] text-white"
+                  ? "bg-[#7A1324] text-white"
                   : "bg-[#F5F3EF] text-[#20232A] hover:bg-gray-200"
               }`}
             >
@@ -302,7 +302,7 @@ export default function Login() {
               }}
               className={`py-2.5 text-xs font-bold uppercase tracking-wider transition ${
                 mode === "reset"
-                  ? "bg-[#7A1424] text-white"
+                  ? "bg-[#7A1324] text-white"
                   : "bg-[#F5F3EF] text-[#20232A] hover:bg-gray-200"
               }`}
             >
@@ -317,7 +317,7 @@ export default function Login() {
                 initial={{ opacity: 0, y: -8 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: 8 }}
-                className="bg-red-50 border-2 border-[#A52A36] text-[#7A1424] p-3.5 mb-5 text-xs flex items-start gap-2.5"
+                className="bg-red-50 border-2 border-[#A52A36] text-[#7A1324] p-3.5 mb-5 text-xs flex items-start gap-2.5"
               >
                 <ShieldAlert size={18} className="shrink-0 mt-0.5" />
                 <span className="font-medium leading-relaxed">{errorMsg}</span>
@@ -346,7 +346,7 @@ export default function Login() {
                 </label>
                 <div className="relative group">
                   <Mail
-                    className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-[#7A1424] transition-colors"
+                    className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-[#7A1324] transition-colors"
                     size={17}
                   />
                   <input
@@ -356,7 +356,7 @@ export default function Login() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="staff@ama.edu.ph"
-                    className="w-full bg-white border-2 border-gray-300 py-3 pl-10 pr-4 focus:border-[#7A1424] outline-none transition-all text-sm text-[#20232A]"
+                    className="w-full bg-white border-2 border-gray-300 py-3 pl-10 pr-4 focus:border-[#7A1324] outline-none transition-all text-sm text-[#20232A]"
                   />
                 </div>
               </div>
@@ -374,7 +374,7 @@ export default function Login() {
                 </div>
                 <div className="relative group">
                   <Lock
-                    className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-[#7A1424] transition-colors"
+                    className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-[#7A1324] transition-colors"
                     size={17}
                   />
                   <input
@@ -386,13 +386,13 @@ export default function Login() {
                     onKeyUp={handleKeyCheck}
                     onKeyDown={handleKeyCheck}
                     placeholder="••••••••••••"
-                    className="w-full bg-white border-2 border-gray-300 py-3 pl-10 pr-11 focus:border-[#7A1424] outline-none transition-all text-sm text-[#20232A]"
+                    className="w-full bg-white border-2 border-gray-300 py-3 pl-10 pr-11 focus:border-[#7A1324] outline-none transition-all text-sm text-[#20232A]"
                   />
                   <button
                     type="button"
                     aria-label={showPassword ? "Hide password" : "Show password"}
                     onClick={() => setShowPassword((prev) => !prev)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-[#7A1424] transition-colors p-1"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-[#7A1324] transition-colors p-1"
                   >
                     {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                   </button>
@@ -405,14 +405,14 @@ export default function Login() {
                     type="checkbox"
                     checked={rememberEmail}
                     onChange={(e) => setRememberEmail(e.target.checked)}
-                    className="accent-[#7A1424]"
+                    className="accent-[#7A1324]"
                   />
                   Remember my email
                 </label>
                 <button
                   type="button"
                   onClick={() => setMode("reset")}
-                  className="text-xs font-bold text-[#7A1424] hover:underline"
+                  className="text-xs font-bold text-[#7A1324] hover:underline"
                 >
                   Need help signing in?
                 </button>
@@ -421,7 +421,7 @@ export default function Login() {
               <button
                 disabled={loading}
                 type="submit"
-                className="w-full py-3.5 mt-2 font-bold uppercase tracking-widest text-xs text-white bg-[#7A1424] hover:bg-[#A52A36] disabled:opacity-50 transition-colors flex items-center justify-center gap-2.5"
+                className="w-full py-3.5 mt-2 font-bold uppercase tracking-widest text-xs text-white bg-[#7A1324] hover:bg-[#A52A36] disabled:opacity-50 transition-colors flex items-center justify-center gap-2.5"
               >
                 {loading ? (
                   <>
@@ -441,7 +441,7 @@ export default function Login() {
                 </label>
                 <div className="relative group">
                   <Mail
-                    className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-[#7A1424] transition-colors"
+                    className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-[#7A1324] transition-colors"
                     size={17}
                   />
                   <input
@@ -450,7 +450,7 @@ export default function Login() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="staff@ama.edu.ph"
-                    className="w-full bg-white border-2 border-gray-300 py-3 pl-10 pr-4 focus:border-[#7A1424] outline-none transition-all text-sm text-[#20232A]"
+                    className="w-full bg-white border-2 border-gray-300 py-3 pl-10 pr-4 focus:border-[#7A1324] outline-none transition-all text-sm text-[#20232A]"
                   />
                 </div>
               </div>
@@ -458,7 +458,7 @@ export default function Login() {
               <button
                 disabled={loading}
                 type="submit"
-                className="w-full py-3.5 font-bold uppercase tracking-widest text-xs text-white bg-[#20232A] hover:bg-[#7A1424] disabled:opacity-50 transition-colors flex items-center justify-center gap-2.5"
+                className="w-full py-3.5 font-bold uppercase tracking-widest text-xs text-white bg-[#20232A] hover:bg-[#7A1324] disabled:opacity-50 transition-colors flex items-center justify-center gap-2.5"
               >
                 {loading ? (
                   <>
@@ -478,7 +478,7 @@ export default function Login() {
           <div className="mt-7 pt-5 border-t border-gray-200 flex items-center justify-between text-xs">
             <Link
               to="/"
-              className="font-bold uppercase tracking-widest text-gray-500 hover:text-[#7A1424] transition-colors"
+              className="font-bold uppercase tracking-widest text-gray-500 hover:text-[#7A1324] transition-colors"
             >
               &larr; Front Page
             </Link>

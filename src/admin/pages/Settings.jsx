@@ -56,7 +56,7 @@ export default function Settings() {
     institution_name: "AMA Computer College Lipa Campus",
     logo_url: "/binary-logo.png",
     favicon_url: "/binary-logo.png",
-    primary_color: "#7A1424",
+    primary_color: "#7A1324",
     accent_color: "#A52A36",
     secondary_color: "#20232A",
     seo_title: "",
@@ -369,7 +369,7 @@ export default function Settings() {
           onClick={() => setTab("profile")}
           className={`inline-flex items-center gap-2 px-4 py-2.5 text-xs font-bold uppercase tracking-wider border-b-2 transition ${
             tab === "profile"
-              ? "border-[#7A1424] text-[#7A1424] bg-white"
+              ? "border-[#7A1324] text-[#7A1324] bg-white"
               : "border-transparent text-gray-500 hover:text-[#20232A]"
           }`}
         >
@@ -383,7 +383,7 @@ export default function Settings() {
             onClick={() => setTab("system")}
             className={`inline-flex items-center gap-2 px-4 py-2.5 text-xs font-bold uppercase tracking-wider border-b-2 transition ${
               tab === "system"
-                ? "border-[#7A1424] text-[#7A1424] bg-white"
+                ? "border-[#7A1324] text-[#7A1324] bg-white"
                 : "border-transparent text-gray-500 hover:text-[#20232A]"
             }`}
           >
@@ -397,12 +397,12 @@ export default function Settings() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* LEFT: PROFILE OVERVIEW & ROLE PERMISSIONS */}
           <div className="lg:col-span-5 space-y-5">
-            <div className="glass-panel rounded-xl overflow-hidden">
-              <div className="bg-[#7A1424] px-5 py-4 text-white flex items-center justify-between">
+            <div className="bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-lg overflow-hidden">
+              <div className="bg-[#7A1324] px-5 py-4 text-white flex items-center justify-between">
                 <span className="text-[10px] font-bold uppercase tracking-[0.2em]">
                   Newsroom Identity
                 </span>
-                <span className="px-2 py-0.5 text-[10px] font-bold uppercase bg-white text-[#7A1424]">
+                <span className="px-2 py-0.5 text-[10px] font-bold uppercase bg-white text-[#7A1324]">
                   {profile?.is_active !== false ? "Active" : "Inactive"}
                 </span>
               </div>
@@ -427,7 +427,7 @@ export default function Settings() {
                     <h3 className="font-serif font-black text-xl text-[#20232A] truncate">
                       {profileForm.full_name || user?.email?.split("@")[0] || "Staff Member"}
                     </h3>
-                    <p className="text-xs font-bold uppercase tracking-wider text-[#7A1424] flex items-center gap-1 mt-0.5">
+                    <p className="text-xs font-bold uppercase tracking-wider text-[#7A1324] flex items-center gap-1 mt-0.5">
                       <Shield className="w-3.5 h-3.5 shrink-0" /> {role}
                     </p>
                     <p className="text-xs text-gray-500 truncate mt-0.5">{user?.email}</p>
@@ -435,7 +435,7 @@ export default function Settings() {
                 </div>
 
                 {profileForm.bio && (
-                  <p className="text-xs font-serif italic text-gray-700 bg-[#F5F3EF] p-3 border-l-4 border-[#7A1424]">
+                  <p className="text-xs font-serif italic text-gray-700 bg-[#F5F3EF] p-3 border-l-4 border-[#7A1324]">
                     {profileForm.bio}
                   </p>
                 )}
@@ -470,7 +470,7 @@ export default function Settings() {
             </div>
 
             {/* AUTHORIZED CAPABILITIES */}
-            <div className="glass-panel rounded-xl p-5 space-y-3">
+            <div className="bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-lg p-5 space-y-3">
               <h3 className="text-xs font-black uppercase tracking-wider text-[#20232A] border-b border-gray-200 pb-2">
                 Authorized Permissions
               </h3>
@@ -508,7 +508,7 @@ export default function Settings() {
           <div className="lg:col-span-7 space-y-6">
             <form
               onSubmit={handleSaveProfile}
-              className="glass-panel rounded-xl p-6 space-y-5 text-xs"
+              className="bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-lg p-6 space-y-5 text-xs"
             >
               <div className="border-b border-gray-200 pb-3">
                 <h3 className="font-serif font-black text-lg uppercase text-[#20232A]">
@@ -520,7 +520,7 @@ export default function Settings() {
               </div>
 
               <div className="flex flex-wrap items-center gap-4">
-                <label className="inline-flex items-center gap-1.5 px-4 py-2 border-2 border-[#20232A] bg-[#F5F3EF] font-bold uppercase tracking-wider text-[#20232A] hover:bg-[#7A1424] hover:text-white hover:border-[#7A1424] transition cursor-pointer">
+                <label className="inline-flex items-center gap-1.5 px-4 py-2 border-2 border-[#20232A] bg-[#F5F3EF] font-bold uppercase tracking-wider text-[#20232A] hover:bg-[#7A1324] hover:text-white hover:border-[#7A1324] transition cursor-pointer">
                   <Upload className="w-3.5 h-3.5" />
                   {uploadingAvatar ? "Uploading..." : "Upload New Photo"}
                   <input
@@ -546,7 +546,7 @@ export default function Settings() {
                   onChange={(e) =>
                     setProfileForm((p) => ({ ...p, full_name: e.target.value }))
                   }
-                  className="w-full px-3 py-2.5 border-2 border-gray-300 text-sm focus:border-[#7A1424] outline-none"
+                  className="w-full px-3 py-2.5 border-2 border-gray-300 text-sm focus:border-[#7A1324] outline-none"
                 />
               </div>
 
@@ -561,7 +561,7 @@ export default function Settings() {
                     setProfileForm((p) => ({ ...p, bio: e.target.value }))
                   }
                   placeholder="Your journalism beat, college department, and editorial role..."
-                  className="w-full px-3 py-2.5 border-2 border-gray-300 text-sm focus:border-[#7A1424] outline-none"
+                  className="w-full px-3 py-2.5 border-2 border-gray-300 text-sm focus:border-[#7A1324] outline-none"
                 />
               </div>
 
@@ -569,7 +569,7 @@ export default function Settings() {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="inline-flex items-center gap-1.5 px-5 py-2.5 bg-[#7A1424] text-white text-xs font-bold uppercase tracking-widest hover:bg-[#A52A36] disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 px-5 py-2.5 bg-[#7A1324] text-white text-xs font-bold uppercase tracking-widest hover:bg-[#A52A36] disabled:opacity-50"
                 >
                   <Save className="w-3.5 h-3.5" />
                   {saving ? "Saving..." : "Save Profile"}
@@ -580,12 +580,12 @@ export default function Settings() {
             {/* SECURITY & PASSWORD */}
             <form
               onSubmit={handleChangePassword}
-              className="glass-panel rounded-xl p-6 space-y-4 text-xs"
+              className="bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-lg p-6 space-y-4 text-xs"
             >
               <div className="border-b border-gray-200 pb-3 flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <h3 className="font-serif font-black text-lg uppercase text-[#20232A] flex items-center gap-2">
-                    <KeyRound className="w-4 h-4 text-[#7A1424]" /> Account Security &amp; Password
+                    <KeyRound className="w-4 h-4 text-[#7A1324]" /> Account Security &amp; Password
                   </h3>
                   <p className="text-xs text-gray-500">
                     Update your password directly or request a reset link via email.
@@ -610,7 +610,7 @@ export default function Settings() {
                       setPasswordForm((p) => ({ ...p, newPassword: e.target.value }))
                     }
                     placeholder="Minimum 8 characters"
-                    className="w-full px-3 py-2.5 border-2 border-gray-300 text-sm focus:border-[#7A1424] outline-none"
+                    className="w-full px-3 py-2.5 border-2 border-gray-300 text-sm focus:border-[#7A1324] outline-none"
                   />
                 </div>
                 <div>
@@ -626,7 +626,7 @@ export default function Settings() {
                       setPasswordForm((p) => ({ ...p, confirmPassword: e.target.value }))
                     }
                     placeholder="Re-enter new password"
-                    className="w-full px-3 py-2.5 border-2 border-gray-300 text-sm focus:border-[#7A1424] outline-none"
+                    className="w-full px-3 py-2.5 border-2 border-gray-300 text-sm focus:border-[#7A1324] outline-none"
                   />
                 </div>
               </div>
@@ -643,7 +643,7 @@ export default function Settings() {
                 <button
                   type="submit"
                   disabled={updatingPassword}
-                  className="inline-flex items-center gap-1.5 px-5 py-2.5 bg-[#20232A] text-white text-xs font-bold uppercase tracking-widest hover:bg-[#7A1424] disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 px-5 py-2.5 bg-[#20232A] text-white text-xs font-bold uppercase tracking-widest hover:bg-[#7A1324] disabled:opacity-50"
                 >
                   <KeyRound className="w-3.5 h-3.5" />
                   {updatingPassword ? "Updating..." : "Update Password"}
@@ -675,7 +675,7 @@ export default function Settings() {
 
           <form onSubmit={handleSaveSystem} className="space-y-5 text-xs">
             {/* Publication Identity & Branding */}
-            <div className="glass-panel rounded-xl p-5 space-y-3.5">
+            <div className="bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-lg p-5 space-y-3.5">
               <h2 className="text-xs font-black uppercase tracking-wider text-slate-900">
                 Publication Identity &amp; Branding
               </h2>
@@ -779,7 +779,7 @@ export default function Settings() {
             </div>
 
             {/* Workflow, Comments & SEO Policies */}
-            <div className="glass-panel rounded-xl p-5 space-y-3.5">
+            <div className="bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-lg p-5 space-y-3.5">
               <h2 className="text-xs font-black uppercase tracking-wider text-slate-900">
                 Editorial Policy, Moderation &amp; SEO
               </h2>
@@ -906,7 +906,7 @@ export default function Settings() {
             </div>
 
             {/* Legal & Backup */}
-            <div className="glass-panel rounded-xl p-5 space-y-3.5">
+            <div className="bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-lg p-5 space-y-3.5">
               <h2 className="text-xs font-black uppercase tracking-wider text-slate-900">
                 Governance &amp; Database Backup
               </h2>
@@ -962,7 +962,7 @@ export default function Settings() {
                 <button
                   type="submit"
                   disabled={saving || !siteTableReady}
-                  className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-lg bg-[#7A1424] text-white font-bold hover:bg-[#A52A36] disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-lg bg-[#7A1324] text-white font-bold hover:bg-[#A52A36] disabled:opacity-50"
                 >
                   <Save className="w-3.5 h-3.5" />
                   {saving ? "Saving..." : "Save System Settings"}

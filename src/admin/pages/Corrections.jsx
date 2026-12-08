@@ -128,7 +128,7 @@ export default function Corrections() {
 
   if (!tableReady) {
     return (
-      <div className="bg-white border-2 border-[#7A1424] p-8 max-w-2xl">
+      <div className="bg-white border-2 border-[#7A1324] p-8 max-w-2xl">
         <h2 className="font-serif font-black text-2xl text-[#20232A] uppercase mb-3">
           Corrections Desk Setup Required
         </h2>
@@ -145,7 +145,7 @@ export default function Corrections() {
         <div
           className={`p-3.5 border-2 text-xs font-bold uppercase tracking-wider ${
             toast.type === "error"
-              ? "bg-red-50 border-[#A52A36] text-[#7A1424]"
+              ? "bg-red-50 border-[#A52A36] text-[#7A1324]"
               : "bg-emerald-50 border-emerald-700 text-emerald-900"
           }`}
         >
@@ -153,9 +153,9 @@ export default function Corrections() {
         </div>
       )}
 
-      <div className="glass-panel rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-lg p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#7A1424]">
+          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#7A1324]">
             Journalistic Accountability
           </p>
           <h2 className="font-serif font-black text-2xl text-[#20232A] uppercase">
@@ -172,7 +172,7 @@ export default function Corrections() {
               setForm(EMPTY_CORRECTION);
               setModalOpen(true);
             }}
-            className="inline-flex items-center gap-2 bg-[#7A1424] text-white px-5 py-3 text-xs font-bold uppercase tracking-widest hover:bg-[#A52A36] shrink-0"
+            className="inline-flex items-center gap-2 bg-[#7A1324] text-white px-5 py-3 text-xs font-bold uppercase tracking-widest hover:bg-[#A52A36] shrink-0"
           >
             <Plus size={16} /> Issue Correction
           </button>
@@ -180,22 +180,22 @@ export default function Corrections() {
       </div>
 
       {loading ? (
-        <div className="glass-panel rounded-xl p-10 text-center text-sm font-serif italic text-gray-500">
+        <div className="bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-lg p-10 text-center text-sm font-serif italic text-gray-500">
           Loading corrections...
         </div>
       ) : corrections.length === 0 ? (
-        <div className="glass-panel rounded-xl p-10 text-center">
+        <div className="bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-lg p-10 text-center">
           <AlertOctagon size={32} className="mx-auto text-gray-300 mb-3" />
           <p className="font-serif font-bold text-[#20232A]">No correction notices logged.</p>
         </div>
       ) : (
-        <div className="glass-panel rounded-xl overflow-hidden">
+        <div className="bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-lg overflow-hidden">
           {/* Mobile Cards (<md) */}
           <div className="md:hidden divide-y divide-gray-200">
             {corrections.map((c) => (
               <div key={`m-${c.id}`} className="p-4 space-y-2">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-[10px] font-bold uppercase px-2 py-0.5 bg-[#7A1424] text-white rounded">
+                  <span className="text-[10px] font-bold uppercase px-2 py-0.5 bg-[#7A1324] text-white rounded">
                     {c.correction_type.replace(/_/g, " ")}
                   </span>
                   <span
@@ -211,7 +211,7 @@ export default function Corrections() {
                   </span>
                 </div>
                 <h3 className="font-serif font-bold text-base text-[#20232A]">{c.article_title}</h3>
-                <p className="text-xs font-semibold text-[#7A1424]">{c.summary}</p>
+                <p className="text-xs font-semibold text-[#7A1324]">{c.summary}</p>
                 <p className="text-xs text-gray-600">{c.details}</p>
                 {canManage && (
                   <div className="flex flex-wrap gap-2 pt-1">
@@ -266,12 +266,12 @@ export default function Corrections() {
                       {c.article_title}
                     </td>
                     <td className="py-3.5 px-4 whitespace-nowrap">
-                      <span className="text-[10px] font-bold uppercase px-2 py-0.5 bg-[#7A1424] text-white rounded">
+                      <span className="text-[10px] font-bold uppercase px-2 py-0.5 bg-[#7A1324] text-white rounded">
                         {c.correction_type.replace(/_/g, " ")}
                       </span>
                     </td>
                     <td className="py-3.5 px-4 max-w-md">
-                      <p className="font-semibold text-[#7A1424]">{c.summary}</p>
+                      <p className="font-semibold text-[#7A1324]">{c.summary}</p>
                       <p className="text-[11px] text-gray-600 line-clamp-2 mt-0.5">{c.details}</p>
                     </td>
                     <td className="py-3.5 px-4 whitespace-nowrap">
@@ -425,7 +425,7 @@ export default function Corrections() {
             <button
               type="submit"
               disabled={saving}
-              className="px-5 py-2 bg-[#7A1424] text-white text-xs font-bold uppercase tracking-widest hover:bg-[#A52A36]"
+              className="px-5 py-2 bg-[#7A1324] text-white text-xs font-bold uppercase tracking-widest hover:bg-[#A52A36]"
             >
               {saving ? "Publishing..." : "Publish Correction"}
             </button>
