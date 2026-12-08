@@ -1343,16 +1343,24 @@ export default function MediaLibrary() {
         </div>
       )}
 
-      {/* Slide-Over Asset Inspector Drawer */}
+      {/* Centered Asset Inspector Modal */}
       {inspectorItem && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-black/50 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="w-full max-w-lg h-full bg-white dark:bg-[#18181B] border-l border-[#E2E8F0] dark:border-neutral-800 shadow-2xl flex flex-col animate-in slide-in-from-right duration-300">
-            <div className="px-6 py-5 border-b border-[#E2E8F0] dark:border-neutral-800 flex items-center justify-between">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200 overflow-y-auto"
+          onClick={() => setInspectorItem(null)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            onClick={(e) => e.stopPropagation()}
+            className="relative w-full max-w-2xl max-h-[90vh] flex flex-col bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-xl shadow-2xl overflow-hidden my-auto animate-in zoom-in-95 fade-in duration-200"
+          >
+            <div className="shrink-0 px-6 py-4 border-b border-[#E2E8F0] dark:border-neutral-800 flex items-center justify-between gap-4 bg-white dark:bg-[#18181B]">
               <div>
-                <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#7A1324] dark:text-rose-400">
+                <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#7A1324] dark:text-rose-400">
                   DIGITAL ASSET INSPECTOR
                 </p>
-                <h2 className="font-serif text-xl font-bold uppercase tracking-tight text-neutral-900 dark:text-white mt-0.5 truncate max-w-[340px]">
+                <h2 className="font-serif text-xl font-bold uppercase tracking-tight text-[#1A1A1A] dark:text-white mt-0.5 truncate max-w-[380px]">
                   {inspectorItem.title || inspectorItem.file_name}
                 </h2>
               </div>

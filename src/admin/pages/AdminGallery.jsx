@@ -698,36 +698,38 @@ export default function AdminGallery() {
         </div>
       )}
 
-      {/* SLIDE-OVER PHOTO METADATA & CURATION DRAWER */}
+      {/* CENTERED PHOTO METADATA & CURATION MODAL */}
       {drawerItem && (
         <div
-          className="fixed inset-0 z-50 flex justify-end bg-black/50 backdrop-blur-[1px]"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200 overflow-y-auto"
           onClick={() => setDrawerItem(null)}
         >
           <div
-            className="w-full sm:max-w-lg bg-white dark:bg-[#18181B] h-full overflow-y-auto border-l border-[#E2E8F0] dark:border-[#27272A] shadow-2xl flex flex-col"
+            role="dialog"
+            aria-modal="true"
             onClick={(e) => e.stopPropagation()}
+            className="relative w-full max-w-2xl max-h-[90vh] flex flex-col bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-[#27272A] rounded-xl shadow-2xl overflow-hidden my-auto animate-in zoom-in-95 fade-in duration-200"
           >
-            <div className="sticky top-0 z-10 bg-white/95 dark:bg-[#18181B]/95 backdrop-blur border-b border-[#E2E8F0] dark:border-[#27272A] px-5 py-4 flex items-center justify-between">
+            <div className="shrink-0 bg-white dark:bg-[#18181B] border-b border-[#E2E8F0] dark:border-[#27272A] px-6 py-4 flex items-center justify-between gap-4">
               <div>
                 <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#7A1324]">
                   Gallery Inspector
                 </p>
-                <h3 className="font-serif font-bold text-lg text-[#1A1A1A] dark:text-white">
+                <h3 className="font-serif font-bold text-xl uppercase tracking-tight text-[#1A1A1A] dark:text-white">
                   Photo Metadata &amp; Curation
                 </h3>
               </div>
               <button
                 type="button"
                 onClick={() => setDrawerItem(null)}
-                className="p-1.5 border border-[#E2E8F0] dark:border-[#27272A] text-slate-600 dark:text-neutral-300 hover:border-[#7A1324]"
-                aria-label="Close drawer"
+                className="p-2 rounded-lg text-neutral-400 hover:text-neutral-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-neutral-800"
+                aria-label="Close modal"
               >
-                <X size={16} />
+                <X size={18} />
               </button>
             </div>
 
-            <form onSubmit={handleSaveDrawer} className="p-5 space-y-4 flex-1">
+            <form onSubmit={handleSaveDrawer} className="p-6 space-y-5 flex-1 overflow-y-auto">
               {/* Large object-contain preview */}
               <div className="bg-[#F3F1EC] dark:bg-[#141416] border border-[#E2E8F0] dark:border-[#27272A] p-2 flex flex-col items-center justify-center relative">
                 {drawerItem.images?.[0] ? (

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Search, Check } from "lucide-react";
+import { Search, Check, X } from "lucide-react";
 
 export const ADMIN_CARD_CLASS =
   "bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-lg";
@@ -559,6 +559,77 @@ export function AdminPagination({
         >
           NEXT →
         </button>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Standardized centered Admin modal dialog with Escape-to-close, backdrop click,
+ * sticky header, scrollable body, and optional sticky footer.
+ */
+export function AdminModal({
+  isOpen,
+  onClose,
+  eyebrow,
+  title,
+  maxWidth = "max-w-2xl",
+  footer,
+  children,
+}) {
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") onClose?.();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isOpen, onClose]);
+
+  if (!isOpen) return null;
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200 overflow-y-auto"
+      onClick={() => onClose?.()}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        onClick={(e) => e.stopPropagation()}
+        className={`relative w-full ${maxWidth} max-h-[90vh] flex flex-col bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-neutral-800 rounded-xl shadow-2xl overflow-hidden my-auto animate-in zoom-in-95 fade-in duration-200`}
+      >
+        {/* Sticky Modal Header */}
+        <div className="shrink-0 px-6 py-4 border-b border-[#E2E8F0] dark:border-neutral-800 flex items-center justify-between gap-4 bg-white dark:bg-[#18181B]">
+          <div className="min-w-0">
+            {eyebrow && (
+              <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#7A1324]">
+                {eyebrow}
+              </p>
+            )}
+            <h2 className="font-serif text-xl font-bold uppercase tracking-tight text-[#1A1A1A] dark:text-white truncate">
+              {title}
+            </h2>
+          </div>
+          <button
+            type="button"
+            onClick={() => onClose?.()}
+            aria-label="Close modal"
+            className="p-2 rounded-lg text-neutral-400 hover:text-neutral-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-neutral-800 transition-colors shrink-0"
+          >
+            <X size={18} />
+          </button>
+        </div>
+
+        {/* Scrollable Body */}
+        <div className="flex-1 overflow-y-auto p-6 space-y-5">{children}</div>
+
+        {/* Sticky Footer */}
+        {footer && (
+          <div className="shrink-0 px-6 py-4 border-t border-[#E2E8F0] dark:border-neutral-800 bg-[#F8FAFC] dark:bg-[#141416] flex items-center justify-end gap-3">
+            {footer}
+          </div>
+        )}
       </div>
     </div>
   );
