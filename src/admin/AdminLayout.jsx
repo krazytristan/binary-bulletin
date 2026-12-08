@@ -38,6 +38,7 @@ export default function AdminLayout() {
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
   const [notifications, setNotifications] = useState([]);
+  const [badgeCounts, setBadgeCounts] = useState({ reviewCenter: 0, messages: 0 });
   const [loading, setLoading] = useState(true);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
@@ -100,12 +101,25 @@ export default function AdminLayout() {
 
   const fetchNotifications = useCallback(async () => {
     try {
-      const { data } = await supabase
-        .from("notifications")
-        .select("*")
-        .order("created_at", { ascending: false })
-        .limit(12);
-      if (data) setNotifications(data);
+      const [notifRes, revRes, msgRes] = await Promise.all([
+        supabase
+          .from("notifications")
+          .select("*")
+          .order("created_at", { ascending: false })
+          .limit(12),
+        supabase
+          .from("articles")
+          .select("id", { count: "exact", head: true })
+          .in("status", ["pending_review", "in_review"]),
+        supabase
+          .from("messages")
+          .select("id", { count: "exact", head: true }),
+      ]);
+      if (notifRes.data) setNotifications(notifRes.data);
+      setBadgeCounts({
+        reviewCenter: revRes.count || 0,
+        messages: msgRes.count || 0,
+      });
     } catch (err) {
       console.warn("Notifications unavailable:", err);
     }
@@ -269,6 +283,7 @@ export default function AdminLayout() {
           role={profileData.role}
           darkMode={darkMode}
           toggleDarkMode={toggleDarkMode}
+          badgeCounts={badgeCounts}
         />
       </aside>
 

@@ -39,6 +39,7 @@ export default function Sidebar({
   role = "Staff Writer",
   darkMode = false,
   toggleDarkMode,
+  badgeCounts = {},
 }) {
   const groups = [
     {
@@ -47,43 +48,44 @@ export default function Sidebar({
         {
           name: "Dashboard",
           path: "/admin-panel/dashboard",
-          icon: <LayoutDashboard size={15} />,
+          icon: <LayoutDashboard size={18} />,
           perm: "viewDashboard",
         },
         {
           name: "Articles",
           path: "/admin-panel/articles",
-          icon: <FileText size={15} />,
+          icon: <FileText size={18} />,
           perm: "viewDashboard",
         },
         {
           name: "Assignments",
           path: "/admin-panel/assignments",
-          icon: <ClipboardList size={15} />,
+          icon: <ClipboardList size={18} />,
           perm: "viewDashboard",
         },
         {
           name: "Review Center",
           path: "/admin-panel/review-center",
-          icon: <CheckSquare size={15} />,
+          icon: <CheckSquare size={18} />,
           perm: "reviewArticles",
+          badge: badgeCounts.reviewCenter || 0,
         },
         {
           name: "Calendar",
           path: "/admin-panel/calendar",
-          icon: <CalendarDays size={15} />,
+          icon: <CalendarDays size={18} />,
           perm: "viewDashboard",
         },
         {
           name: "Announcements",
           path: "/admin-panel/announcements",
-          icon: <Bell size={15} />,
+          icon: <Bell size={18} />,
           perm: "createArticle",
         },
         {
           name: "Events",
           path: "/admin-panel/events",
-          icon: <Calendar size={15} />,
+          icon: <Calendar size={18} />,
           perm: "createArticle",
         },
       ],
@@ -94,31 +96,31 @@ export default function Sidebar({
         {
           name: "Media Library",
           path: "/admin-panel/media",
-          icon: <FolderOpen size={15} />,
+          icon: <FolderOpen size={18} />,
           perm: "manageMedia",
         },
         {
           name: "Gallery",
           path: "/admin-panel/admingallery",
-          icon: <ImageIcon size={15} />,
+          icon: <ImageIcon size={18} />,
           perm: "manageMedia",
         },
         {
           name: "The Binar & Video",
           path: "/admin-panel/adminthebinar",
-          icon: <Video size={15} />,
+          icon: <Video size={18} />,
           perm: "manageMedia",
         },
         {
           name: "Sections",
           path: "/admin-panel/categories",
-          icon: <FolderKanban size={15} />,
+          icon: <FolderKanban size={18} />,
           perm: "manageCategories",
         },
         {
           name: "Homepage CMS",
           path: "/admin-panel/homepage",
-          icon: <LayoutTemplate size={15} />,
+          icon: <LayoutTemplate size={18} />,
           perm: "manageHomepage",
         },
       ],
@@ -129,31 +131,32 @@ export default function Sidebar({
         {
           name: "Corrections",
           path: "/admin-panel/corrections",
-          icon: <AlertOctagon size={15} />,
+          icon: <AlertOctagon size={18} />,
           perm: "manageCorrections",
         },
         {
           name: "Comments",
           path: "/admin-panel/comments",
-          icon: <MessageCircle size={15} />,
+          icon: <MessageCircle size={18} />,
           perm: "moderateComments",
         },
         {
           name: "Reader Letters",
           path: "/admin-panel/messages",
-          icon: <MessageSquare size={15} />,
+          icon: <MessageSquare size={18} />,
           perm: "reviewArticles",
+          badge: badgeCounts.messages || 0,
         },
         {
           name: "Analytics",
           path: "/admin-panel/analytics",
-          icon: <BarChart3 size={15} />,
+          icon: <BarChart3 size={18} />,
           perm: "viewAnalytics",
         },
         {
           name: "Activity Logs",
           path: "/admin-panel/activity",
-          icon: <Activity size={15} />,
+          icon: <Activity size={18} />,
           perm: "viewDashboard",
         },
       ],
@@ -164,19 +167,19 @@ export default function Sidebar({
         {
           name: "Editorial Board",
           path: "/admin-panel/editorial-board",
-          icon: <Award size={15} />,
+          icon: <Award size={18} />,
           perm: "manageBoard",
         },
         {
           name: "Staff / Users",
           path: "/admin-panel/users",
-          icon: <Users size={15} />,
+          icon: <Users size={18} />,
           perm: "manageUsers",
         },
         {
           name: "Settings",
           path: "/admin-panel/settings",
-          icon: <Shield size={15} />,
+          icon: <Shield size={18} />,
           perm: "viewDashboard",
         },
       ],
@@ -249,15 +252,20 @@ export default function Sidebar({
                     title={collapsed ? link.name : undefined}
                     onClick={() => setSidebarOpen?.(false)}
                     className={({ isActive }) =>
-                      `flex items-center ${collapsed ? "justify-center px-0" : "gap-2.5 px-2.5"} min-h-[36px] py-1.5 rounded-lg text-xs font-medium transition-colors ${
+                      `flex items-center ${collapsed ? "justify-center px-0" : "gap-2.5 px-2.5"} min-h-[38px] py-1.5 rounded-lg text-xs font-medium transition-colors ${
                         isActive
-                          ? "bg-[#7A1424] text-white font-semibold"
+                          ? "bg-[#7A1324] text-white font-semibold"
                           : "text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800/80 hover:text-neutral-900 dark:hover:text-neutral-100"
                       }`
                     }
                   >
                     <span className="shrink-0">{link.icon}</span>
-                    {!collapsed && <span className="truncate">{link.name}</span>}
+                    {!collapsed && <span className="truncate flex-1">{link.name}</span>}
+                    {!collapsed && link.badge > 0 && (
+                      <span className="font-mono tabular-nums text-[10px] px-1.5 py-0.5 rounded-full bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-200 border border-[#E2E8F0] dark:border-[#27272A]">
+                        {link.badge}
+                      </span>
+                    )}
                   </NavLink>
                 ))}
               </div>

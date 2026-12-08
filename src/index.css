@@ -55,35 +55,33 @@ html.dark body {
 
 /* Editorial Surface System (Crisp 1px Hairline Borders, Minimal Elevation) */
 .glass-panel {
-  background: rgba(255, 255, 255, 0.88);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid #E5E2DC;
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
 }
 
 html.dark .glass-panel {
-  background: rgba(30, 30, 30, 0.92);
-  border-color: #2A2A2A;
+  background: #18181B;
+  border-color: #27272A;
 }
 
 .glass-card {
   background: #FFFFFF;
-  border: 1px solid #E5E2DC;
-  transition: background-color 200ms ease, border-color 200ms ease;
+  border: 1px solid #E2E8F0;
+  transition: background-color 180ms ease, border-color 180ms ease;
 }
 
 html.dark .glass-card {
-  background: #1E1E1E;
-  border-color: #2A2A2A;
+  background: #18181B;
+  border-color: #27272A;
 }
 
 .glass-card:hover {
-  background: #F4F1EA;
-  border-color: rgba(122, 20, 36, 0.55);
+  background: #F8FAFC;
+  border-color: rgba(122, 19, 36, 0.55);
 }
 
 html.dark .glass-card:hover {
-  background: #252525;
+  background: #222226;
   border-color: rgba(165, 42, 54, 0.7);
 }
 

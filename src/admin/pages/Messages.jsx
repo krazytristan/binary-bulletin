@@ -115,12 +115,12 @@ export default function Messages() {
   return (
     <div className="space-y-6 flex flex-col lg:h-[calc(100vh-128px)]">
       {/* Header Area */}
-      <div className="glass-panel rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shrink-0">
+      <div className="bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-[#27272A] rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shrink-0">
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#7A1424]">
+          <p className="font-mono text-[11px] font-medium uppercase tracking-wider text-[#7A1324] dark:text-[#E06C75]">
             Engagement &amp; Standards &bull; Inbox
           </p>
-          <h2 className="font-serif font-black text-2xl text-[#20232A] uppercase">
+          <h2 className="font-sans font-semibold tracking-tight text-xl text-neutral-900 dark:text-neutral-100">
             Reader Letters &amp; Inquiries
           </h2>
           <p className="text-xs text-gray-600 mt-1">

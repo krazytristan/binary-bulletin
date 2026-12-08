@@ -262,17 +262,17 @@ export default function ActivityCenter() {
               <div className="hidden md:block overflow-x-auto">
                 <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="bg-slate-50 border-b border-slate-200 text-[10px] font-bold uppercase text-slate-500">
+                  <tr className="bg-neutral-50 dark:bg-neutral-900 border-b border-[#E2E8F0] dark:border-[#27272A] font-mono text-[10px] font-medium uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
                     <th className="py-3 px-4">Timestamp</th>
                     <th className="py-3 px-3">User</th>
                     <th className="py-3 px-3">Role</th>
                     <th className="py-3 px-4">Action</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-[#E2E8F0] dark:divide-[#27272A] font-mono tabular-nums">
                   {filteredLogs.map((l) => (
-                    <tr key={l.id} className="hover:bg-slate-50/70">
-                      <td className="py-2.5 px-4 text-slate-500 whitespace-nowrap">
+                    <tr key={l.id} className="hover:bg-neutral-50 dark:hover:bg-neutral-800/40 transition-colors">
+                      <td className="py-2.5 px-4 text-neutral-500 dark:text-neutral-400 whitespace-nowrap">
                         {new Date(l.created_at).toLocaleString()}
                       </td>
                       <td className="py-2.5 px-3 font-bold text-slate-900 whitespace-nowrap">

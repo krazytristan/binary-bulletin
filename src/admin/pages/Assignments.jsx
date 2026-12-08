@@ -428,7 +428,7 @@ export default function Assignments() {
       </div>
 
       {/* KPI STRIP */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5">
         {[
           { label: "Total Assignments", value: stats.total, icon: <ClipboardList size={16} /> },
           { label: "In Progress", value: stats.active, icon: <Clock size={16} /> },
@@ -443,15 +443,17 @@ export default function Assignments() {
         ].map((kpi) => (
           <div
             key={kpi.label}
-            className={`bg-white border-2 p-4 ${
-              kpi.highlight ? "border-[#A52A36] bg-red-50/40" : "border-[#20232A]"
+            className={`rounded-xl border p-4 transition-colors ${
+              kpi.highlight
+                ? "border-[#7A1324] bg-red-50/50 dark:bg-red-950/20"
+                : "border-[#E2E8F0] dark:border-[#27272A] bg-white dark:bg-[#18181B]"
             }`}
           >
-            <div className="flex items-center justify-between text-gray-500 mb-1">
-              <span className="text-[10px] font-bold uppercase tracking-wider">{kpi.label}</span>
-              <span className={kpi.highlight ? "text-[#7A1424]" : "text-gray-400"}>{kpi.icon}</span>
+            <div className="flex items-center justify-between text-neutral-500 dark:text-neutral-400 mb-1.5">
+              <span className="font-mono text-[10px] font-medium uppercase tracking-wider">{kpi.label}</span>
+              <span className={kpi.highlight ? "text-[#7A1324]" : "text-neutral-400"}>{kpi.icon}</span>
             </div>
-            <p className={`text-2xl font-serif font-black ${kpi.highlight ? "text-[#7A1424]" : "text-[#20232A]"}`}>
+            <p className={`font-mono text-2xl font-bold tabular-nums ${kpi.highlight ? "text-[#7A1324]" : "text-neutral-900 dark:text-neutral-100"}`}>
               {kpi.value}
             </p>
           </div>

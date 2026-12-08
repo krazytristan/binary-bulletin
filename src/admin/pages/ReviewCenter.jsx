@@ -314,23 +314,26 @@ export default function ReviewCenter() {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         {/* LEFT QUEUE */}
-        <div className="lg:col-span-4 glass-panel rounded-xl flex flex-col max-h-[78vh]">
-          <div className="p-4 border-b-2 border-[#20232A] bg-[#F5F3EF] flex items-center justify-between gap-2">
+        <div className="lg:col-span-4 bg-white dark:bg-[#18181B] border border-[#E2E8F0] dark:border-[#27272A] rounded-xl flex flex-col max-h-[78vh] overflow-hidden">
+          <div className="p-4 border-b border-[#E2E8F0] dark:border-[#27272A] bg-[#F8FAFC] dark:bg-[#141417] flex items-center justify-between gap-2">
             <div>
-              <h2 className="font-serif font-black text-base uppercase text-[#20232A]">
-                Review Queue ({queueList.length})
+              <h2 className="font-sans font-semibold text-sm text-neutral-900 dark:text-neutral-100 flex items-center gap-2">
+                <span>Review Queue</span>
+                <span className="font-mono text-xs px-2 py-0.5 rounded-full bg-neutral-200/70 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 tabular-nums">
+                  {queueList.length}
+                </span>
               </h2>
             </div>
             <select
               value={filterStatus}
               onChange={(e) => setFilterStatus(e.target.value)}
-              className="border border-gray-300 bg-white px-2 py-1 text-[11px] font-bold uppercase"
+              className="border border-[#E2E8F0] dark:border-[#27272A] rounded-lg bg-white dark:bg-[#18181B] text-neutral-700 dark:text-neutral-200 px-2.5 py-1.5 font-mono text-[11px] uppercase outline-none focus:border-[#7A1324]"
             >
               <option value="queue">Active Queue</option>
               <option value="all">All Articles</option>
             </select>
           </div>
-          <div className="flex-1 overflow-y-auto divide-y divide-gray-200 custom-scrollbar">
+          <div className="flex-1 overflow-y-auto divide-y divide-[#E2E8F0] dark:divide-[#27272A] custom-scrollbar">
             {loading ? (
               <p className="p-6 text-xs font-serif italic text-gray-500">Loading submissions...</p>
             ) : queueList.length === 0 ? (
