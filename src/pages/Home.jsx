@@ -373,21 +373,23 @@ export default function Home() {
                   )}
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-12 items-center">
-                  <div className="md:col-span-8 p-5 sm:p-7 space-y-3">
-                    <div className="flex flex-wrap items-center gap-2 text-[10px] font-bold uppercase tracking-widest">
-                      <span className="bg-[#A52A36] text-white px-2.5 py-0.5">{activeSlide.category}</span>
-                      <span className="text-gray-500">{activeSlide.date}</span>
+                <div className="grid grid-cols-1 md:grid-cols-12 items-stretch">
+                  <div className="md:col-span-7 p-5 sm:p-7 flex flex-col justify-between space-y-3 min-h-[210px] md:min-h-[256px]">
+                    <div className="space-y-3">
+                      <div className="flex flex-wrap items-center gap-2 text-[10px] font-bold uppercase tracking-widest">
+                        <span className="bg-[#A52A36] text-white px-2.5 py-0.5">{activeSlide.category}</span>
+                        <span className="text-gray-500">{activeSlide.date}</span>
+                      </div>
+                      <Link to={activeSlide.link} className="block group">
+                        <h2 className="font-serif font-black text-xl sm:text-3xl text-[#20232A] group-hover:text-[#7A1424] leading-tight transition line-clamp-2">
+                          {activeSlide.title}
+                        </h2>
+                      </Link>
+                      <p className="text-xs sm:text-sm text-gray-600 line-clamp-2 leading-relaxed">
+                        {activeSlide.deck}
+                      </p>
                     </div>
-                    <Link to={activeSlide.link} className="block group">
-                      <h2 className="font-serif font-black text-xl sm:text-3xl text-[#20232A] group-hover:text-[#7A1424] leading-tight transition">
-                        {activeSlide.title}
-                      </h2>
-                    </Link>
-                    <p className="text-xs sm:text-sm text-gray-600 line-clamp-2 leading-relaxed">
-                      {activeSlide.deck}
-                    </p>
-                    <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+                    <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-gray-100">
                       <span className="text-[11px] font-semibold text-gray-500">
                         By <strong className="text-[#20232A]">{activeSlide.author}</strong>
                       </span>
@@ -400,17 +402,28 @@ export default function Home() {
                     </div>
                   </div>
 
-                  {activeSlide.image && (
-                    <Link to={activeSlide.link} className="md:col-span-4 bg-[#20232A] h-44 md:h-52 block border-t md:border-t-0 md:border-l border-gray-200">
+                  <Link
+                    to={activeSlide.link}
+                    className="md:col-span-5 bg-[#20232A] h-52 sm:h-60 md:h-64 w-full block overflow-hidden border-t md:border-t-0 md:border-l border-gray-200 relative shrink-0"
+                  >
+                    {activeSlide.image ? (
                       <SmartImage
                         src={activeSlide.image}
                         alt={activeSlide.title}
                         mode="card"
-                        fit="contain"
+                        fit="cover"
                         containerClassName="w-full h-full bg-[#20232A]"
+                        className="w-full h-full object-cover object-center"
                       />
-                    </Link>
-                  )}
+                    ) : (
+                      <div className="w-full h-full flex flex-col items-center justify-center bg-[#20232A] text-white/80 p-6 text-center">
+                        <Newspaper size={34} className="text-[#A52A36] mb-2" />
+                        <span className="text-[11px] font-bold uppercase tracking-widest">
+                          {activeSlide.category}
+                        </span>
+                      </div>
+                    )}
+                  </Link>
                 </div>
 
                 {flashSlides.length > 1 && (
