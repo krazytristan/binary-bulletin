@@ -603,267 +603,314 @@ export default function Dashboard() {
         </div>
       </div>
 
-      {/* Main Queues Row: Pending Approval + Upcoming Scheduled + Most Viewed */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-        {/* Pending Approval Requests */}
-        <div className="glass-panel rounded-xl p-5 flex flex-col">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-sm font-black text-slate-900 uppercase tracking-wider">
-              Approval Queue
+      {/* Full-Width Editorial Articles & Workflow Table */}
+      <div className="glass-panel rounded-xl overflow-hidden">
+        <div className="px-5 py-4 border-b border-[#20232A]/10 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="text-sm font-black text-[#20232A] uppercase tracking-wider">
+              Editorial Queue &amp; Recent Articles
             </h2>
-            <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">
-              {pendingQueue.length} pending
+            <p className="text-xs text-gray-500">
+              Full-width overview of pending reviews, scheduled releases, and recent newsroom articles
+            </p>
+          </div>
+          <div className="flex items-center gap-3">
+            <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">
+              {pendingQueue.length} awaiting review
             </span>
-          </div>
-
-          {pendingQueue.length === 0 ? (
-            <p className="text-xs text-slate-500 py-8 text-center flex-1 flex items-center justify-center">
-              No articles awaiting editorial approval.
-            </p>
-          ) : (
-            <div className="space-y-2.5 flex-1">
-              {pendingQueue.slice(0, 5).map((art) => {
-                const st = getStatusMeta(art.status);
-                return (
-                  <Link
-                    key={art.id}
-                    to={`/admin-panel/articles?edit=${art.id}`}
-                    className="block p-3 rounded-lg border border-slate-100 hover:border-blue-200 hover:bg-slate-50 transition"
-                  >
-                    <div className="flex items-center justify-between gap-2 mb-1">
-                      <span
-                        className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${st.badge}`}
-                      >
-                        {st.label}
-                      </span>
-                      <span className="text-[10px] text-slate-400">
-                        {formatDate(art.created_at, { short: true })}
-                      </span>
-                    </div>
-                    <p className="text-xs font-bold text-slate-900 line-clamp-1">
-                      {art.title}
-                    </p>
-                    <p className="text-[11px] text-slate-500 mt-0.5">
-                      By {art.author_name || "Staff Writer"}
-                    </p>
-                  </Link>
-                );
-              })}
-            </div>
-          )}
-        </div>
-
-        {/* Upcoming Scheduled Publications */}
-        <div className="glass-panel rounded-xl p-5 flex flex-col">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-sm font-black text-slate-900 uppercase tracking-wider">
-              Scheduled Queue
-            </h2>
-            <CalendarClock className="w-4 h-4 text-blue-700" />
-          </div>
-
-          {scheduledList.length === 0 ? (
-            <p className="text-xs text-slate-500 py-8 text-center flex-1 flex items-center justify-center">
-              No scheduled publications queued.
-            </p>
-          ) : (
-            <div className="space-y-2.5 flex-1">
-              {scheduledList.map((art) => (
-                <Link
-                  key={art.id}
-                  to={`/admin-panel/articles?edit=${art.id}`}
-                  className="block p-3 rounded-lg border border-slate-100 hover:border-blue-200 hover:bg-slate-50 transition"
-                >
-                  <p className="text-xs font-bold text-slate-900 line-clamp-1">
-                    {art.title}
-                  </p>
-                  <p className="text-[11px] text-blue-700 font-semibold mt-1">
-                    Scheduled:{" "}
-                    {art.scheduled_at
-                      ? new Date(art.scheduled_at).toLocaleString()
-                      : "Pending timestamp"}
-                  </p>
-                </Link>
-              ))}
-            </div>
-          )}
-        </div>
-
-        {/* Most Viewed Articles */}
-        <div className="glass-panel rounded-xl p-5 flex flex-col">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-sm font-black text-slate-900 uppercase tracking-wider">
-              Most Viewed Articles
-            </h2>
-            <Eye className="w-4 h-4 text-sky-700" />
-          </div>
-
-          {mostViewed.length === 0 ? (
-            <p className="text-xs text-slate-500 py-8 text-center flex-1 flex items-center justify-center">
-              No view data recorded yet.
-            </p>
-          ) : (
-            <div className="space-y-2.5 flex-1">
-              {mostViewed.map((art, idx) => (
-                <Link
-                  key={art.id}
-                  to={`/admin-panel/articles?edit=${art.id}`}
-                  className="flex items-center justify-between gap-3 p-2.5 rounded-lg border border-slate-100 hover:border-blue-200 hover:bg-slate-50 transition"
-                >
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <span className="w-5 h-5 rounded bg-slate-100 text-slate-700 text-[10px] font-black flex items-center justify-center shrink-0">
-                      {idx + 1}
-                    </span>
-                    <div className="min-w-0">
-                      <p className="text-xs font-bold text-slate-900 truncate">
-                        {art.title}
-                      </p>
-                      <p className="text-[10px] text-slate-500">
-                        {art.category || "News"}
-                      </p>
-                    </div>
-                  </div>
-                  <span className="text-xs font-black text-slate-800 shrink-0">
-                    {(Number(art.views) || 0).toLocaleString()}
-                  </span>
-                </Link>
-              ))}
-            </div>
-          )}
-        </div>
-      </div>
-
-      {/* Bottom Row: Recently Submitted + Latest Comments + Recent Activity Logs */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-        {/* Recently Submitted Articles */}
-        <div className="glass-panel rounded-xl p-5">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-sm font-black text-slate-900 uppercase tracking-wider">
-              Recent Articles
-            </h2>
             <Link
               to="/admin-panel/articles"
               className="text-xs font-bold text-[#7A1424] hover:underline"
             >
-              Manage All
+              Manage All &rarr;
             </Link>
           </div>
+        </div>
 
+        {/* Mobile Cards (<md) */}
+        <div className="md:hidden divide-y divide-gray-200">
           {recentSubmitted.length === 0 ? (
-            <p className="text-xs text-slate-500 py-6 text-center">
-              No articles found.
-            </p>
+            <p className="p-6 text-center text-xs text-gray-500">No articles found.</p>
           ) : (
-            <div className="divide-y divide-slate-100">
-              {recentSubmitted.map((art) => {
-                const st = getStatusMeta(art.status || "published");
-                return (
-                  <Link
-                    key={art.id}
-                    to={`/admin-panel/articles?edit=${art.id}`}
-                    className="py-2.5 flex items-center justify-between gap-3 hover:bg-slate-50 px-1 rounded transition"
-                  >
-                    <div className="min-w-0">
-                      <p className="text-xs font-bold text-slate-900 truncate">
-                        {art.title}
-                      </p>
-                      <p className="text-[10px] text-slate-500 mt-0.5">
-                        {art.author_name || "Editorial Staff"} &middot;{" "}
-                        {formatDate(art.created_at, { short: true })}
-                      </p>
-                    </div>
-                    <span
-                      className={`text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${st.badge}`}
-                    >
+            recentSubmitted.map((art) => {
+              const st = getStatusMeta(art.status || "published");
+              return (
+                <Link
+                  key={`m-dash-${art.id}`}
+                  to={`/admin-panel/articles?edit=${art.id}`}
+                  className="block p-4 hover:bg-white/60 transition"
+                >
+                  <div className="flex items-center justify-between gap-2 mb-1">
+                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${st.badge}`}>
                       {st.label}
                     </span>
-                  </Link>
-                );
-              })}
-            </div>
+                    <span className="text-[11px] text-gray-500">
+                      {(Number(art.views) || 0).toLocaleString()} views
+                    </span>
+                  </div>
+                  <p className="text-sm font-serif font-bold text-[#20232A] line-clamp-2">{art.title}</p>
+                  <p className="text-[11px] text-gray-500 mt-1">
+                    {art.category || "News"} &bull; {art.author_name || "Editorial Staff"} &bull;{" "}
+                    {formatDate(art.created_at, { short: true })}
+                  </p>
+                </Link>
+              );
+            })
           )}
         </div>
 
-        {/* Latest Reader Comments */}
-        <div className="glass-panel rounded-xl p-5">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-sm font-black text-slate-900 uppercase tracking-wider">
+        {/* Full-Width Desktop Table (>=md) */}
+        <div className="hidden md:block w-full overflow-x-auto">
+          <table className="w-full text-left text-xs">
+            <thead>
+              <tr className="border-b border-[#20232A]/10 bg-white/50 text-[10px] font-bold uppercase tracking-wider text-gray-500">
+                <th className="py-3 px-5">Headline</th>
+                <th className="py-3 px-4">Section</th>
+                <th className="py-3 px-4">Author</th>
+                <th className="py-3 px-4">Status</th>
+                <th className="py-3 px-4">Date</th>
+                <th className="py-3 px-4 text-right">Views</th>
+                <th className="py-3 px-5 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gray-200/70">
+              {recentSubmitted.length === 0 ? (
+                <tr>
+                  <td colSpan={7} className="py-8 text-center text-gray-500">
+                    No articles found.
+                  </td>
+                </tr>
+              ) : (
+                recentSubmitted.map((art) => {
+                  const st = getStatusMeta(art.status || "published");
+                  return (
+                    <tr key={art.id} className="hover:bg-white/60 transition">
+                      <td className="py-3 px-5 font-serif font-bold text-sm text-[#20232A] max-w-md">
+                        <span className="line-clamp-1">{art.title}</span>
+                      </td>
+                      <td className="py-3 px-4 font-bold text-[#7A1424] whitespace-nowrap">
+                        {art.category || "News"}
+                      </td>
+                      <td className="py-3 px-4 text-gray-700 whitespace-nowrap">
+                        {art.author_name || "Editorial Staff"}
+                      </td>
+                      <td className="py-3 px-4 whitespace-nowrap">
+                        <span className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full border ${st.badge}`}>
+                          {st.label}
+                        </span>
+                      </td>
+                      <td className="py-3 px-4 text-gray-500 whitespace-nowrap">
+                        {formatDate(art.scheduled_at || art.created_at, { short: true })}
+                      </td>
+                      <td className="py-3 px-4 text-right font-bold tabular-nums text-[#20232A]">
+                        {(Number(art.views) || 0).toLocaleString()}
+                      </td>
+                      <td className="py-3 px-5 text-right whitespace-nowrap">
+                        <Link
+                          to={`/admin-panel/articles?edit=${art.id}`}
+                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#7A1424]/10 text-[#7A1424] font-bold hover:bg-[#7A1424] hover:text-white transition"
+                        >
+                          Open &rarr;
+                        </Link>
+                      </td>
+                    </tr>
+                  );
+                })
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* Full-Width Secondary Tables: Most Viewed & Scheduled Queue */}
+      <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
+        <div className="glass-panel rounded-xl overflow-hidden">
+          <div className="px-5 py-3.5 border-b border-[#20232A]/10 flex items-center justify-between">
+            <h2 className="text-sm font-black text-[#20232A] uppercase tracking-wider">
+              Most Viewed Articles
+            </h2>
+            <Eye className="w-4 h-4 text-[#7A1424]" />
+          </div>
+          <div className="w-full overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead>
+                <tr className="border-b border-[#20232A]/10 bg-white/50 text-[10px] font-bold uppercase text-gray-500">
+                  <th className="py-2.5 px-4">#</th>
+                  <th className="py-2.5 px-3">Title</th>
+                  <th className="py-2.5 px-3">Section</th>
+                  <th className="py-2.5 px-4 text-right">Views</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-200/70">
+                {mostViewed.length === 0 ? (
+                  <tr>
+                    <td colSpan={4} className="py-6 text-center text-gray-500">
+                      No view data recorded yet.
+                    </td>
+                  </tr>
+                ) : (
+                  mostViewed.map((art, idx) => (
+                    <tr key={art.id} className="hover:bg-white/60 transition">
+                      <td className="py-2.5 px-4 font-black text-[#7A1424]">{idx + 1}</td>
+                      <td className="py-2.5 px-3 font-bold text-[#20232A] max-w-[260px] truncate">
+                        <Link to={`/admin-panel/articles?edit=${art.id}`} className="hover:text-[#7A1424]">
+                          {art.title}
+                        </Link>
+                      </td>
+                      <td className="py-2.5 px-3 text-gray-600 whitespace-nowrap">{art.category || "News"}</td>
+                      <td className="py-2.5 px-4 text-right font-black tabular-nums text-[#20232A]">
+                        {(Number(art.views) || 0).toLocaleString()}
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div className="glass-panel rounded-xl overflow-hidden">
+          <div className="px-5 py-3.5 border-b border-[#20232A]/10 flex items-center justify-between">
+            <h2 className="text-sm font-black text-[#20232A] uppercase tracking-wider">
+              Scheduled Publications
+            </h2>
+            <CalendarClock className="w-4 h-4 text-[#7A1424]" />
+          </div>
+          <div className="w-full overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead>
+                <tr className="border-b border-[#20232A]/10 bg-white/50 text-[10px] font-bold uppercase text-gray-500">
+                  <th className="py-2.5 px-4">Article</th>
+                  <th className="py-2.5 px-3">Author</th>
+                  <th className="py-2.5 px-4 text-right">Scheduled Release</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-200/70">
+                {scheduledList.length === 0 ? (
+                  <tr>
+                    <td colSpan={3} className="py-6 text-center text-gray-500">
+                      No scheduled publications queued.
+                    </td>
+                  </tr>
+                ) : (
+                  scheduledList.map((art) => (
+                    <tr key={art.id} className="hover:bg-white/60 transition">
+                      <td className="py-2.5 px-4 font-bold text-[#20232A] max-w-[260px] truncate">
+                        <Link to={`/admin-panel/articles?edit=${art.id}`} className="hover:text-[#7A1424]">
+                          {art.title}
+                        </Link>
+                      </td>
+                      <td className="py-2.5 px-3 text-gray-600 whitespace-nowrap">
+                        {art.author_name || "Editorial Staff"}
+                      </td>
+                      <td className="py-2.5 px-4 text-right font-bold text-[#7A1424] whitespace-nowrap">
+                        {art.scheduled_at ? new Date(art.scheduled_at).toLocaleString() : "Pending"}
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      {/* Bottom Row: Latest Reader Comments & Recent Editorial Activity Tables */}
+      <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
+        <div className="glass-panel rounded-xl overflow-hidden">
+          <div className="px-5 py-3.5 border-b border-[#20232A]/10 flex items-center justify-between">
+            <h2 className="text-sm font-black text-[#20232A] uppercase tracking-wider">
               Latest Reader Comments
             </h2>
-            <Link
-              to="/admin-panel/comments"
-              className="text-xs font-bold text-[#7A1424] hover:underline"
-            >
-              Moderate
+            <Link to="/admin-panel/comments" className="text-xs font-bold text-[#7A1424] hover:underline">
+              Moderate &rarr;
             </Link>
           </div>
-
-          {comments.length === 0 ? (
-            <p className="text-xs text-slate-500 py-6 text-center">
-              No reader comments submitted yet.
-            </p>
-          ) : (
-            <div className="divide-y divide-slate-100">
-              {comments.slice(0, 5).map((c) => (
-                <div key={c.id} className="py-2.5">
-                  <div className="flex items-center justify-between text-[10px] text-slate-500 mb-0.5">
-                    <span className="font-bold text-slate-700">
-                      {c.author_name || "Campus Reader"}
-                    </span>
-                    <span>{formatDate(c.created_at, { short: true })}</span>
-                  </div>
-                  <p className="text-xs text-slate-800 line-clamp-2">
-                    {c.content}
-                  </p>
-                  <p className="text-[10px] text-[#7A1424] mt-0.5 truncate">
-                    On: {getArticleTitleById(c.article_id)}
-                  </p>
-                </div>
-              ))}
-            </div>
-          )}
+          <div className="w-full overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead>
+                <tr className="border-b border-[#20232A]/10 bg-white/50 text-[10px] font-bold uppercase text-gray-500">
+                  <th className="py-2.5 px-4">Reader</th>
+                  <th className="py-2.5 px-3">Comment</th>
+                  <th className="py-2.5 px-4 text-right">Date</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-200/70">
+                {comments.length === 0 ? (
+                  <tr>
+                    <td colSpan={3} className="py-6 text-center text-gray-500">
+                      No reader comments submitted yet.
+                    </td>
+                  </tr>
+                ) : (
+                  comments.slice(0, 5).map((c) => (
+                    <tr key={c.id} className="hover:bg-white/60 transition">
+                      <td className="py-2.5 px-4 font-bold text-[#20232A] whitespace-nowrap">
+                        {c.author_name || "Campus Reader"}
+                      </td>
+                      <td className="py-2.5 px-3 text-gray-700 max-w-[260px]">
+                        <p className="truncate">{c.content}</p>
+                        <p className="text-[10px] text-[#7A1424] truncate">
+                          {getArticleTitleById(c.article_id)}
+                        </p>
+                      </td>
+                      <td className="py-2.5 px-4 text-right text-gray-500 whitespace-nowrap">
+                        {formatDate(c.created_at, { short: true })}
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
         </div>
 
-        {/* Recent Editorial Activities */}
-        <div className="glass-panel rounded-xl p-5">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-sm font-black text-slate-900 uppercase tracking-wider">
+        <div className="glass-panel rounded-xl overflow-hidden">
+          <div className="px-5 py-3.5 border-b border-[#20232A]/10 flex items-center justify-between">
+            <h2 className="text-sm font-black text-[#20232A] uppercase tracking-wider">
               Recent Editorial Activity
             </h2>
-            <Link
-              to="/admin-panel/activity"
-              className="text-xs font-bold text-[#7A1424] hover:underline"
-            >
-              Full Log
+            <Link to="/admin-panel/activity" className="text-xs font-bold text-[#7A1424] hover:underline">
+              Full Log &rarr;
             </Link>
           </div>
-
-          {activityLogs.length === 0 ? (
-            <p className="text-xs text-slate-500 py-6 text-center">
-              Activity logs will appear here as staff create, review, and
-              publish content.
-            </p>
-          ) : (
-            <div className="space-y-2.5">
-              {activityLogs.slice(0, 6).map((log) => (
-                <div
-                  key={log.id}
-                  className="flex items-start gap-2.5 text-xs border-b border-slate-100 pb-2 last:border-0"
-                >
-                  <Activity className="w-3.5 h-3.5 text-[#7A1424] shrink-0 mt-0.5" />
-                  <div className="min-w-0">
-                    <p className="text-slate-800 font-medium leading-snug">
-                      {log.action}
-                    </p>
-                    <p className="text-[10px] text-slate-400 mt-0.5">
-                      {log.user_name ? `${log.user_name} · ` : ""}
-                      {formatDate(log.created_at, { short: true })}
-                    </p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
+          <div className="w-full overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead>
+                <tr className="border-b border-[#20232A]/10 bg-white/50 text-[10px] font-bold uppercase text-gray-500">
+                  <th className="py-2.5 px-4">Action</th>
+                  <th className="py-2.5 px-3">Staff</th>
+                  <th className="py-2.5 px-4 text-right">Date</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-200/70">
+                {activityLogs.length === 0 ? (
+                  <tr>
+                    <td colSpan={3} className="py-6 text-center text-gray-500">
+                      No activity logs recorded yet.
+                    </td>
+                  </tr>
+                ) : (
+                  activityLogs.slice(0, 6).map((log) => (
+                    <tr key={log.id} className="hover:bg-white/60 transition">
+                      <td className="py-2.5 px-4 font-medium text-[#20232A] max-w-[280px] truncate">
+                        <span className="inline-flex items-center gap-1.5">
+                          <Activity className="w-3.5 h-3.5 text-[#7A1424] shrink-0" />
+                          <span className="truncate">{log.action}</span>
+                        </span>
+                      </td>
+                      <td className="py-2.5 px-3 text-gray-600 whitespace-nowrap">
+                        {log.user_name || "Editorial Staff"}
+                      </td>
+                      <td className="py-2.5 px-4 text-right text-gray-500 whitespace-nowrap">
+                        {formatDate(log.created_at, { short: true })}
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
 

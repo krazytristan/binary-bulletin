@@ -189,16 +189,17 @@ export default function Corrections() {
           <p className="font-serif font-bold text-[#20232A]">No correction notices logged.</p>
         </div>
       ) : (
-        <div className="space-y-3">
-          {corrections.map((c) => (
-            <div key={c.id} className="glass-panel rounded-xl p-5 flex flex-col md:flex-row md:items-start justify-between gap-4">
-              <div className="space-y-1.5">
+        <div className="glass-panel rounded-xl overflow-hidden">
+          {/* Mobile Cards (<md) */}
+          <div className="md:hidden divide-y divide-gray-200">
+            {corrections.map((c) => (
+              <div key={`m-${c.id}`} className="p-4 space-y-2">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-[10px] font-bold uppercase px-2 py-0.5 bg-[#7A1424] text-white">
+                  <span className="text-[10px] font-bold uppercase px-2 py-0.5 bg-[#7A1424] text-white rounded">
                     {c.correction_type.replace(/_/g, " ")}
                   </span>
                   <span
-                    className={`text-[10px] font-bold uppercase px-2 py-0.5 border ${
+                    className={`text-[10px] font-bold uppercase px-2 py-0.5 border rounded ${
                       c.status === "published"
                         ? "bg-emerald-100 text-emerald-900 border-emerald-300"
                         : c.status === "pending"
@@ -208,46 +209,124 @@ export default function Corrections() {
                   >
                     {c.status}
                   </span>
-                  <span className="text-xs text-gray-400">{formatDate(c.created_at)}</span>
                 </div>
-                <h3 className="font-serif font-bold text-lg text-[#20232A]">{c.article_title}</h3>
-                <p className="text-sm font-semibold text-[#7A1424]">{c.summary}</p>
-                <p className="text-xs text-gray-700 leading-relaxed">{c.details}</p>
-                {c.reported_by && (
-                  <p className="text-[11px] text-gray-500">Reported by: {c.reported_by}</p>
+                <h3 className="font-serif font-bold text-base text-[#20232A]">{c.article_title}</h3>
+                <p className="text-xs font-semibold text-[#7A1424]">{c.summary}</p>
+                <p className="text-xs text-gray-600">{c.details}</p>
+                {canManage && (
+                  <div className="flex flex-wrap gap-2 pt-1">
+                    {c.status !== "published" && (
+                      <button
+                        type="button"
+                        onClick={() => updateStatus(c.id, "published")}
+                        className="px-3 py-1 bg-emerald-700 text-white text-[10px] font-bold uppercase rounded"
+                      >
+                        Publish
+                      </button>
+                    )}
+                    {c.status === "pending" && (
+                      <button
+                        type="button"
+                        onClick={() => updateStatus(c.id, "dismissed")}
+                        className="px-3 py-1 border border-gray-300 text-gray-700 text-[10px] font-bold uppercase rounded"
+                      >
+                        Dismiss
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => handleDelete(c.id)}
+                      className="px-2.5 py-1 border border-red-200 text-red-700 text-[10px] font-bold uppercase rounded"
+                    >
+                      Delete
+                    </button>
+                  </div>
                 )}
               </div>
-              {canManage && (
-                <div className="flex flex-wrap gap-2 shrink-0">
-                  {c.status !== "published" && (
-                    <button
-                      type="button"
-                      onClick={() => updateStatus(c.id, "published")}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 bg-emerald-700 text-white text-[11px] font-bold uppercase"
-                    >
-                      <CheckCircle2 size={13} /> Publish
-                    </button>
-                  )}
-                  {c.status === "pending" && (
-                    <button
-                      type="button"
-                      onClick={() => updateStatus(c.id, "dismissed")}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 border border-gray-300 text-gray-700 text-[11px] font-bold uppercase"
-                    >
-                      <XCircle size={13} /> Dismiss
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => handleDelete(c.id)}
-                    className="p-2 border border-red-200 text-red-700 hover:bg-red-50"
-                  >
-                    <Trash2 size={13} />
-                  </button>
-                </div>
-              )}
-            </div>
-          ))}
+            ))}
+          </div>
+
+          {/* Full-Width Desktop Table (>=md) */}
+          <div className="hidden md:block w-full overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead>
+                <tr className="border-b border-[#20232A]/10 bg-white/50 text-[10px] font-bold uppercase tracking-wider text-gray-500">
+                  <th className="py-3 px-5">Article / Notice</th>
+                  <th className="py-3 px-4">Type</th>
+                  <th className="py-3 px-4">Summary &amp; Details</th>
+                  <th className="py-3 px-4">Status</th>
+                  <th className="py-3 px-4">Logged</th>
+                  {canManage && <th className="py-3 px-5 text-right">Actions</th>}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-200/70">
+                {corrections.map((c) => (
+                  <tr key={c.id} className="hover:bg-white/60 transition">
+                    <td className="py-3.5 px-5 font-serif font-bold text-sm text-[#20232A] max-w-[220px]">
+                      {c.article_title}
+                    </td>
+                    <td className="py-3.5 px-4 whitespace-nowrap">
+                      <span className="text-[10px] font-bold uppercase px-2 py-0.5 bg-[#7A1424] text-white rounded">
+                        {c.correction_type.replace(/_/g, " ")}
+                      </span>
+                    </td>
+                    <td className="py-3.5 px-4 max-w-md">
+                      <p className="font-semibold text-[#7A1424]">{c.summary}</p>
+                      <p className="text-[11px] text-gray-600 line-clamp-2 mt-0.5">{c.details}</p>
+                    </td>
+                    <td className="py-3.5 px-4 whitespace-nowrap">
+                      <span
+                        className={`text-[10px] font-bold uppercase px-2 py-0.5 border rounded ${
+                          c.status === "published"
+                            ? "bg-emerald-100 text-emerald-900 border-emerald-300"
+                            : c.status === "pending"
+                            ? "bg-amber-100 text-amber-900 border-amber-300"
+                            : "bg-gray-100 text-gray-600 border-gray-300"
+                        }`}
+                      >
+                        {c.status}
+                      </span>
+                    </td>
+                    <td className="py-3.5 px-4 text-gray-500 whitespace-nowrap">
+                      {formatDate(c.created_at)}
+                    </td>
+                    {canManage && (
+                      <td className="py-3.5 px-5 text-right whitespace-nowrap">
+                        <div className="inline-flex items-center gap-1.5">
+                          {c.status !== "published" && (
+                            <button
+                              type="button"
+                              onClick={() => updateStatus(c.id, "published")}
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-emerald-700 text-white text-[10px] font-bold uppercase rounded-lg"
+                            >
+                              <CheckCircle2 size={12} /> Publish
+                            </button>
+                          )}
+                          {c.status === "pending" && (
+                            <button
+                              type="button"
+                              onClick={() => updateStatus(c.id, "dismissed")}
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 border border-gray-300 text-gray-700 text-[10px] font-bold uppercase rounded-lg"
+                            >
+                              <XCircle size={12} /> Dismiss
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => handleDelete(c.id)}
+                            className="p-1.5 border border-red-200 text-red-700 hover:bg-red-50 rounded-lg"
+                            title="Delete"
+                          >
+                            <Trash2 size={13} />
+                          </button>
+                        </div>
+                      </td>
+                    )}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
 

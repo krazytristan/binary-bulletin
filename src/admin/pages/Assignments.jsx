@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useCallback, useMemo } from "react";
-import { useOutletContext, Link } from "react-router-dom";
+import { useOutletContext } from "react-router-dom";
 import { supabase } from "../../lib/supabase";
 import { formatDate, EDITORIAL_SECTIONS } from "../../utils/editorial";
 import { hasPermission } from "../../utils/rbac";
@@ -15,10 +15,6 @@ import {
   Send,
   Edit3,
   Trash2,
-  UserCheck,
-  MessageSquare,
-  Calendar,
-  FileText,
 } from "lucide-react";
 
 const EMPTY_ASSIGNMENT = {
@@ -504,90 +500,40 @@ export default function Assignments() {
           <p className="font-serif font-bold text-[#20232A]">No assignments match the current filter.</p>
         </div>
       ) : (
-        <div className="space-y-3">
-          {filteredAssignments.map((item) => {
-            const overdue = isOverdue(item);
-            const isAssignedWriter = user?.id && item.writer_id === user.id;
-            return (
-              <div
-                key={item.id}
-                className={`bg-white border-2 p-5 transition ${
-                  overdue ? "border-[#A52A36]" : "border-[#20232A]"
-                }`}
-              >
-                <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
-                  <div className="space-y-2 flex-1 min-w-0">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 bg-[#F5F3EF] border border-gray-300 text-[#20232A]">
-                        {item.section}
+        <div className="glass-panel rounded-xl overflow-hidden">
+          {/* Mobile / Tablet Cards (<lg) */}
+          <div className="lg:hidden divide-y divide-gray-200">
+            {filteredAssignments.map((item) => {
+              const overdue = isOverdue(item);
+              const isAssignedWriter = user?.id && item.writer_id === user.id;
+              return (
+                <div
+                  key={`m-${item.id}`}
+                  className={`p-4 space-y-2.5 ${overdue ? "bg-red-50/40" : ""}`}
+                >
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="text-[10px] font-bold uppercase px-2 py-0.5 bg-[#F5F3EF] border border-gray-300 text-[#20232A] rounded">
+                      {item.section}
+                    </span>
+                    <span className={`text-[10px] font-bold uppercase px-2 py-0.5 border rounded ${STATUS_BADGES[item.status] || STATUS_BADGES.assigned}`}>
+                      {item.status.replace(/_/g, " ")}
+                    </span>
+                    <span className={`text-[10px] font-bold uppercase px-2 py-0.5 border rounded ${PRIORITY_BADGES[item.priority] || PRIORITY_BADGES.normal}`}>
+                      {item.priority}
+                    </span>
+                    {overdue && (
+                      <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase px-2 py-0.5 bg-[#7A1424] text-white rounded">
+                        <AlertTriangle size={10} /> Overdue
                       </span>
-                      <span
-                        className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 border ${
-                          STATUS_BADGES[item.status] || STATUS_BADGES.assigned
-                        }`}
-                      >
-                        {item.status.replace(/_/g, " ")}
-                      </span>
-                      <span
-                        className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 border ${
-                          PRIORITY_BADGES[item.priority] || PRIORITY_BADGES.normal
-                        }`}
-                      >
-                        {item.priority}
-                      </span>
-                      {overdue && (
-                        <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 bg-[#7A1424] text-white">
-                          <AlertTriangle size={11} /> Overdue
-                        </span>
-                      )}
-                    </div>
-
-                    <h3 className="font-serif font-black text-lg text-[#20232A]">{item.title}</h3>
-                    <p className="text-sm text-gray-700">
-                      <strong className="text-[#20232A]">Topic:</strong> {item.topic}
-                    </p>
-                    {item.objectives && (
-                      <p className="text-xs text-gray-600 leading-relaxed">
-                        <strong>Objectives:</strong> {item.objectives}
-                      </p>
-                    )}
-
-                    <div className="flex flex-wrap gap-x-6 gap-y-1 text-xs text-gray-600 pt-1">
-                      <span className="inline-flex items-center gap-1.5">
-                        <UserCheck size={13} className="text-[#7A1424]" />
-                        <strong>Writer:</strong> {item.writer_name || "Unassigned"}
-                      </span>
-                      <span className="inline-flex items-center gap-1.5">
-                        <Edit3 size={13} className="text-[#7A1424]" />
-                        <strong>Editor:</strong> {item.editor_name || "Unassigned"}
-                      </span>
-                      <span className={`inline-flex items-center gap-1.5 ${overdue ? "text-[#7A1424] font-bold" : ""}`}>
-                        <Calendar size={13} />
-                        <strong>Deadline:</strong> {formatDate(item.deadline)}
-                      </span>
-                    </div>
-
-                    {item.submission_notes && (
-                      <div className="mt-2 p-3 bg-[#F5F3EF] border-l-4 border-[#20232A] text-xs text-gray-700">
-                        <strong className="uppercase text-[10px] tracking-wider block text-[#20232A] mb-0.5">
-                          Writer Submission Notes
-                        </strong>
-                        {item.submission_notes}
-                      </div>
-                    )}
-
-                    {item.editor_feedback && (
-                      <div className="mt-2 p-3 bg-amber-50 border-l-4 border-[#7A1424] text-xs text-gray-800">
-                        <strong className="uppercase text-[10px] tracking-wider block text-[#7A1424] mb-0.5">
-                          Editorial Feedback
-                        </strong>
-                        {item.editor_feedback}
-                      </div>
                     )}
                   </div>
-
-                  {/* ACTIONS */}
-                  <div className="flex flex-wrap lg:flex-col gap-2 shrink-0">
+                  <h3 className="font-serif font-bold text-base text-[#20232A]">{item.title}</h3>
+                  <p className="text-xs text-gray-600">{item.topic}</p>
+                  <p className="text-[11px] text-gray-500">
+                    Writer: <strong>{item.writer_name || "Unassigned"}</strong> &bull; Editor:{" "}
+                    <strong>{item.editor_name || "Unassigned"}</strong> &bull; Due: {formatDate(item.deadline)}
+                  </p>
+                  <div className="flex flex-wrap gap-2 pt-1">
                     {(isAssignedWriter || canManage) && item.status !== "completed" && (
                       <button
                         type="button"
@@ -596,12 +542,11 @@ export default function Assignments() {
                           setSubmitNotes(item.submission_notes || "");
                           setSubmitArticleId(item.article_id || "");
                         }}
-                        className="inline-flex items-center justify-center gap-1.5 px-3 py-2 bg-[#7A1424] text-white text-[11px] font-bold uppercase tracking-wider hover:bg-[#A52A36] transition"
+                        className="px-3 py-1.5 bg-[#7A1424] text-white text-[11px] font-bold uppercase rounded-lg"
                       >
-                        <Send size={13} /> Submit Work
+                        Submit
                       </button>
                     )}
-
                     {canManage && (
                       <>
                         <button
@@ -611,43 +556,135 @@ export default function Assignments() {
                             setFeedbackText(item.editor_feedback || "");
                             setFeedbackAction("revision_requested");
                           }}
-                          className="inline-flex items-center justify-center gap-1.5 px-3 py-2 border-2 border-[#20232A] bg-white text-[#20232A] text-[11px] font-bold uppercase tracking-wider hover:bg-[#F5F3EF] transition"
+                          className="px-3 py-1.5 border border-[#20232A] text-[11px] font-bold uppercase rounded-lg"
                         >
-                          <MessageSquare size={13} /> Review / Feedback
+                          Feedback
                         </button>
-                        <div className="flex gap-2">
-                          <button
-                            type="button"
-                            onClick={() => openEditModal(item)}
-                            className="flex-1 inline-flex items-center justify-center gap-1 px-3 py-2 border border-gray-300 text-xs font-bold text-[#20232A] hover:border-[#7A1424]"
-                          >
-                            <Edit3 size={13} /> Edit
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleDelete(item.id)}
-                            className="inline-flex items-center justify-center px-3 py-2 border border-red-200 text-red-700 hover:bg-red-50"
-                            title="Delete assignment"
-                          >
-                            <Trash2 size={13} />
-                          </button>
-                        </div>
+                        <button
+                          type="button"
+                          onClick={() => openEditModal(item)}
+                          className="px-3 py-1.5 border border-gray-300 text-[11px] font-bold uppercase rounded-lg"
+                        >
+                          Edit
+                        </button>
                       </>
-                    )}
-
-                    {item.article_id && (
-                      <Link
-                        to={`/admin-panel/articles`}
-                        className="inline-flex items-center justify-center gap-1 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-[#7A1424] hover:underline"
-                      >
-                        <FileText size={12} /> Linked Article
-                      </Link>
                     )}
                   </div>
                 </div>
-              </div>
-            );
-          })}
+              );
+            })}
+          </div>
+
+          {/* Full-Width Desktop Table (>=lg) */}
+          <div className="hidden lg:block w-full overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead>
+                <tr className="border-b border-[#20232A]/10 bg-white/50 text-[10px] font-bold uppercase tracking-wider text-gray-500">
+                  <th className="py-3 px-5">Assignment &amp; Topic</th>
+                  <th className="py-3 px-4">Section</th>
+                  <th className="py-3 px-4">Writer</th>
+                  <th className="py-3 px-4">Editor</th>
+                  <th className="py-3 px-4">Deadline</th>
+                  <th className="py-3 px-4">Priority / Status</th>
+                  <th className="py-3 px-5 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-200/70">
+                {filteredAssignments.map((item) => {
+                  const overdue = isOverdue(item);
+                  const isAssignedWriter = user?.id && item.writer_id === user.id;
+                  return (
+                    <tr key={item.id} className={`hover:bg-white/60 transition ${overdue ? "bg-red-50/35" : ""}`}>
+                      <td className="py-3.5 px-5 max-w-xs">
+                        <p className="font-serif font-bold text-sm text-[#20232A]">{item.title}</p>
+                        <p className="text-[11px] text-gray-600 line-clamp-1 mt-0.5">{item.topic}</p>
+                        {item.editor_feedback && (
+                          <p className="text-[10px] text-[#7A1424] mt-1 line-clamp-1">
+                            Feedback: {item.editor_feedback}
+                          </p>
+                        )}
+                      </td>
+                      <td className="py-3.5 px-4 font-bold text-[#7A1424] whitespace-nowrap">
+                        {item.section}
+                      </td>
+                      <td className="py-3.5 px-4 text-gray-700 whitespace-nowrap">
+                        {item.writer_name || "Unassigned"}
+                      </td>
+                      <td className="py-3.5 px-4 text-gray-700 whitespace-nowrap">
+                        {item.editor_name || "Unassigned"}
+                      </td>
+                      <td className={`py-3.5 px-4 whitespace-nowrap ${overdue ? "text-[#7A1424] font-bold" : "text-gray-600"}`}>
+                        {formatDate(item.deadline)}
+                        {overdue && (
+                          <span className="ml-1.5 inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[9px] font-bold uppercase bg-[#7A1424] text-white rounded">
+                            Overdue
+                          </span>
+                        )}
+                      </td>
+                      <td className="py-3.5 px-4 whitespace-nowrap">
+                        <div className="flex flex-col gap-1 items-start">
+                          <span className={`text-[10px] font-bold uppercase px-2 py-0.5 border rounded ${STATUS_BADGES[item.status] || STATUS_BADGES.assigned}`}>
+                            {item.status.replace(/_/g, " ")}
+                          </span>
+                          <span className={`text-[9px] font-bold uppercase px-1.5 py-0.5 border rounded ${PRIORITY_BADGES[item.priority] || PRIORITY_BADGES.normal}`}>
+                            {item.priority}
+                          </span>
+                        </div>
+                      </td>
+                      <td className="py-3.5 px-5 text-right whitespace-nowrap">
+                        <div className="inline-flex items-center gap-1.5">
+                          {(isAssignedWriter || canManage) && item.status !== "completed" && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setSubmitTarget(item);
+                                setSubmitNotes(item.submission_notes || "");
+                                setSubmitArticleId(item.article_id || "");
+                              }}
+                              className="px-2.5 py-1.5 bg-[#7A1424] text-white text-[10px] font-bold uppercase rounded-lg hover:bg-[#A52A36]"
+                            >
+                              Submit
+                            </button>
+                          )}
+                          {canManage && (
+                            <>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setFeedbackTarget(item);
+                                  setFeedbackText(item.editor_feedback || "");
+                                  setFeedbackAction("revision_requested");
+                                }}
+                                className="px-2.5 py-1.5 border border-[#20232A] text-[#20232A] text-[10px] font-bold uppercase rounded-lg hover:bg-[#F5F3EF]"
+                              >
+                                Feedback
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => openEditModal(item)}
+                                className="p-1.5 border border-gray-300 rounded-lg text-[#20232A] hover:border-[#7A1424]"
+                                title="Edit"
+                              >
+                                <Edit3 size={13} />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleDelete(item.id)}
+                                className="p-1.5 border border-red-200 rounded-lg text-red-700 hover:bg-red-50"
+                                title="Delete"
+                              >
+                                <Trash2 size={13} />
+                              </button>
+                            </>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
 
