@@ -409,8 +409,18 @@ export default function Events() {
         return supabase.from("events").insert([payload]).select().single();
       };
 
+      const isMissingColumnError = (err) =>
+        Boolean(
+          err &&
+            (err.code === "PGRST204" ||
+              err.code === "42703" ||
+              /column .* does not exist|could not find .* column|schema cache/i.test(
+                err.message || ""
+              ))
+        );
+
       let res = await runMutation(fullPayload);
-      if (res.error && /column .* does not exist/i.test(res.error.message || "")) {
+      if (isMissingColumnError(res.error)) {
         res = await runMutation(corePayload);
       }
       if (res.error) throw res.error;

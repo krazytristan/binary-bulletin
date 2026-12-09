@@ -3,7 +3,6 @@ import { useOutletContext } from "react-router-dom";
 import { supabase } from "../../lib/supabase";
 import { hasPermission } from "../../utils/rbac";
 import { logActivity } from "../../utils/cmsService";
-import ResponsiveModal from "../../components/ResponsiveModal";
 import RichTextEditor from "../../components/RichTextEditor";
 import AdminPreviewModal from "../components/AdminPreviewModal";
 import {
@@ -16,7 +15,6 @@ import {
   Plus,
   Edit2,
   Trash2,
-  Image as ImageIcon,
   Loader2,
   Eye,
   ArrowLeft,
@@ -173,7 +171,17 @@ export default function AdminAnnouncements() {
           .eq("id", editing.id)
       : await supabase.from("announcements").insert([fullPayload]);
 
-    if (res.error && /column .* does not exist/i.test(res.error.message || "")) {
+    const isMissingColumnError = (err) =>
+      Boolean(
+        err &&
+          (err.code === "PGRST204" ||
+            err.code === "42703" ||
+            /column .* does not exist|could not find .* column|schema cache/i.test(
+              err.message || ""
+            ))
+      );
+
+    if (isMissingColumnError(res.error)) {
       res = editing
         ? await supabase
             .from("announcements")
