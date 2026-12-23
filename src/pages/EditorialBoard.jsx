@@ -55,14 +55,14 @@ export default function EditorialBoardPage() {
       <Navbar />
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 flex-1 w-full space-y-12">
-        <header className="text-center border-b border-[#1A1A1A] dark:border-[#EAEAEA] pb-8">
-          <p className="font-mono text-xs font-bold uppercase tracking-wider text-[#7A1424] dark:text-[#E06C75] mb-2">
+        <header className="relative overflow-hidden rounded-2xl border border-[#E5E2DC] dark:border-[#2A2A2A] bg-white/85 dark:bg-[#18181B]/85 backdrop-blur-md p-6 sm:p-8 lg:p-10 text-center shadow-sm">
+          <p className="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[#7A1324] dark:text-[#E06C75] mb-2">
             Editorial Board &mdash; A.Y. 2026&ndash;2027 &bull; {PUBLICATION.institution}
           </p>
-          <h1 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight leading-[1.15] text-[#1A1A1A] dark:text-[#EAEAEA]">
+          <h1 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight leading-[1.12] text-[#1A1A1A] dark:text-[#EAEAEA]">
             Editorial Board &amp; Staff Masthead
           </h1>
-          <p className="font-sans text-sm sm:text-base text-[#4A4742] dark:text-[#B5B5B5] max-w-2xl mx-auto mt-3 leading-relaxed">
+          <p className="font-sans text-sm sm:text-base text-[#55524C] dark:text-[#A3A3A3] max-w-2xl mx-auto mt-3 leading-relaxed">
             The verified student editors, writers, photojournalists, layout artists, and publication adviser upholding responsible campus journalism at {PUBLICATION.shortInstitution}.
           </p>
         </header>

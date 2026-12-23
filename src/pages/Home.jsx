@@ -4,6 +4,7 @@ import { supabase } from "../lib/supabase";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import SmartImage from "../components/SmartImage";
+import PublicationEmblem3D from "../components/PublicationEmblem3D";
 import { Link } from "react-router-dom";
 import {
   Calendar,
@@ -285,24 +286,24 @@ export default function Home() {
       )}
 
       {/* COMPACT EDITION DATELINE STRIP */}
-      <div className="border-b border-[#E5E2DC] dark:border-[#2A2A2A] bg-[#FAF9F6] dark:bg-[#121212]">
+      <div className="border-b border-[#E5E2DC] dark:border-[#2A2A2A] bg-[#FAF9F6]/80 dark:bg-[#121212]/80 backdrop-blur-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] sm:text-xs uppercase tracking-wider text-[#55524C] dark:text-[#A3A3A3]">
           <span>{todayFormatted}</span>
-          <span className="text-[#7A1424] dark:text-[#E06C75] font-bold">Digital Campus Edition &bull; {PUBLICATION.location}</span>
+          <span className="text-[#7A1324] dark:text-[#E06C75] font-bold">Digital Magazine Edition &bull; {PUBLICATION.location}</span>
           <div className="flex items-center gap-4">
-            <Link to="/news" className="hover:text-[#7A1424] dark:hover:text-white underline-offset-4 hover:underline">
+            <Link to="/news" className="hover:text-[#7A1324] dark:hover:text-white underline-offset-4 hover:underline">
               Archives
             </Link>
-            <Link to="/editorial-board" className="hover:text-[#7A1424] dark:hover:text-white underline-offset-4 hover:underline">
+            <Link to="/editorial-board" className="hover:text-[#7A1324] dark:hover:text-white underline-offset-4 hover:underline">
               Masthead
             </Link>
           </div>
         </div>
       </div>
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-12 flex-1 w-full">
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-14 flex-1 w-full">
         {loading ? (
-          <div className="border border-[#E5E2DC] dark:border-[#2A2A2A] bg-white dark:bg-[#1E1E1E] p-16 text-center font-serif italic text-[#76726B] dark:text-[#A3A3A3]">
+          <div className="rounded-2xl border border-[#E5E2DC] dark:border-[#2A2A2A] bg-white/80 dark:bg-[#18181B]/80 backdrop-blur-md p-16 text-center font-serif italic text-[#76726B] dark:text-[#A3A3A3]">
             Typesetting latest campus edition...
           </div>
         ) : (
@@ -313,13 +314,13 @@ export default function Home() {
                 aria-label="Flash Headlines Carousel"
                 onMouseEnter={() => setCarouselPaused(true)}
                 onMouseLeave={() => setCarouselPaused(false)}
-                className="border border-[#E5E2DC] dark:border-[#2A2A2A] bg-white dark:bg-[#1E1E1E] overflow-hidden"
+                className="relative rounded-2xl border border-[#E5E2DC] dark:border-[#2A2A2A] bg-white/85 dark:bg-[#18181B]/85 backdrop-blur-md overflow-hidden shadow-[0_8px_30px_-12px_rgba(15,23,42,0.08)]"
               >
-                <div className="border-b border-[#E5E2DC] dark:border-[#2A2A2A] bg-[#FAF9F6] dark:bg-[#181818] px-4 py-2 flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-wider text-[#7A1424] dark:text-[#E06C75]">
+                <div className="border-b border-[#E5E2DC] dark:border-[#2A2A2A] bg-[#FAF9F6]/80 dark:bg-[#141416]/80 px-5 py-2.5 flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-wider text-[#7A1324] dark:text-[#E06C75]">
                     <Zap size={13} className="shrink-0" />
                     <span>Flash Headlines</span>
-                    <span className="text-[#76726B] dark:text-[#A3A3A3] font-normal hidden sm:inline">
+                    <span className="text-[#76726B] dark:text-[#A3A3A3] font-normal hidden sm:inline tabular-nums">
                       &bull; {carouselIdx + 1} / {flashSlides.length}
                     </span>
                   </div>
@@ -331,7 +332,7 @@ export default function Home() {
                         onClick={() =>
                           setCarouselIdx((prev) => (prev - 1 + flashSlides.length) % flashSlides.length)
                         }
-                        className="p-1.5 border border-[#E5E2DC] dark:border-[#2A2A2A] bg-white dark:bg-[#1E1E1E] text-[#1A1A1A] dark:text-[#EAEAEA] hover:border-[#7A1424] hover:text-[#7A1424] transition"
+                        className="p-1.5 rounded-lg border border-[#E5E2DC] dark:border-[#2A2A2A] bg-white dark:bg-[#18181B] text-[#1A1A1A] dark:text-[#EAEAEA] hover:border-[#7A1324] hover:text-[#7A1324] transition"
                       >
                         <ChevronLeft size={14} />
                       </button>
@@ -339,7 +340,7 @@ export default function Home() {
                         type="button"
                         aria-label="Next headline"
                         onClick={() => setCarouselIdx((prev) => (prev + 1) % flashSlides.length)}
-                        className="p-1.5 border border-[#E5E2DC] dark:border-[#2A2A2A] bg-white dark:bg-[#1E1E1E] text-[#1A1A1A] dark:text-[#EAEAEA] hover:border-[#7A1424] hover:text-[#7A1424] transition"
+                        className="p-1.5 rounded-lg border border-[#E5E2DC] dark:border-[#2A2A2A] bg-white dark:bg-[#18181B] text-[#1A1A1A] dark:text-[#EAEAEA] hover:border-[#7A1324] hover:text-[#7A1324] transition"
                       >
                         <ChevronRight size={14} />
                       </button>
@@ -347,29 +348,42 @@ export default function Home() {
                   )}
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-12 items-stretch">
-                  <div className="md:col-span-7 p-5 sm:p-7 flex flex-col justify-between space-y-3 min-h-[210px] md:min-h-[256px]">
+                <div className="relative grid grid-cols-1 md:grid-cols-12 items-stretch overflow-hidden">
+                  {/* BLURRED + WHITE-FADED BACKGROUND IMAGE */}
+                  {activeSlide.image && (
+                    <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+                      <img
+                        src={activeSlide.image}
+                        alt=""
+                        className="w-full h-full object-cover scale-110 blur-2xl opacity-50 dark:opacity-30 transition-all duration-700"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-r from-white/95 via-white/85 to-white/45 dark:from-[#18181B]/95 dark:via-[#18181B]/85 dark:to-[#18181B]/55" />
+                      <div className="absolute inset-0 bg-gradient-to-b from-white/35 via-transparent to-white/65 dark:from-[#18181B]/35 dark:to-[#18181B]/65" />
+                    </div>
+                  )}
+
+                  <div className="relative z-10 md:col-span-7 p-6 sm:p-8 flex flex-col justify-between space-y-4 min-h-[220px] md:min-h-[270px]">
                     <div className="space-y-3">
                       <div className="flex flex-wrap items-center gap-2.5 font-mono text-xs uppercase tracking-wider">
-                        <span className="bg-[#7A1424] text-white px-2.5 py-0.5 text-[10px] font-bold">{activeSlide.category}</span>
+                        <span className="rounded-full bg-[#7A1324] text-white px-3 py-0.5 text-[10px] font-bold">{activeSlide.category}</span>
                         <span className="text-[#76726B] dark:text-[#A3A3A3] text-[11px]">{activeSlide.date}</span>
                       </div>
                       <Link to={activeSlide.link} className="block group">
-                        <h2 className="font-serif font-bold tracking-tight text-xl sm:text-3xl text-[#1A1A1A] dark:text-[#EAEAEA] group-hover:text-[#7A1424] dark:group-hover:text-[#E06C75] leading-tight transition line-clamp-2">
+                        <h2 className="font-serif font-bold tracking-tight text-2xl sm:text-3xl text-[#1A1A1A] dark:text-[#EAEAEA] group-hover:text-[#7A1324] dark:group-hover:text-[#E06C75] leading-tight transition line-clamp-2">
                           {activeSlide.title}
                         </h2>
                       </Link>
-                      <p className="text-sm text-[#4A4742] dark:text-[#B5B5B5] line-clamp-2 leading-relaxed">
+                      <p className="font-sans text-sm sm:text-base text-[#4A4742] dark:text-[#B5B5B5] line-clamp-2 leading-relaxed">
                         {activeSlide.deck}
                       </p>
                     </div>
-                    <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[#E5E2DC] dark:border-[#2A2A2A]">
+                    <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[#E5E2DC]/80 dark:border-[#2A2A2A]/80">
                       <span className="font-mono text-[11px] text-[#76726B] dark:text-[#A3A3A3]">
                         By <strong className="text-[#1A1A1A] dark:text-[#EAEAEA]">{activeSlide.author}</strong>
                       </span>
                       <Link
                         to={activeSlide.link}
-                        className="inline-flex items-center gap-1 font-mono text-xs font-bold uppercase tracking-wider text-[#7A1424] dark:text-[#E06C75] hover:underline underline-offset-4"
+                        className="inline-flex items-center gap-1.5 font-mono text-xs font-bold uppercase tracking-wider text-[#7A1324] dark:text-[#E06C75] hover:underline underline-offset-4"
                       >
                         Read Dispatch <ArrowRight size={13} />
                       </Link>
@@ -378,20 +392,20 @@ export default function Home() {
 
                   <Link
                     to={activeSlide.link}
-                    className="md:col-span-5 bg-[#1A1A1A] h-52 sm:h-60 md:h-64 w-full block overflow-hidden border-t md:border-t-0 md:border-l border-[#E5E2DC] dark:border-[#2A2A2A] relative shrink-0 group"
+                    className="relative z-10 md:col-span-5 bg-white/40 dark:bg-[#141416]/50 backdrop-blur-sm aspect-[4/3] md:aspect-auto md:min-h-[270px] w-full block overflow-hidden border-t md:border-t-0 md:border-l border-[#E5E2DC]/80 dark:border-[#2A2A2A]/80 p-3 shrink-0 group"
                   >
                     {activeSlide.image ? (
                       <SmartImage
                         src={activeSlide.image}
                         alt={activeSlide.title}
                         mode="card"
-                        fit="cover"
-                        containerClassName="w-full h-full bg-[#1A1A1A]"
-                        className="w-full h-full object-cover object-center group-hover:scale-[1.02] transition-transform duration-300"
+                        fit="contain"
+                        containerClassName="w-full h-full bg-transparent"
+                        className="w-full h-full object-contain group-hover:scale-[1.03] transition-transform duration-300 drop-shadow-sm"
                       />
                     ) : (
-                      <div className="w-full h-full flex flex-col items-center justify-center bg-[#1A1A1A] text-white/80 p-6 text-center">
-                        <Newspaper size={34} className="text-[#A52A36] mb-2" />
+                      <div className="w-full h-full flex flex-col items-center justify-center bg-[#18181B] rounded-lg text-white/80 p-6 text-center">
+                        <Newspaper size={34} className="text-[#E06C75] mb-2" />
                         <span className="font-mono text-[11px] font-bold uppercase tracking-wider">
                           {activeSlide.category}
                         </span>
@@ -401,15 +415,15 @@ export default function Home() {
                 </div>
 
                 {flashSlides.length > 1 && (
-                  <div className="px-5 py-2.5 bg-[#FAF9F6] dark:bg-[#181818] border-t border-[#E5E2DC] dark:border-[#2A2A2A] flex items-center justify-center gap-2">
+                  <div className="px-5 py-2.5 bg-[#FAF9F6]/80 dark:bg-[#141416]/80 border-t border-[#E5E2DC] dark:border-[#2A2A2A] flex items-center justify-center gap-2">
                     {flashSlides.map((s, idx) => (
                       <button
                         key={s.id}
                         type="button"
                         aria-label={`Show headline ${idx + 1}`}
                         onClick={() => setCarouselIdx(idx)}
-                        className={`h-1.5 transition-all ${
-                          idx === carouselIdx ? "w-6 bg-[#7A1424]" : "w-2 bg-[#D5D1C8] dark:bg-[#3A3A3A] hover:bg-[#A52A36]"
+                        className={`h-1.5 rounded-full transition-all ${
+                          idx === carouselIdx ? "w-7 bg-[#7A1324]" : "w-2 bg-[#D5D1C8] dark:bg-[#3A3A3A] hover:bg-[#A52A36]"
                         }`}
                       />
                     ))}
@@ -466,13 +480,13 @@ export default function Home() {
                 {featuredStory ? (
                   <article className="group space-y-4">
                     {featuredStory.image_url && (
-                      <Link to={articleLink(featuredStory)} className="block bg-[#F3F1EC] dark:bg-[#18181B] aspect-[4/3] w-full overflow-hidden border border-[#E5E2DC] dark:border-[#2A2A2A] p-2">
+                      <Link to={articleLink(featuredStory)} className="block rounded-xl bg-[#F3F1EC] dark:bg-[#141416] aspect-[4/3] w-full overflow-hidden border border-[#E5E2DC] dark:border-[#2A2A2A] p-3 shadow-sm">
                         <SmartImage
                           src={featuredStory.image_url}
                           alt={cleanEditorialText(featuredStory.title)}
                           mode="hero"
                           fit="contain"
-                          containerClassName="w-full h-full bg-[#F3F1EC] dark:bg-[#18181B]"
+                          containerClassName="w-full h-full bg-[#F3F1EC] dark:bg-[#141416]"
                           className="w-full h-full object-contain group-hover:scale-[1.02] transition-transform duration-300"
                         />
                       </Link>
@@ -571,16 +585,16 @@ export default function Home() {
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                       {campusNews.map((item) => (
-                        <article key={item.id} className="bg-white dark:bg-[#1E1E1E] border border-[#E5E2DC] dark:border-[#2A2A2A] hover:border-[#7A1424] dark:hover:border-[#E06C75] transition-colors flex flex-col group">
+                        <article key={item.id} className="rounded-xl bg-white/85 dark:bg-[#18181B]/85 backdrop-blur-md border border-[#E5E2DC] dark:border-[#2A2A2A] hover:border-[#7A1324]/50 hover:-translate-y-0.5 transition-all duration-300 flex flex-col overflow-hidden group shadow-sm">
                           {item.image_url && (
-                            <Link to={articleLink(item)} className="bg-[#1A1A1A] block aspect-[16/10] w-full overflow-hidden border-b border-[#E5E2DC] dark:border-[#2A2A2A]">
+                            <Link to={articleLink(item)} className="bg-[#F3F1EC] dark:bg-[#141416] block aspect-[4/3] w-full overflow-hidden border-b border-[#E5E2DC] dark:border-[#2A2A2A] p-2">
                               <SmartImage
                                 src={item.image_url}
                                 alt={cleanEditorialText(item.title)}
                                 mode="card"
-                                fit="cover"
-                                containerClassName="w-full h-full bg-[#1A1A1A]"
-                                className="w-full h-full object-cover object-center group-hover:scale-[1.02] transition-transform duration-300"
+                                fit="contain"
+                                containerClassName="w-full h-full bg-[#F3F1EC] dark:bg-[#141416]"
+                                className="w-full h-full object-contain group-hover:scale-[1.03] transition-transform duration-300"
                               />
                             </Link>
                           )}
@@ -614,9 +628,9 @@ export default function Home() {
                         Explore <ChevronRight size={14} />
                       </Link>
                     </div>
-                    <div className="bg-white dark:bg-[#1E1E1E] border border-[#E5E2DC] dark:border-[#2A2A2A] divide-y divide-[#E5E2DC] dark:divide-[#2A2A2A]">
+                    <div className="rounded-xl bg-white/85 dark:bg-[#18181B]/85 backdrop-blur-md border border-[#E5E2DC] dark:border-[#2A2A2A] divide-y divide-[#E5E2DC] dark:divide-[#2A2A2A] overflow-hidden shadow-sm">
                       {featuresAndSpecials.map((item) => (
-                        <article key={item.id} className="p-4 hover:bg-[#FAF9F6] dark:hover:bg-[#252525] transition-colors group">
+                        <article key={item.id} className="p-4 hover:bg-[#FAF9F6] dark:hover:bg-[#222226] transition-colors group">
                           <span className="font-mono text-xs font-bold uppercase tracking-wider text-[#7A1424] dark:text-[#E06C75]">
                             {item.category}
                           </span>
@@ -718,10 +732,10 @@ export default function Home() {
 
             {/* LITERARY & CREATIVE WRITING */}
             {literaryWorks.length > 0 && (
-              <section className="border border-[#E5E2DC] dark:border-[#2A2A2A] bg-white dark:bg-[#1E1E1E] p-6 sm:p-8">
-                <div className="flex items-center justify-between border-b border-[#7A1424] pb-3 mb-5">
+              <section className="rounded-2xl border border-[#E5E2DC] dark:border-[#2A2A2A] bg-white/85 dark:bg-[#18181B]/85 backdrop-blur-md p-6 sm:p-8 shadow-sm">
+                <div className="flex items-center justify-between border-b border-[#7A1324] pb-3 mb-6">
                   <div>
-                    <h2 className="font-serif font-black tracking-tight text-2xl text-[#1A1A1A] dark:text-[#EAEAEA]">
+                    <h2 className="font-serif font-bold tracking-tight text-2xl text-[#1A1A1A] dark:text-[#EAEAEA]">
                       Literary &amp; Creative Writing
                     </h2>
                     <p className="text-xs font-serif italic text-[#76726B] dark:text-[#A3A3A3] mt-0.5">
@@ -730,7 +744,7 @@ export default function Home() {
                   </div>
                   <Link
                     to="/news?category=Literary"
-                    className="font-mono text-xs font-bold uppercase tracking-wider text-[#7A1424] dark:text-[#E06C75] hover:underline underline-offset-4 shrink-0"
+                    className="font-mono text-xs font-bold uppercase tracking-wider text-[#7A1324] dark:text-[#E06C75] hover:underline underline-offset-4 shrink-0"
                   >
                     All Literary &rarr;
                   </Link>
@@ -739,7 +753,7 @@ export default function Home() {
                   {literaryWorks.map((item) => (
                     <article
                       key={item.id}
-                      className="bg-[#FAF9F6] dark:bg-[#181818] border border-[#E5E2DC] dark:border-[#2A2A2A] hover:border-[#7A1424] p-4 flex flex-col justify-between transition-colors group"
+                      className="rounded-xl bg-[#FAF9F6] dark:bg-[#141416] border border-[#E5E2DC] dark:border-[#2A2A2A] hover:border-[#7A1324]/50 hover:-translate-y-0.5 p-5 flex flex-col justify-between transition-all duration-300 group"
                     >
                       <div>
                         <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#7A1424] dark:text-[#E06C75]">
@@ -775,12 +789,12 @@ export default function Home() {
                     View All
                   </Link>
                 </div>
-                <div className="bg-white dark:bg-[#1E1E1E] border border-[#E5E2DC] dark:border-[#2A2A2A] divide-y divide-[#E5E2DC] dark:divide-[#2A2A2A]">
+                <div className="rounded-xl bg-white/85 dark:bg-[#18181B]/85 backdrop-blur-md border border-[#E5E2DC] dark:border-[#2A2A2A] divide-y divide-[#E5E2DC] dark:divide-[#2A2A2A] overflow-hidden shadow-sm">
                   {announcements.map((ann) => (
                     <Link
                       key={ann.id}
                       to={`/announcements?id=${ann.id}`}
-                      className="block p-4 hover:bg-[#FAF9F6] dark:hover:bg-[#252525] transition-colors group"
+                      className="block p-4 hover:bg-[#FAF9F6] dark:hover:bg-[#222226] transition-colors group"
                     >
                       <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#7A1424] dark:text-[#E06C75]">
                         Campus Advisory &bull; {formatDate(ann.created_at)}
@@ -802,16 +816,16 @@ export default function Home() {
                     Full Calendar
                   </Link>
                 </div>
-                <div className="bg-white dark:bg-[#1E1E1E] border border-[#E5E2DC] dark:border-[#2A2A2A] divide-y divide-[#E5E2DC] dark:divide-[#2A2A2A]">
+                <div className="rounded-xl bg-white/85 dark:bg-[#18181B]/85 backdrop-blur-md border border-[#E5E2DC] dark:border-[#2A2A2A] divide-y divide-[#E5E2DC] dark:divide-[#2A2A2A] overflow-hidden shadow-sm">
                   {events.map((ev) => {
                     const parts = formatEventDateParts(ev.event_date);
                     return (
                       <Link
                         key={ev.id}
                         to={`/events?id=${ev.id}`}
-                        className="flex items-center gap-4 p-4 hover:bg-[#FAF9F6] dark:hover:bg-[#252525] transition-colors group"
+                        className="flex items-center gap-4 p-4 hover:bg-[#FAF9F6] dark:hover:bg-[#222226] transition-colors group"
                       >
-                        <div className="w-14 h-14 bg-[#7A1424] text-white flex flex-col items-center justify-center shrink-0">
+                        <div className="w-14 h-14 rounded-lg bg-[#7A1324] text-white flex flex-col items-center justify-center shrink-0">
                           <span className="font-mono text-[10px] font-bold uppercase">{parts.monthShort}</span>
                           <span className="text-xl font-serif font-black leading-none">{parts.day}</span>
                         </div>
@@ -832,14 +846,14 @@ export default function Home() {
 
             {/* 5. HIGH-CONTRAST DARK CONTAINER BAND: PHOTOJOURNALISM & PHOTO ESSAYS */}
             {galleryAlbums.length > 0 && (
-              <section className="bg-[#121212] text-[#EAEAEA] border border-[#2A2A2A] p-6 sm:p-8 space-y-5">
-                <div className="flex items-center justify-between border-b border-[#2A2A2A] pb-3">
+              <section className="rounded-2xl bg-[#121212] text-[#EAEAEA] border border-[#2A2A2A] p-6 sm:p-8 space-y-6 shadow-xl">
+                <div className="flex items-center justify-between border-b border-[#2A2A2A] pb-3.5">
                   <div>
                     <span className="font-mono text-[10px] uppercase tracking-widest text-[#E06C75]">
                       Visual Journalism
                     </span>
-                    <h2 className="font-serif font-black tracking-tight text-2xl text-white flex items-center gap-2 mt-0.5">
-                      <Camera size={20} className="text-[#A52A36]" /> Photojournalism &amp; Photo Essays
+                    <h2 className="font-serif font-bold tracking-tight text-2xl text-white flex items-center gap-2 mt-0.5">
+                      <Camera size={20} className="text-[#E06C75]" /> Photojournalism &amp; Photo Essays
                     </h2>
                   </div>
                   <Link to="/gallery" className="font-mono text-xs font-bold uppercase tracking-wider text-[#E06C75] hover:underline underline-offset-4 flex items-center gap-1">
@@ -853,17 +867,17 @@ export default function Home() {
                       <Link
                         key={album.id}
                         to="/gallery"
-                        className="bg-[#1E1E1E] border border-[#2A2A2A] hover:border-[#A52A36] overflow-hidden group transition-colors"
+                        className="rounded-xl bg-[#18181B] border border-[#27272A] hover:border-[#E06C75]/60 hover:-translate-y-0.5 overflow-hidden group transition-all duration-300"
                       >
                         {cover && (
-                          <div className="aspect-[4/3] w-full overflow-hidden bg-[#161616]">
+                          <div className="aspect-[4/3] w-full overflow-hidden bg-[#141416] p-2 border-b border-[#27272A]">
                             <SmartImage
                               src={cover}
                               alt={album.title}
                               mode="card"
-                              fit="cover"
-                              containerClassName="w-full h-full bg-[#161616]"
-                              className="w-full h-full object-cover object-center group-hover:scale-[1.02] transition-transform duration-300"
+                              fit="contain"
+                              containerClassName="w-full h-full bg-[#141416]"
+                              className="w-full h-full object-contain group-hover:scale-[1.03] transition-transform duration-300"
                             />
                           </div>
                         )}
@@ -884,7 +898,7 @@ export default function Home() {
 
             {/* 6. PUBLICATION INFO, VERIFIED EDITORIAL BOARD & NEWSLETTER */}
             <section className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-              <div className="lg:col-span-7 bg-white dark:bg-[#1E1E1E] border border-[#E5E2DC] dark:border-[#2A2A2A] p-6">
+              <div className="lg:col-span-7 rounded-2xl bg-white/85 dark:bg-[#18181B]/85 backdrop-blur-md border border-[#E5E2DC] dark:border-[#2A2A2A] p-6 sm:p-7 shadow-sm">
                 <div className="flex items-center justify-between border-b border-[#7A1424] pb-2 mb-4">
                   <h2 className="font-serif font-black tracking-tight text-xl text-[#1A1A1A] dark:text-[#EAEAEA] flex items-center gap-2">
                     <Users size={18} className="text-[#7A1424] dark:text-[#E06C75]" /> Editorial Board &amp; Masthead
@@ -913,7 +927,9 @@ export default function Home() {
                 )}
               </div>
 
-              <div className="lg:col-span-5 bg-[#7A1424] text-white p-6 border border-[#5B0E1A] flex flex-col justify-between">
+              <div className="lg:col-span-5 space-y-6">
+                <PublicationEmblem3D compact />
+                <div className="rounded-2xl bg-[#7A1324] text-white p-6 sm:p-7 border border-[#5B0E1A] flex flex-col justify-between shadow-lg">
                 <div>
                   <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-white/80 mb-1">
                     Campus Dispatch
@@ -950,6 +966,7 @@ export default function Home() {
                     {subscribeError && <p className="text-xs text-amber-200">{subscribeError}</p>}
                   </form>
                 )}
+              </div>
               </div>
             </section>
           </>

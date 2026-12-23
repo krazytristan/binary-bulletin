@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
+import PublicationEmblem3D from "../components/PublicationEmblem3D";
 import { Link } from "react-router-dom";
 import { ShieldCheck, BookOpen, Users, CheckSquare } from "lucide-react";
 import { PUBLICATION } from "../utils/editorial";
@@ -94,11 +95,11 @@ export default function About() {
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 flex-1 w-full">
         {/* EDITORIAL STATEMENT HERO */}
-        <header className="mb-12 border-b border-[#1A1A1A] dark:border-[#EAEAEA] pb-8 sm:pb-10">
-          <p className="font-mono text-xs font-bold uppercase tracking-wider text-[#7A1424] dark:text-[#E06C75] mb-3">
+        <header className="relative overflow-hidden rounded-2xl border border-[#E5E2DC] dark:border-[#2A2A2A] bg-white/85 dark:bg-[#18181B]/85 backdrop-blur-md p-6 sm:p-8 lg:p-10 mb-12 shadow-sm">
+          <p className="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[#7A1324] dark:text-[#E06C75] mb-3">
             About The Publication &bull; {PUBLICATION.institution}
           </p>
-          <h1 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight leading-[1.15] text-[#1A1A1A] dark:text-[#EAEAEA] max-w-4xl">
+          <h1 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight leading-[1.12] text-[#1A1A1A] dark:text-[#EAEAEA] max-w-4xl">
             Independent, student-led campus journalism committed to accuracy and public accountability.
           </h1>
         </header>
@@ -156,7 +157,9 @@ export default function About() {
               </div>
 
               {/* KEY FACTS & ARCHIVE INDEX SIDEBAR */}
-              <aside className="lg:col-span-5 bg-white dark:bg-[#1E1E1E] border border-[#E5E2DC] dark:border-[#2A2A2A] divide-y divide-[#E5E2DC] dark:divide-[#2A2A2A]">
+              <aside className="lg:col-span-5 space-y-6">
+                <PublicationEmblem3D />
+                <div className="bg-white dark:bg-[#1E1E1E] border border-[#E5E2DC] dark:border-[#2A2A2A] divide-y divide-[#E5E2DC] dark:divide-[#2A2A2A]">
                 <div className="p-5">
                   <p className="font-mono text-xs font-bold uppercase tracking-wider text-[#7A1424] dark:text-[#E06C75]">
                     Publication Key Facts
@@ -196,6 +199,7 @@ export default function About() {
                       <div className="font-mono text-[10px] uppercase tracking-wider text-[#76726B] dark:text-[#A3A3A3]">Exhibits</div>
                     </div>
                   </div>
+                </div>
                 </div>
               </aside>
             </section>

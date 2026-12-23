@@ -422,20 +422,20 @@ export default function ArticleView() {
 
   if (!article) {
     return (
-      <div className="min-h-screen bg-transparent flex flex-col">
+      <div className="min-h-screen bg-[#FAF9F6] dark:bg-[#121212] text-[#1A1A1A] dark:text-[#EAEAEA] flex flex-col">
         <Navbar />
         <main className="flex-1 flex items-center justify-center px-6 py-20">
-          <div className="glass-panel rounded-xl p-8 text-center max-w-md">
-            <Newspaper size={36} className="mx-auto text-[#7A1424] mb-3" />
-            <h1 className="font-serif font-black text-2xl uppercase text-[#20232A] mb-2">
+          <div className="rounded-2xl bg-white/85 dark:bg-[#18181B]/85 backdrop-blur-md border border-[#E5E2DC] dark:border-[#2A2A2A] p-8 text-center max-w-md shadow-lg">
+            <Newspaper size={36} className="mx-auto text-[#7A1324] dark:text-[#E06C75] mb-3" />
+            <h1 className="font-serif font-bold text-2xl text-[#1A1A1A] dark:text-white mb-2">
               Article Not Available
             </h1>
-            <p className="text-sm text-gray-600 mb-6">
+            <p className="text-sm text-[#55524C] dark:text-[#A3A3A3] mb-6">
               This story may still be under editorial review, or it has been archived.
             </p>
             <Link
               to="/news"
-              className="inline-block bg-[#7A1424] text-white px-5 py-2.5 text-xs font-bold uppercase tracking-widest"
+              className="inline-block rounded-lg bg-[#7A1324] hover:bg-[#5E0E1B] text-white px-5 py-2.5 font-mono text-xs font-bold uppercase tracking-wider transition-colors"
             >
               Browse Digital Archives
             </Link>
@@ -454,10 +454,16 @@ export default function ArticleView() {
   return (
     <div className="min-h-screen bg-[#FAF9F6] dark:bg-[#121212] text-[#1A1A1A] dark:text-[#EAEAEA] font-sans flex flex-col">
       {/* STICKY 2PX READING PROGRESS INDICATOR */}
-      <div className="fixed top-0 left-0 right-0 h-0.5 bg-transparent z-[60] pointer-events-none">
+      <div className="fixed top-0 left-0 right-0 h-0.5 bg-transparent z-[60] pointer-events-none" aria-hidden="true">
         <div
-          className="h-full bg-[#7A1324] transition-[width] duration-100"
-          style={{ width: `${readProgress}%` }}
+          id="bb-read-progress"
+          data-native-scroll="true"
+          className="h-full w-full bg-[#7A1324] origin-left"
+          style={
+            typeof CSS !== "undefined" && CSS.supports?.("animation-timeline", "scroll()")
+              ? undefined
+              : { transform: `scaleX(${readProgress / 100})` }
+          }
         />
       </div>
 
@@ -490,12 +496,12 @@ export default function ArticleView() {
             <div className="flex flex-wrap items-center gap-2 font-mono">
               <Link
                 to={`/news?category=${encodeURIComponent(article.category || "News")}`}
-                className="bg-[#7A1324] text-white px-2.5 py-1 text-xs font-bold uppercase tracking-wider"
+                className="rounded-full bg-[#7A1324] text-white px-3 py-1 text-[11px] font-bold uppercase tracking-wider"
               >
                 {article.category || "News"}
               </Link>
               <span
-                className={`px-2.5 py-1 text-xs font-bold uppercase tracking-wider border ${
+                className={`rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-wider border ${
                   isOpinion
                     ? "bg-amber-50 dark:bg-amber-950/30 text-amber-900 dark:text-amber-300 border-amber-300 dark:border-amber-800"
                     : isLiterary

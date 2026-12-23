@@ -171,7 +171,7 @@ export default function Gallery() {
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 flex-1 w-full">
         {/* MASTHEAD SECTION HEADER */}
-        <header className="space-y-3">
+        <header className="relative overflow-hidden rounded-2xl border border-[#E5E2DC] dark:border-[#2A2A2A] bg-white/85 dark:bg-[#18181B]/85 backdrop-blur-md p-6 sm:p-8 mb-6 shadow-sm space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="font-mono text-xs font-bold uppercase tracking-wider text-[#7A1324] dark:text-[#E06C75]">
               Visual Archives &amp; Photojournalism

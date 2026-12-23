@@ -60,44 +60,44 @@ export default function AuthorPortfolio() {
           <ChevronLeft size={14} /> Editorial Board
         </Link>
 
-        <header className="glass-panel rounded-xl p-6 sm:p-8 flex flex-col sm:flex-row items-center sm:items-start gap-6">
+        <header className="rounded-2xl border border-[#E5E2DC] dark:border-[#2A2A2A] bg-white/85 dark:bg-[#18181B]/85 backdrop-blur-md p-6 sm:p-8 flex flex-col sm:flex-row items-center sm:items-start gap-6 shadow-sm">
           {boardProfile?.photo_url ? (
             <SmartImage
               src={boardProfile.photo_url}
               alt={decodedName}
               mode="avatar"
               fit="cover"
-              containerClassName="w-24 h-24 border-2 border-[#20232A] shrink-0"
+              containerClassName="w-24 h-24 rounded-full border-2 border-[#7A1324] overflow-hidden shrink-0"
             />
           ) : (
-            <div className="w-24 h-24 bg-[#7A1424] text-white flex items-center justify-center shrink-0">
+            <div className="w-24 h-24 rounded-full bg-[#7A1324] text-white flex items-center justify-center shrink-0">
               <User size={36} />
             </div>
           )}
           <div className="text-center sm:text-left">
-            <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#7A1424]">
+            <p className="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[#7A1324] dark:text-[#E06C75]">
               {boardProfile?.position || "Contributor Portfolio"}
             </p>
-            <h1 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight leading-[1.15] text-[#1A1A1A] dark:text-[#EAEAEA] mt-1">
+            <h1 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight leading-[1.12] text-[#1A1A1A] dark:text-[#EAEAEA] mt-1">
               {decodedName}
             </h1>
             {boardProfile?.bio && (
-              <p className="text-sm text-gray-600 mt-2 max-w-2xl leading-relaxed">{boardProfile.bio}</p>
+              <p className="text-sm text-[#55524C] dark:text-[#A3A3A3] mt-2 max-w-2xl leading-relaxed">{boardProfile.bio}</p>
             )}
-            <p className="text-xs font-bold uppercase tracking-wider text-gray-500 mt-3">
+            <p className="font-mono text-xs font-bold uppercase tracking-wider text-[#76726B] dark:text-[#A3A3A3] mt-3 tabular-nums">
               {articles.length} Published {articles.length === 1 ? "Article" : "Articles"}
             </p>
           </div>
         </header>
 
         {loading ? (
-          <div className="glass-panel rounded-xl p-10 text-center font-serif italic text-gray-500">
+          <div className="rounded-2xl border border-[#E5E2DC] dark:border-[#2A2A2A] bg-white/85 dark:bg-[#18181B]/85 p-10 text-center font-serif italic text-[#76726B] dark:text-[#A3A3A3]">
             Loading contributor articles...
           </div>
         ) : articles.length === 0 ? (
-          <div className="glass-panel rounded-xl p-10 text-center">
-            <FileText size={32} className="mx-auto text-gray-300 mb-3" />
-            <p className="font-serif text-gray-600">No published articles attributed to {decodedName} yet.</p>
+          <div className="rounded-2xl border border-[#E5E2DC] dark:border-[#2A2A2A] bg-white/85 dark:bg-[#18181B]/85 p-10 text-center">
+            <FileText size={32} className="mx-auto text-[#76726B] mb-3" />
+            <p className="font-serif text-[#55524C] dark:text-[#A3A3A3]">No published articles attributed to {decodedName} yet.</p>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -105,17 +105,17 @@ export default function AuthorPortfolio() {
               <Link
                 key={art.id}
                 to={`/article/${art.slug || art.id}`}
-                className="glass-panel rounded-xl p-5 hover:border-[#7A1424] transition flex flex-col justify-between"
+                className="rounded-xl border border-[#E5E2DC] dark:border-[#2A2A2A] bg-white/85 dark:bg-[#18181B]/85 backdrop-blur-md p-5 hover:border-[#7A1324]/50 hover:-translate-y-0.5 transition-all duration-300 flex flex-col justify-between shadow-sm"
               >
                 <div>
-                  <span className="text-[10px] font-bold uppercase tracking-widest text-[#7A1424]">
+                  <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#7A1324] dark:text-[#E06C75]">
                     {art.category || "News"}
                   </span>
-                  <h2 className="font-serif font-bold text-xl text-[#20232A] mt-1 leading-snug">
+                  <h2 className="font-serif font-bold text-xl text-[#1A1A1A] dark:text-[#EAEAEA] mt-1 leading-snug">
                     {cleanEditorialText(art.title)}
                   </h2>
                   {art.subheadline && (
-                    <p className="text-xs text-gray-600 mt-2 line-clamp-2">{cleanEditorialText(art.subheadline)}</p>
+                    <p className="text-xs text-[#55524C] dark:text-[#A3A3A3] mt-2 line-clamp-2">{cleanEditorialText(art.subheadline)}</p>
                   )}
                 </div>
                 <p className="text-[11px] text-gray-500 mt-4 pt-3 border-t border-gray-100">

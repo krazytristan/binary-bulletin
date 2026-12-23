@@ -135,7 +135,7 @@ export default function Events() {
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 flex-1 w-full flex flex-col relative">
         {/* EDITORIAL MASTHEAD & FILTER BAR */}
-        <header className="mb-10 border-b border-[#1A1A1A] dark:border-[#EAEAEA] pb-6 sm:pb-8 flex flex-col gap-6 shrink-0">
+        <header className="relative overflow-hidden rounded-2xl border border-[#E5E2DC] dark:border-[#2A2A2A] bg-white/85 dark:bg-[#18181B]/85 backdrop-blur-md p-6 sm:p-8 mb-8 shadow-sm flex flex-col gap-6 shrink-0">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-5">
             <div>
               <p className="font-mono text-xs font-bold uppercase tracking-wider text-[#7A1324] dark:text-[#E06C75] mb-2">

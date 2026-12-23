@@ -170,15 +170,15 @@ export default function Navbar() {
 
   return (
     <header
-      className={`sticky top-0 z-50 bg-[#FAF9F6]/95 dark:bg-[#121212]/95 backdrop-blur-md text-[#1A1A1A] dark:text-[#EAEAEA] font-sans transition-transform duration-300 ease-in-out ${
+      className={`sticky top-0 z-50 bg-[#FAF9F6]/90 dark:bg-[#121212]/90 backdrop-blur-xl text-[#1A1A1A] dark:text-[#EAEAEA] font-sans transition-transform duration-300 ease-in-out border-b border-[#E5E2DC]/80 dark:border-[#2A2A2A] ${
         navVisible ? "translate-y-0" : "-translate-y-full"
       }`}
     >
       {/* 1. CLEAN UTILITY STRIP */}
-      <div className="border-b border-[#E5E2DC] dark:border-[#2A2A2A] bg-[#FAF9F6] dark:bg-[#121212]">
+      <div className="border-b border-[#E5E2DC]/70 dark:border-[#2A2A2A]/80 bg-[#FAF9F6]/70 dark:bg-[#121212]/70">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-11 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
-            <span className="px-2 py-0.5 bg-[#7A1324] text-white font-mono text-[9px] font-bold uppercase tracking-widest shrink-0">
+            <span className="px-2.5 py-0.5 rounded-full bg-[#7A1324] text-white font-mono text-[9px] font-bold uppercase tracking-widest shrink-0">
               VOL. XII &bull; ISSUE 04
             </span>
             <span className="font-mono text-[10px] sm:text-xs uppercase tracking-wider text-[#55524C] dark:text-[#A3A3A3] truncate">
@@ -201,7 +201,7 @@ export default function Navbar() {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   onFocus={() => searchQuery.trim().length > 1 && setShowResults(true)}
-                  className="w-full bg-white dark:bg-[#1E1E1E] border border-[#E5E2DC] dark:border-[#2A2A2A] py-1.5 pl-3 pr-8 text-xs font-sans text-[#1A1A1A] dark:text-[#EAEAEA] placeholder:text-[#76726B] dark:placeholder:text-[#737373] outline-none focus:border-[#7A1424] transition-colors"
+                  className="w-full rounded-lg bg-white/90 dark:bg-[#18181B]/90 border border-[#E5E2DC] dark:border-[#2A2A2A] py-1.5 pl-3 pr-8 text-xs font-sans text-[#1A1A1A] dark:text-[#EAEAEA] placeholder:text-[#76726B] dark:placeholder:text-[#737373] outline-none focus:border-[#7A1324] transition-colors"
                 />
                 <div className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#76726B] dark:text-[#A3A3A3] pointer-events-none">
                   {isSearching ? <Loader2 size={14} className="animate-spin" /> : <Search size={14} />}
@@ -209,7 +209,7 @@ export default function Navbar() {
               </div>
 
               {showResults && searchQuery.trim().length > 1 && (
-                <div className="absolute top-full mt-2 right-0 w-72 md:w-80 bg-white dark:bg-[#1E1E1E] border border-[#1A1A1A] dark:border-[#3A3A3A] overflow-hidden z-50">
+                <div className="absolute top-full mt-2 right-0 w-72 md:w-80 rounded-xl bg-white/95 dark:bg-[#18181B]/95 backdrop-blur-xl border border-[#E5E2DC] dark:border-[#2A2A2A] shadow-xl overflow-hidden z-50">
                   <div className="max-h-[340px] overflow-y-auto p-2 custom-scrollbar">
                     {results.length > 0 ? (
                       results.map((res, index) => (
@@ -262,7 +262,7 @@ export default function Navbar() {
               onClick={toggleDarkMode}
               aria-label={darkMode ? "Switch to light mode" : "Switch to dark mode"}
               title={darkMode ? "Light Paper Mode" : "Dark Obsidian Mode"}
-              className="min-w-[36px] min-h-[36px] px-2 flex items-center justify-center border border-[#E5E2DC] dark:border-[#2A2A2A] bg-white dark:bg-[#1E1E1E] text-[#1A1A1A] dark:text-[#EAEAEA] hover:border-[#7A1424] transition-colors"
+              className="min-w-[36px] min-h-[36px] px-2 rounded-lg flex items-center justify-center border border-[#E5E2DC] dark:border-[#2A2A2A] bg-white/90 dark:bg-[#18181B]/90 text-[#1A1A1A] dark:text-[#EAEAEA] hover:border-[#7A1324] transition-colors"
             >
               {darkMode ? <Sun size={14} /> : <Moon size={14} />}
             </button>
@@ -271,7 +271,7 @@ export default function Navbar() {
             <Link
               to="/admin"
               title="Editorial Desk Login"
-              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#7A1424] hover:bg-[#A52A36] text-white font-mono text-[10px] font-bold uppercase tracking-wider transition-colors whitespace-nowrap min-h-[36px]"
+              className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#7A1324] hover:bg-[#5E0E1B] text-white font-mono text-[10px] font-bold uppercase tracking-wider transition-colors whitespace-nowrap min-h-[36px]"
             >
               <Shield size={12} />
               <span className="hidden lg:inline">Newsroom</span>

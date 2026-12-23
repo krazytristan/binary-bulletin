@@ -48,10 +48,10 @@ const Settings = lazy(() => import("./admin/pages/Settings"));
 
 function RouteLoadingFallback() {
   return (
-    <div className="min-h-screen bg-[#F5F3EF] flex flex-col items-center justify-center p-6 text-center">
-      <div className="w-8 h-8 border-2 border-[#7A1424] border-t-transparent rounded-full animate-spin mb-3" />
-      <p className="text-xs font-bold uppercase tracking-widest text-[#7A1424]">
-        Loading Edition...
+    <div className="min-h-screen bg-[#FAF9F6] dark:bg-[#121212] flex flex-col items-center justify-center p-6 text-center">
+      <div className="w-8 h-8 border-2 border-[#7A1324] border-t-transparent rounded-full animate-spin mb-3" />
+      <p className="font-mono text-xs font-bold uppercase tracking-widest text-[#7A1324] dark:text-[#E06C75]">
+        Typesetting Edition...
       </p>
     </div>
   );
@@ -59,22 +59,22 @@ function RouteLoadingFallback() {
 
 function NotFound() {
   return (
-    <div className="min-h-screen bg-[#F5F3EF] text-[#20232A] font-sans flex flex-col">
+    <div className="min-h-screen bg-[#FAF9F6] dark:bg-[#121212] text-[#1A1A1A] dark:text-[#EAEAEA] font-sans flex flex-col">
       <Navbar />
       <main className="flex-1 flex items-center justify-center px-6 py-20">
-        <div className="max-w-lg w-full bg-white border-2 border-[#20232A] p-8 md:p-12 text-center shadow-[8px_8px_0px_0px_rgba(122,20,36,1)]">
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#7A1424] mb-3">
+        <div className="max-w-lg w-full rounded-2xl bg-white/85 dark:bg-[#18181B]/85 backdrop-blur-md border border-[#E5E2DC] dark:border-[#2A2A2A] p-8 md:p-12 text-center shadow-xl">
+          <p className="font-mono text-xs font-bold uppercase tracking-[0.2em] text-[#7A1324] dark:text-[#E06C75] mb-3">
             Edition Notice &bull; Error 404
           </p>
-          <h1 className="text-4xl md:text-5xl font-serif font-black uppercase tracking-tight text-[#20232A] mb-4">
+          <h1 className="text-4xl md:text-5xl font-serif font-bold tracking-tight text-[#1A1A1A] dark:text-white mb-4">
             Page Not Found
           </h1>
-          <p className="font-serif text-gray-600 leading-relaxed mb-8">
+          <p className="font-sans text-[#55524C] dark:text-[#A3A3A3] leading-relaxed mb-8">
             The requested dispatch or archive page could not be located. Please verify the address or return to the front page of The Binary Bulletin.
           </p>
           <Link
             to="/"
-            className="inline-block bg-[#7A1424] text-white px-6 py-3 text-xs font-bold uppercase tracking-widest hover:bg-[#A52A36] transition-colors"
+            className="inline-block rounded-lg bg-[#7A1324] text-white px-6 py-3 font-mono text-xs font-bold uppercase tracking-wider hover:bg-[#5E0E1B] transition-colors"
           >
             Return to Front Page
           </Link>

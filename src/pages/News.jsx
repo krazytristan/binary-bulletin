@@ -185,22 +185,26 @@ export default function News() {
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 flex-1 w-full">
         {/* --- HEADER --- */}
-        <header className="mb-8 md:mb-10 border-b border-[#1A1A1A] dark:border-[#EAEAEA] pb-5 md:pb-8">
-          <p className="font-mono text-xs font-bold uppercase tracking-wider text-[#7A1424] dark:text-[#E06C75] mb-2 sm:mb-3">
+        <header className="relative overflow-hidden rounded-2xl border border-[#E5E2DC] dark:border-[#2A2A2A] bg-white/85 dark:bg-[#18181B]/85 backdrop-blur-md p-6 sm:p-8 mb-8 md:mb-10 shadow-sm">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-14 -top-14 h-44 w-44 rounded-full bg-[#7A1324]/[0.07] dark:bg-[#7A1324]/20 blur-3xl"
+          />
+          <p className="relative z-10 font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[#7A1324] dark:text-[#E06C75] mb-2">
             {category === "All"
               ? "Campus Reporting & Digital Archives"
               : activeCategoryMeta?.description || "Editorial Section Archive"}
           </p>
-          <h1 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight leading-[1.15] mb-4 sm:mb-6 text-[#1A1A1A] dark:text-[#EAEAEA]">
+          <h1 className="relative z-10 font-serif text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight leading-[1.12] mb-5 text-[#1A1A1A] dark:text-[#EAEAEA]">
             {category === "All" ? "News & Archive" : category}
           </h1>
 
           {/* EDITORIAL SEARCH BAR & SORT */}
-          <div className="mt-4 mb-5 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div className="relative z-10 mt-4 mb-5 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div className="relative flex-1 max-w-2xl group">
               <Search
-                className="absolute left-0 top-1/2 -translate-y-1/2 text-[#76726B] dark:text-[#A3A3A3] group-focus-within:text-[#7A1424] transition-colors"
-                size={18}
+                className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#76726B] dark:text-[#A3A3A3] group-focus-within:text-[#7A1324] transition-colors"
+                size={16}
               />
               <input
                 type="text"
@@ -208,7 +212,7 @@ export default function News() {
                 placeholder="Search stories, authors, or topics..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="w-full bg-transparent border-b-2 border-[#E5E2DC] dark:border-[#2A2A2A] py-2.5 pl-7 pr-4 text-base sm:text-lg font-serif text-[#1A1A1A] dark:text-[#EAEAEA] placeholder:text-[#76726B]/70 outline-none focus:border-[#7A1424] transition-colors"
+                className="w-full rounded-xl bg-[#FAF9F6] dark:bg-[#121212] border border-[#E5E2DC] dark:border-[#2A2A2A] py-2.5 pl-10 pr-4 text-sm sm:text-base font-sans text-[#1A1A1A] dark:text-[#EAEAEA] placeholder:text-[#76726B]/70 outline-none focus:border-[#7A1324] transition-colors"
               />
             </div>
 
@@ -217,13 +221,13 @@ export default function News() {
                 Showing {filtered.length} {filtered.length === 1 ? "result" : "results"}
                 {search.trim() ? ` for "${search.trim()}"` : ""}
               </span>
-              <div className="inline-flex border border-[#E5E2DC] dark:border-[#2A2A2A] bg-white dark:bg-[#1E1E1E]">
+              <div className="inline-flex rounded-lg overflow-hidden border border-[#E5E2DC] dark:border-[#2A2A2A] bg-[#FAF9F6] dark:bg-[#121212] p-0.5">
                 <button
                   type="button"
                   onClick={() => setSortBy("newest")}
-                  className={`px-2.5 py-1.5 font-mono text-[10px] uppercase tracking-wider transition-colors ${
+                  className={`px-3 py-1.5 rounded-md font-mono text-[10px] uppercase tracking-wider transition-colors ${
                     sortBy === "newest"
-                      ? "bg-[#7A1424] text-white font-bold"
+                      ? "bg-[#7A1324] text-white font-bold"
                       : "text-[#76726B] dark:text-[#A3A3A3] hover:text-[#1A1A1A] dark:hover:text-white"
                   }`}
                 >
@@ -232,9 +236,9 @@ export default function News() {
                 <button
                   type="button"
                   onClick={() => setSortBy("views")}
-                  className={`px-2.5 py-1.5 font-mono text-[10px] uppercase tracking-wider transition-colors ${
+                  className={`px-3 py-1.5 rounded-md font-mono text-[10px] uppercase tracking-wider transition-colors ${
                     sortBy === "views"
-                      ? "bg-[#7A1424] text-white font-bold"
+                      ? "bg-[#7A1324] text-white font-bold"
                       : "text-[#76726B] dark:text-[#A3A3A3] hover:text-[#1A1A1A] dark:hover:text-white"
                   }`}
                 >
@@ -244,16 +248,16 @@ export default function News() {
             </div>
           </div>
 
-          <div className="flex items-center gap-4 sm:gap-5 overflow-x-auto no-scrollbar pb-1 whitespace-nowrap -mx-3.5 px-3.5 md:mx-0 md:px-0">
+          <div className="relative z-10 flex items-center gap-2 overflow-x-auto no-scrollbar pt-3 border-t border-[#E5E2DC] dark:border-[#2A2A2A] whitespace-nowrap">
             {categoryTabs.map((cat) => (
               <button
                 key={cat}
                 type="button"
                 onClick={() => handleSelectCategory(cat)}
-                className={`min-h-[38px] flex items-center font-mono text-xs uppercase tracking-wider transition-colors shrink-0 pb-1 ${
+                className={`px-3.5 py-1.5 rounded-full font-mono text-[11px] uppercase tracking-wider transition-colors shrink-0 ${
                   category.toLowerCase() === cat.toLowerCase()
-                    ? "text-[#7A1424] dark:text-[#E06C75] font-bold border-b-2 border-[#7A1424]"
-                    : "text-[#76726B] dark:text-[#A3A3A3] hover:text-[#7A1424]"
+                    ? "bg-[#7A1324] text-white font-bold"
+                    : "bg-[#FAF9F6] dark:bg-[#121212] border border-[#E5E2DC] dark:border-[#2A2A2A] text-[#55524C] dark:text-[#A3A3A3] hover:border-[#7A1324]/50 hover:text-[#7A1324]"
                 }`}
               >
                 {cat}
@@ -346,11 +350,11 @@ export default function News() {
         ) : isLiteraryMode ? (
           /* --- LITERARY MAGAZINE FOLIO LAYOUT --- */
           <div className="space-y-8">
-            <div className="glass-panel rounded-xl p-6 sm:p-8 text-center">
-              <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#7A1424]">
+            <div className="rounded-2xl border border-[#E5E2DC] dark:border-[#2A2A2A] bg-white/85 dark:bg-[#18181B]/85 backdrop-blur-md p-6 sm:p-8 text-center">
+              <p className="font-mono text-[11px] font-bold uppercase tracking-[0.2em] text-[#7A1324] dark:text-[#E06C75]">
                 The Binary Literary Folio
               </p>
-              <p className="font-serif italic text-base sm:text-lg text-gray-600 max-w-2xl mx-auto mt-2">
+              <p className="font-serif italic text-base sm:text-lg text-[#55524C] dark:text-[#A3A3A3] max-w-2xl mx-auto mt-2">
                 Poetry, short fiction, creative nonfiction, and reflective essays written by AMA Computer College Lipa Campus students.
               </p>
             </div>
@@ -358,24 +362,24 @@ export default function News() {
               {paginated.map((a) => (
                 <article
                   key={a.id}
-                  className="glass-panel rounded-xl p-6 sm:p-8 hover:border-[#7A1424] transition flex flex-col justify-between"
+                  className="rounded-2xl border border-[#E5E2DC] dark:border-[#2A2A2A] bg-white/85 dark:bg-[#18181B]/85 backdrop-blur-md p-6 sm:p-8 hover:border-[#7A1324]/50 hover:-translate-y-0.5 transition-all duration-300 flex flex-col justify-between"
                 >
                   <div>
-                    <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-widest text-[#7A1424] mb-3">
+                    <div className="flex items-center justify-between font-mono text-[11px] font-bold uppercase tracking-widest text-[#7A1324] dark:text-[#E06C75] mb-3">
                       <span>Literary Work</span>
                       <span>{formatDate(a.published_at || a.created_at)}</span>
                     </div>
                     <Link to={`/article/${a.slug || a.id}`}>
-                      <h2 className="font-serif font-black text-2xl sm:text-3xl text-[#20232A] hover:text-[#7A1424] transition mb-3">
+                      <h2 className="font-serif font-bold text-2xl sm:text-3xl text-[#1A1A1A] dark:text-[#EAEAEA] hover:text-[#7A1324] dark:hover:text-[#E06C75] transition mb-3">
                         {cleanEditorialText(a.title)}
                       </h2>
                     </Link>
-                    <p className="font-serif italic text-base text-gray-700 leading-relaxed whitespace-pre-line line-clamp-5 bg-transparent p-4 border-l-4 border-[#7A1424]">
+                    <p className="font-serif italic text-base text-[#4A4742] dark:text-[#B5B5B5] leading-relaxed whitespace-pre-line line-clamp-5 bg-transparent p-4 border-l-4 border-[#7A1324]">
                       {cleanEditorialText(a.content || getSummary(a))}
                     </p>
                   </div>
-                  <div className="mt-5 pt-3 border-t border-gray-200 flex items-center justify-between text-xs">
-                    <span className="font-bold text-[#20232A]">
+                  <div className="mt-5 pt-3 border-t border-[#E5E2DC] dark:border-[#2A2A2A] flex items-center justify-between text-xs">
+                    <span className="font-mono font-bold text-[#1A1A1A] dark:text-[#EAEAEA]">
                       By {a.author_name || "Campus Writer"}
                     </span>
                     <Link

@@ -51,14 +51,14 @@ export default function Contact() {
       <Navbar />
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 flex-1 w-full">
-        <header className="mb-10 sm:mb-12 border-b border-[#1A1A1A] dark:border-[#EAEAEA] pb-6 sm:pb-8">
-          <p className="font-mono text-xs font-bold uppercase tracking-wider text-[#7A1424] dark:text-[#E06C75] mb-2">
+        <header className="relative overflow-hidden rounded-2xl border border-[#E5E2DC] dark:border-[#2A2A2A] bg-white/85 dark:bg-[#18181B]/85 backdrop-blur-md p-6 sm:p-8 mb-10 sm:mb-12 shadow-sm">
+          <p className="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[#7A1324] dark:text-[#E06C75] mb-2">
             Editorial Board &amp; Correspondence
           </p>
-          <h1 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight leading-[1.15] text-[#1A1A1A] dark:text-[#EAEAEA] mb-3">
+          <h1 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight leading-[1.12] text-[#1A1A1A] dark:text-[#EAEAEA] mb-3">
             Submit a Tip &amp; Contact the Newsroom
           </h1>
-          <p className="font-sans text-[#4A4742] dark:text-[#B5B5B5] text-sm sm:text-base max-w-2xl leading-relaxed">
+          <p className="font-sans text-[#55524C] dark:text-[#A3A3A3] text-sm sm:text-base max-w-2xl leading-relaxed">
             Submit campus news tips, event coverage requests, corrections, or letters of opinion directly to the editorial staff of {PUBLICATION.name}.
           </p>
         </header>
@@ -66,7 +66,7 @@ export default function Contact() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
           {/* LEFT COLUMN (~40%): NEWSROOM DESK & SOURCE PROTECTION */}
           <aside className="lg:col-span-5 space-y-6">
-            <div className="bg-white dark:bg-[#1E1E1E] border border-[#E5E2DC] dark:border-[#2A2A2A] divide-y divide-[#E5E2DC] dark:divide-[#2A2A2A]">
+            <div className="rounded-2xl bg-white/85 dark:bg-[#18181B]/85 backdrop-blur-md border border-[#E5E2DC] dark:border-[#2A2A2A] divide-y divide-[#E5E2DC] dark:divide-[#2A2A2A] overflow-hidden shadow-sm">
               <div className="p-5">
                 <p className="font-mono text-xs font-bold uppercase tracking-wider text-[#7A1424] dark:text-[#E06C75]">
                   Newsroom Contact Directory

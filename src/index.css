@@ -106,6 +106,25 @@ html.dark .glass-card:hover {
   color: #7A1424;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    @keyframes bb-grow-progress {
+      from {
+        transform: scaleX(0);
+      }
+      to {
+        transform: scaleX(1);
+      }
+    }
+
+    #bb-read-progress[data-native-scroll="true"] {
+      transform-origin: 0 50%;
+      animation: bb-grow-progress auto linear;
+      animation-timeline: scroll();
+    }
+  }
+}
+
 html::-webkit-scrollbar,
 body::-webkit-scrollbar {
   display: none;
